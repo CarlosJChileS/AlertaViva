@@ -53,6 +53,36 @@ test('news search finds coverage with source and photo links', async ({ page }) 
   await expect(card.getByRole('link', { name: /Ver en el mapa/ })).toHaveAttribute('href', /incidente=salinas-solicita-ayuda-09-dic/)
 })
 
+test('PWA offers Noticias in mobile navigation and opens the cached news page offline', async ({ page, context }) => {
+  await page.setViewportSize({ width: 320, height: 720 })
+  await page.goto('/')
+  await page.waitForFunction(() => Boolean(navigator.serviceWorker?.controller))
+  const nav = page.getByRole('navigation', { name: 'Navegación móvil' })
+  const news = nav.getByRole('link', { name: 'Noticias' })
+  await expect(news).toBeVisible()
+  await context.setOffline(true)
+  await news.click()
+  await expect(page.getByRole('heading', { name: 'Noticias de Manabí' })).toBeVisible()
+  await page.reload()
+  await expect(page.getByRole('heading', { name: 'Noticias de Manabí' })).toBeVisible()
+})
+
+test('published editorial news is visible in Noticias and links to the mapped incident', async ({ page }) => {
+  await page.route('**/rest/v1/published_news?**', route => route.fulfill({ json: [{
+    canonical_url: 'https://www.manabi.gob.ec/index.php/prueba-editorial', source: 'prefectura-manabi',
+    title: 'Aviso editorial para prueba local', published_at: '2026-12-10T12:00:00Z',
+    summary: 'Información aprobada para verificar el recorrido de la interfaz.', category: 'service', canton: 'Manta',
+    latitude: -0.962, longitude: -80.713,
+  }] }))
+  await page.goto('/noticias')
+  await page.getByRole('searchbox', { name: 'Buscar noticias' }).fill('Aviso editorial')
+  const article = page.getByRole('article', { name: 'Aviso editorial para prueba local' })
+  await expect(article.getByText(/Verificada por AlertaViva/)).toBeVisible()
+  await article.getByRole('link', { name: /Ver en el mapa/ }).click()
+  await expect(page).toHaveURL(/\/mapa\?incidente=publicada-/)
+  await expect(page.getByTitle(/Aviso editorial para prueba local/)).toBeVisible()
+})
+
 test('news separates a reported overflow from river-level monitoring at the same location', async ({ page }) => {
   await page.goto('/noticias')
   await page.getByRole('searchbox', { name: 'Buscar noticias' }).fill('Ayampe')

@@ -13,6 +13,7 @@ import {
 } from '@/lib/alertaviva'
 import { ReportList } from '@/components/reports/ReportList'
 import { ReportEvidence } from '@/components/reports/ReportEvidence'
+import { NewsReviewPanel } from '@/components/reports/NewsReviewPanel'
 import { AdminRoleForm } from '@/components/auth/AdminRoleForm'
 import { categoryLabel } from '@/components/ui/CategoryLabel'
 import { reportStatusLabels } from '@/components/ui/ReportStatus'
@@ -153,6 +154,7 @@ export function ModerationPage() {
       {offline && <StatePanel kind="offline" title="Sin conexión" description="La moderación requiere conexión." />}
       {success && <StatePanel kind="success" title="Moderación aplicada" description={success} />}
       {profile?.role === 'admin' && userId && <AdminRoleForm currentUserId={userId} offline={offline} />}
+      <NewsReviewPanel offline={offline} />
 
       <div className="map-filters" aria-label="Buscar y filtrar reportes">
         <label className="field">

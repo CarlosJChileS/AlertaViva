@@ -135,6 +135,7 @@ function NewsDetails({ item, onShowGeometry }: { item: ManabiNewsItem; onShowGeo
     <div className="news-details">
       <p className="news-source-tag" style={{ color: newsCategoryColors[item.category] }}>{item.origin === 'official' ? 'Fuente oficial' : item.origin === 'community' ? 'Solicitud documentada' : item.origin === 'request' ? 'Solicitud en AlertaViva' : 'Prensa'}{isArchive(item) ? ' · Archivo' : ''} · {newsCategoryLabels[item.category]}</p>
       <p><strong>{item.title}</strong></p>
+      {item.reviewed && <p>Verificada por AlertaViva</p>}
       {onShowGeometry && <button type="button" className="button button--secondary" onClick={onShowGeometry}>Acercar al trazado</button>}
       <p>{item.summary}</p>
       <AidSituation item={item} />

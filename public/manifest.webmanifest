@@ -10,6 +10,7 @@
   "theme_color": "#0f172a",
   "background_color": "#f8fafc",
   "categories": ["utilities", "weather"],
+  "shortcuts": [{ "name": "Noticias de Manabí", "short_name": "Noticias", "url": "/noticias" }],
   "icons": [
     {
       "src": "/icons/icon-192.png",

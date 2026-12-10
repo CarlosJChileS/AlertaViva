@@ -19,6 +19,7 @@ export type ManabiNewsItem = {
   geometry?: { type: 'LineString'; coordinates: ReadonlyArray<readonly [longitude: number, latitude: number]> }
   geometryNote?: string
   origin?: 'official' | 'community' | 'request'
+  reviewed?: boolean
   media?: readonly SourceMediaLink[]
   needs?: readonly string[]
   aidReceived?: readonly { date: string; detail: string; source: { label: string; url: string } }[]

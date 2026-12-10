@@ -27,6 +27,7 @@ import { FloodZonesLayer, type ZoneStatus } from '@/integrations/official/FloodZ
 import { floodZoneColors, floodZonesUrl } from '@/integrations/official/risk'
 import type { ManabiNewsCategory } from '@/integrations/news/manabi'
 import { manabiContext, manabiPress } from '@/integrations/manabiCatalog'
+import { usePublishedNews } from '@/integrations/news/usePublishedNews'
 import { aidSupplyLabels, findAidConnections } from '@/integrations/official/aidConnections'
 import '@/styles/map-panel.css'
 
@@ -40,6 +41,7 @@ const zoneMessages: Record<ZoneStatus, string> = {
 }
 
 export function MapPage() {
+  const published = usePublishedNews()
   const [params, setParams] = useSearchParams()
   const [reports, setReports] = useState<Report[]>([])
   const [loading, setLoading] = useState(true)
@@ -105,7 +107,8 @@ export function MapPage() {
     reports.filter((report) => report.status !== 'rejected' && (!category || report.category === category) && (!status || report.status === status)),
     [reports, category, status],
   )
-  const filteredNews = useMemo(() => manabiPress.filter((item) => !manabiCategory || item.category === manabiCategory), [manabiCategory])
+  const news = useMemo(() => [...manabiPress, ...published], [published])
+  const filteredNews = useMemo(() => news.filter((item) => !manabiCategory || item.category === manabiCategory), [manabiCategory, news])
   const mapItems = useMemo(() => [
     ...(showManabi ? filteredNews : []),
     ...(showMonitoring ? manabiContext : []),
@@ -294,7 +297,7 @@ export function MapPage() {
               <span className="field__label">Filtrar noticias de Manabí</span>
               <select className="select" value={manabiCategory} onChange={(event) => setManabiCategory(event.target.value as ManabiNewsCategory | '')}>
                 <option value="">Todos los incidentes de prensa</option>
-                {Array.from(new Set(manabiPress.map(item => item.category))).map((value) => (
+                {Array.from(new Set(news.map(item => item.category))).map((value) => (
                   <option key={value} value={value}>{newsCategoryLabels[value]}</option>
                 ))}
               </select>

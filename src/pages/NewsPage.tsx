@@ -1,9 +1,10 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { ManabiNewsCategory, ManabiNewsItem } from '@/integrations/news/manabi'
 import { manabiCatalog } from '@/integrations/manabiCatalog'
 import { SourceMedia } from '@/components/media/SourceMedia'
 import { AidSituation } from '@/components/reports/AidSituation'
+import { usePublishedNews } from '@/integrations/news/usePublishedNews'
 
 const categoryLabels: Record<ManabiNewsCategory, string> = {
   rain: 'Lluvias',
@@ -26,11 +27,6 @@ const localDate = new Intl.DateTimeFormat('es-EC', { dateStyle: 'medium', timeZo
 const isoDate = new Intl.DateTimeFormat('sv-SE', { dateStyle: 'short', timeZone })
 const dateTime = (value: string) => new Date(value.length === 10 ? `${value}T00:00:00-05:00` : value)
 
-const items = [...manabiCatalog].sort(
-  (left, right) => dateTime(right.publishedAt).getTime() - dateTime(left.publishedAt).getTime(),
-)
-const categories = Array.from(new Set(items.map(({ category }) => category)))
-  .sort((left, right) => categoryLabels[left].localeCompare(categoryLabels[right], 'es'))
 const normalizeSearch = (text: string) => text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
 
 function NewsLinks({ title, links }: { title: string; links: readonly { label: string; url: string }[] }) {
@@ -47,7 +43,7 @@ function NewsCard({ item, today }: { item: ManabiNewsItem; today: string }) {
   const originLabel = origin === 'official' ? 'Fuente oficial' : origin === 'community' ? 'Testimonio comunitario' : 'Cobertura y comunicados'
   return (
     <article className="panel news-feed-card" aria-labelledby={`noticia-${item.id}`}>
-      <p className="news-feed-meta">{categoryLabels[category]} · {originLabel}</p>
+      <p className="news-feed-meta">{categoryLabels[category]} · {originLabel}{item.reviewed && ' · Verificada por AlertaViva'}</p>
       <h2 className="panel__title" id={`noticia-${item.id}`}>{title}</h2>
       <p className="field__hint">{canton} · Publicado el <time dateTime={publishedAt}>{localDate.format(dateTime(publishedAt))}</time></p>
       <p className="panel__body">{summary}</p>
@@ -72,6 +68,12 @@ function NewsCard({ item, today }: { item: ManabiNewsItem; today: string }) {
 }
 
 export function NewsPage() {
+  const published = usePublishedNews()
+  const items = useMemo(() => [...manabiCatalog, ...published].sort(
+    (left, right) => dateTime(right.publishedAt).getTime() - dateTime(left.publishedAt).getTime(),
+  ), [published])
+  const categories = Array.from(new Set(items.map(({ category }) => category)))
+    .sort((left, right) => categoryLabels[left].localeCompare(categoryLabels[right], 'es'))
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState<ManabiNewsCategory | ''>('')
   const query = normalizeSearch(search.trim())

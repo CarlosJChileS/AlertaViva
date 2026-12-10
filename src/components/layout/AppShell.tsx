@@ -29,10 +29,10 @@ type AppShellProps = {
   demoSession: boolean
 }
 
-function NavItems({ canModerate, mobile = false }: { canModerate: boolean; mobile?: boolean }) {
+function NavItems({ canModerate }: { canModerate: boolean }) {
   return (
     <>
-      {links.filter(({ to }) => (to !== '/gestion' || canModerate) && (to !== '/noticias' || !mobile)).map(({ to, label, icon: Icon }) => (
+      {links.filter(({ to }) => to !== '/gestion' || canModerate).map(({ to, label, icon: Icon }) => (
         <NavLink
           key={to}
           to={to}
@@ -96,7 +96,7 @@ export function AppShell({ online, canModerate, demoSession }: AppShellProps) {
       </div>
 
       <nav className="app-bottom-nav" aria-label="Navegación móvil" data-moderator={canModerate}>
-        <NavItems canModerate={canModerate} mobile />
+        <NavItems canModerate={canModerate} />
       </nav>
     </div>
   )

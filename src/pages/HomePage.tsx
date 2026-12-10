@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   listReports,
@@ -15,9 +15,12 @@ import { ManabiCategoryLegend, ManabiNewsLayer } from '@/components/reports/Mana
 import { ManabiAidLayer } from '@/components/reports/ManabiAidPoints'
 import { StatePanel } from '@/components/ui/StatePanel'
 import '@/styles/home.css'
-import { manabiCatalog as mapItems } from '@/integrations/manabiCatalog'
+import { manabiCatalog } from '@/integrations/manabiCatalog'
+import { usePublishedNews } from '@/integrations/news/usePublishedNews'
 
 export function HomePage() {
+  const published = usePublishedNews()
+  const mapItems = useMemo(() => [...manabiCatalog, ...published], [published])
   const [reports, setReports] = useState<Report[]>([])
   const [loading, setLoading] = useState(true)
   const [showHeat, setShowHeat] = useState(true)
