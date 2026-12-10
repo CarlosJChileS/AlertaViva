@@ -9,7 +9,7 @@ La entrada prevista es `src/main.tsx` con el componente por defecto de `./App` y
 - `supabase`: cliente de Supabase o null si falta configuración.
 - `getSession()`, `onAuthChange(callback)` (limpieza como retorno), `signIn(email,password)`, `signUp(email,password)` (devuelve sesión o null si requiere confirmar por correo), `signOut()`, `getProfile(userId)`.
 - `listReports()`, `createReport(input)`, `listMyConfirmations()` (IDs), `confirmReport(reportId)`, `moderateReport(reportId,status)`, `subscribeReports(onChange,onStatus?)` (limpieza como retorno y resincro cuando se conecta).
-- `Report`: id, user_id, category, description, country_code, region, city, latitude, longitude, severity, status, confirmation_count, created_at, updated_at.
+- `Report`: id, user_id, category, description, country_code, region, city, latitude, longitude, severity, status, confirmation_count, is_demo, created_at, updated_at. Mostrar una etiqueta de demostración si `is_demo` es verdadero.
 - `ReportInput`: category, description, latitude, longitude, severity, country_code opcional (EC), region y city opcionales. Las coordenadas se redondean antes de publicar.
 - Categorías: flood, flooded_street, river_overflow, blocked_road, affected_home, landslide, service_interruption, affected_animals.
 - Gravedad: low, medium, high, critical. Estados: pending, corroborated, verified, resolved, rejected. Roles: citizen, moderator, admin.
@@ -20,6 +20,6 @@ La entrada prevista es `src/main.tsx` con el componente por defecto de `./App` y
 
 Las coordenadas WGS84 se expresan como latitud y longitud decimales. El cliente aproxima a dos decimales antes del envío y PostgreSQL reduce la precisión de los datos almacenados. La UI debe pedir un punto de referencia público.
 
-Postgres Changes publica `report_activity` para invalidar la consulta de reportes en altas, moderación y corroboración. Las suscripciones se limpian al desmontar, consultan al conectarse y refrescan al recuperar la conexión. Mostrar errores comprensibles sin datos de cuenta ni detalles internos.
+Postgres Changes usa `report_activity` y `humanitarian_activity` para invalidar las consultas al cambiar reportes, corroboraciones, estados y asistencia. RLS separa las cuentas y datos de demostración del entorno público. `isDemoSession()` indica si la sesión autenticada pertenece a la demostración. Mostrar una etiqueta visible para esas sesiones. Las suscripciones se limpian al desmontar, consultan al conectarse y refrescan al recuperar la conexión. Mostrar errores comprensibles sin datos de cuenta ni detalles internos.
 
 Usar datos reales. Distinguir carga, desconexión, error y listas vacías. Las acciones ciudadanas requieren sesión y gestión requiere rol autorizado. La base de datos también valida esos permisos.

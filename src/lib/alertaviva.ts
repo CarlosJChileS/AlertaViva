@@ -34,6 +34,7 @@ export type Report = ReportInput & {
   city: string | null
   status: ReportStatus
   confirmation_count: number
+  is_demo: boolean
   created_at: string
   updated_at: string
 }
@@ -49,9 +50,21 @@ function client() {
 
 function unwrap<T extends { data: unknown; error: { code?: string; message: string } | null }>(response: T): T['data'] {
   if (response.error) {
-    if (response.error.code === '23505') throw new Error('Ya registraste esta acción.')
-    if (response.error.code === '42501') throw new Error('Tu cuenta no tiene permiso para realizar esta acción.')
-    throw new Error(response.error.message)
+    const messages: Record<string, string> = {
+      '23505': 'Ya registraste esta acción.',
+      '42501': 'Tu cuenta no tiene permiso para realizar esta acción.',
+      '23514': 'Revisa los campos y los límites del formulario.',
+      invalid_credentials: 'El correo o la contraseña no coinciden.',
+      email_not_confirmed: 'Confirma tu correo para iniciar sesión.',
+      email_address_not_authorized: 'El registro por correo aún no está habilitado para esta dirección.',
+      weak_password: 'Elige una contraseña más robusta.',
+      over_email_send_rate_limit: 'Espera antes de pedir otro correo de confirmación.',
+    }
+    const message = messages[response.error.code ?? '']
+    if (message) throw new Error(message)
+    throw new Error(
+      response.error.code === '22023' ? response.error.message : 'No se pudo completar la operación. Inténtalo de nuevo.',
+    )
   }
   return response.data
 }
@@ -87,6 +100,10 @@ export async function signOut() {
 
 export async function getProfile(userId: string): Promise<Profile | null> {
   return unwrap(await client().from('profiles').select('*').eq('id', userId).maybeSingle())
+}
+
+export async function isDemoSession(): Promise<boolean> {
+  return unwrap(await client().rpc('is_demo_session')) === true
 }
 
 export async function listReports(): Promise<Report[]> {
@@ -136,6 +153,9 @@ function subscribeTable(
   const db = supabase
   const channel = db.channel(`alertaviva-${table}-${++channelId}`)
     .on('postgres_changes', { event: '*', schema: 'public', table }, onChange)
+    .on('system', {}, ({ extension, status }) => {
+      if (extension === 'postgres_changes' && status === 'ok') onChange()
+    })
     .subscribe(status => {
       onStatus?.(status)
       if (status === 'SUBSCRIBED') onChange()
@@ -168,6 +188,7 @@ export type Need = NeedInput & {
   id: string
   user_id: string
   status: 'open' | 'fulfilled' | 'cancelled'
+  is_demo: boolean
   committed_quantity: number
   delivered_quantity: number
   created_at: string
@@ -216,7 +237,7 @@ export async function recordDelivery(offerId: string, quantity: number): Promise
 }
 
 export function subscribeNeeds(onChange: () => void, onStatus?: (status: string) => void) {
-  return subscribeTable('humanitarian_requests', onChange, onStatus)
+  return subscribeTable('humanitarian_activity', onChange, onStatus)
 }
 
 async function compressImage(file: File): Promise<Blob> {
