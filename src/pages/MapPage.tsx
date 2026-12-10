@@ -153,7 +153,7 @@ export function MapPage() {
               {showZones && <FloodZonesLayer onStatus={setZoneStatus} />}
               <ManabiNewsLayer items={mapItems} focusRequest={manabiFocusRequest} />
               <MapIncidentFocus items={mapItems} />
-              {showAid && <ManabiAidLayer />}
+              {showAid && <ManabiAidLayer followLink />}
             </ReportMap>
           </div>
           <section className="map-panel__legend" aria-labelledby="map-key-title">

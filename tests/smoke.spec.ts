@@ -101,6 +101,26 @@ test('aid distinguishes community needs from supplies accepted by donation cente
   await expect(mattressCollection.getByText('Colchones', { exact: true })).toBeVisible()
 })
 
+test('aid directory finds documented supplies and opens the selected point on the map', async ({ page }) => {
+  await page.goto('/ayuda')
+  const search = page.getByRole('searchbox', { name: 'Buscar por insumo o lugar' })
+  const kind = page.getByLabel('Tipo de punto')
+  await kind.selectOption('shelter')
+  await expect(page.getByText('Mercado Municipal de San Vicente', { exact: true })).toBeVisible()
+  await expect(page.getByText('The Social Project · Frigo Romero', { exact: true })).toHaveCount(0)
+  await kind.selectOption('donation')
+  await search.fill('víveres portoviejo')
+  await expect(page.getByText('Centro de acopio de la Prefectura de Manabí', { exact: true })).toBeVisible()
+  await search.fill('colchón portoviejo')
+  await expect(page.getByText('1 punto encontrado')).toBeVisible()
+  await expect(page.getByText('Centro de acopio de la Prefectura de Manabí', { exact: true })).toHaveCount(0)
+  await page.getByRole('link', { name: 'Ver en el mapa: The Social Project · Frigo Romero' }).click()
+  await expect(page).toHaveURL(/\/mapa\?ayuda=social-project-frigo-romero$/)
+  const popup = page.locator('.leaflet-popup-content')
+  await expect(popup.getByText('The Social Project · Frigo Romero', { exact: true })).toBeVisible()
+  await expect(popup.getByText('Colchones', { exact: true })).toBeVisible()
+})
+
 test('map and report routes render usable page content', async ({ page }) => {
   const routes = [
     ['/mapa', 'Mapa de alertas'],
