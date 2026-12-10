@@ -6,7 +6,10 @@ import {
   type Report,
 } from '@/lib/alertaviva'
 import { WeatherPanel } from '@/integrations/weather/WeatherPanel'
+import { OfficialAlerts } from '@/integrations/official/OfficialAlerts'
+import { RainfallStatus } from '@/integrations/official/RainfallStatus'
 import { ReportList } from '@/components/reports/ReportList'
+import { ReportMap } from '@/components/reports/ReportMap'
 import { StatePanel } from '@/components/ui/StatePanel'
 
 export function HomePage() {
@@ -14,6 +17,7 @@ export function HomePage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [offline, setOffline] = useState(!navigator.onLine)
+  const [lastUpdated, setLastUpdated] = useState<Date | null>(null)
 
   useEffect(() => {
     const syncOnline = () => setOffline(!navigator.onLine)
@@ -33,7 +37,10 @@ export function HomePage() {
       setError(null)
       try {
         const data = await listReports()
-        if (!cancelled) setReports(data.slice(0, 6))
+        if (!cancelled) {
+          setReports(data.filter(report => report.status !== 'rejected').slice(0, 6))
+          setLastUpdated(new Date())
+        }
       } catch (err) {
         if (!cancelled) {
           setError(err instanceof Error ? err.message : 'No se pudieron cargar los reportes.')
@@ -61,20 +68,32 @@ export function HomePage() {
           AlertaViva
         </h1>
         <p className="page-hero__lead">
-          Confianza ciudadana para reportar inundaciones, coordinar ayuda y proteger
-          barrios en Ecuador.
+          Información que protege. Comunidades que responden.
         </p>
         <div className="button-row">
           <Link className="button button--primary" to="/reportar">
             Reportar ahora
           </Link>
           <Link className="button button--secondary" to="/mapa" style={{ background: 'rgba(243,239,230,0.12)', color: 'inherit', borderColor: 'rgba(243,239,230,0.35)' }}>
-            Ver mapa
+            Explorar mapa
+          </Link>
+          <Link className="button button--secondary" to="/ayuda" style={{ background: 'rgba(243,239,230,0.12)', color: 'inherit', borderColor: 'rgba(243,239,230,0.35)' }}>
+            Encontrar ayuda
           </Link>
         </div>
       </section>
 
-      <WeatherPanel />
+      <OfficialAlerts />
+
+      <section className="section" aria-labelledby="home-map-title">
+        <h2 id="home-map-title" className="section__title">Incidentes recientes en el mapa</h2>
+        <ReportMap reports={reports} />
+        {lastUpdated && <p className="field__hint">
+          Última consulta de reportes: <time dateTime={lastUpdated.toISOString()}>{lastUpdated.toLocaleString('es-EC', {
+            dateStyle: 'short', timeStyle: 'short', timeZone: 'America/Guayaquil',
+          })}</time>.
+        </p>}
+      </section>
 
       <section className="section" aria-labelledby="home-reports-title">
         <div className="stack">
@@ -103,6 +122,8 @@ export function HomePage() {
           />
         )}
       </section>
+      <WeatherPanel />
+      <RainfallStatus />
     </div>
   )
 }

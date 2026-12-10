@@ -1,14 +1,7 @@
 import type { Report } from '@/lib/alertaviva'
 import { CategoryLabel } from '@/components/ui/CategoryLabel'
 import { SeverityBadge } from '@/components/ui/SeverityBadge'
-
-const statusLabels: Record<Report['status'], string> = {
-  pending: 'Pendiente',
-  corroborated: 'Corroborado',
-  verified: 'Verificado',
-  resolved: 'Resuelto',
-  rejected: 'Rechazado',
-}
+import { reportStatusLabels } from '@/components/ui/ReportStatus'
 
 type ReportCardProps = {
   report: Report
@@ -44,7 +37,8 @@ export function ReportCard({
     <article className="report-card" aria-labelledby={`report-${report.id}-title`}>
       <div className="report-card__meta">
         <SeverityBadge severity={report.severity} />
-        <span>{statusLabels[report.status]}</span>
+        <span>{reportStatusLabels[report.status]}</span>
+        {report.is_demo && <span className="demo-badge">Demostración</span>}
       </div>
 
       <h3 id={`report-${report.id}-title`} className="panel__title">

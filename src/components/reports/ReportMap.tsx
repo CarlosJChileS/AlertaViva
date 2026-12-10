@@ -1,0 +1,103 @@
+import { useEffect, type ReactNode } from 'react'
+import L, { type LatLngTuple } from 'leaflet'
+import { CircleMarker, MapContainer, Popup, TileLayer, useMap, useMapEvents } from 'react-leaflet'
+import type { Report } from '@/lib/alertaviva'
+import { CategoryLabel } from '@/components/ui/CategoryLabel'
+import { SeverityBadge } from '@/components/ui/SeverityBadge'
+
+const ecuadorCenter: LatLngTuple = [-1.75, -79.05]
+const severityColors: Record<Report['severity'], string> = {
+  low: '#2563eb',
+  medium: '#b45309',
+  high: '#c2410c',
+  critical: '#b91c1c',
+}
+
+type MapCanvasProps = {
+  label: string
+  children?: ReactNode
+  center?: LatLngTuple
+  zoom?: number
+  compact?: boolean
+}
+
+function MapCanvas({ label, children, center = ecuadorCenter, zoom = 6, compact }: MapCanvasProps) {
+  return (
+    <div className={`map-frame${compact ? ' map-frame--compact' : ''}`} role="region" aria-label={label}>
+      <MapContainer center={center} zoom={zoom} scrollWheelZoom={false}>
+        <TileLayer
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+          url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+          maxZoom={19}
+        />
+        {children}
+      </MapContainer>
+    </div>
+  )
+}
+
+export function ReportMap({ reports, compact, children }: {
+  reports: Report[]
+  compact?: boolean
+  children?: ReactNode
+}) {
+  return (
+    <MapCanvas label="Mapa de reportes ciudadanos" compact={compact}>
+      {children}
+      {reports.filter(({ latitude, longitude }) => Number.isFinite(latitude) && Number.isFinite(longitude))
+        .map((report) => (
+          <CircleMarker
+            key={report.id}
+            center={[report.latitude, report.longitude]}
+            pathOptions={{ color: '#fff', weight: 2, fillColor: severityColors[report.severity], fillOpacity: 1 }}
+            radius={report.severity === 'critical' ? 10 : 8}
+          >
+            <Popup>
+              <strong><CategoryLabel category={report.category} /></strong>
+              <div className="map-popup__severity"><SeverityBadge severity={report.severity} /></div>
+              <p>{report.description}</p>
+              {report.is_demo && <span className="demo-badge">Demostración</span>}
+            </Popup>
+          </CircleMarker>
+        ))}
+    </MapCanvas>
+  )
+}
+
+function PickLocation({ point, onPick, disabled }: {
+  point: LatLngTuple | null
+  onPick: (latitude: number, longitude: number) => void
+  disabled: boolean
+}) {
+  const map = useMap()
+  useMapEvents({
+    click({ latlng }) {
+      if (!disabled) {
+        const wrapped = L.latLng(latlng).wrap()
+        onPick(wrapped.lat, wrapped.lng)
+      }
+    },
+  })
+  useEffect(() => {
+    if (point && !map.getBounds().contains(point)) map.panTo(point)
+  }, [map, point])
+  return point ? <CircleMarker center={point} radius={9} pathOptions={{ color: '#2563eb', fillOpacity: 0.65 }} /> : null
+}
+
+export function LocationPicker({ latitude, longitude, onPick, disabled = false }: {
+  latitude: number | null
+  longitude: number | null
+  onPick: (latitude: number, longitude: number) => void
+  disabled?: boolean
+}) {
+  const point: LatLngTuple | null = latitude !== null && longitude !== null &&
+    latitude >= -90 && latitude <= 90 && longitude >= -180 && longitude <= 180
+    ? [latitude, longitude]
+    : null
+
+  return (
+    <MapCanvas label="Seleccionar ubicación en el mapa" center={point ?? ecuadorCenter} zoom={point ? 12 : 6} compact>
+      <PickLocation point={point} onPick={onPick} disabled={disabled} />
+    </MapCanvas>
+  )
+}

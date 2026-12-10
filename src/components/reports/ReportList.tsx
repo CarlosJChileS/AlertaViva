@@ -10,7 +10,7 @@ type ReportListProps = {
   emptyTitle?: string
   emptyDescription?: string
   confirmedIds?: Set<string>
-  canConfirm?: boolean
+  canConfirm?: boolean | ((report: Report) => boolean)
   confirmingId?: string | null
   onConfirm?: (reportId: string) => void
   renderActions?: (report: Report) => React.ReactNode
@@ -83,7 +83,7 @@ export function ReportList({
           <ReportCard
             report={report}
             confirmed={confirmedIds?.has(report.id)}
-            canConfirm={canConfirm}
+            canConfirm={typeof canConfirm === 'function' ? canConfirm(report) : canConfirm}
             confirming={confirmingId === report.id}
             onConfirm={onConfirm}
             actions={renderActions?.(report)}
