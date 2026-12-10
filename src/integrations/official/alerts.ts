@@ -1,3 +1,5 @@
+import { requestWithTimeout } from '../request'
+
 export const alertFeed = 'https://cap-sources.s3.amazonaws.com/ec-inamhi-es/rss.xml'
 const namespace = 'urn:oasis:names:tc:emergency:cap:1.2'
 
@@ -17,9 +19,10 @@ const field = (element: Document | Element, name: string) =>
   element.getElementsByTagNameNS(namespace, name)[0]?.textContent?.trim() ?? ''
 
 async function loadXml(url: string, signal: AbortSignal) {
-  const response = await fetch(url, { signal: AbortSignal.any([signal, AbortSignal.timeout(7000)]) })
-  if (!response.ok) throw new Error('INAMHI no está disponible.')
-  const content = await response.text()
+  const content = await requestWithTimeout(url, signal, 7000, async response => {
+    if (!response.ok) throw new Error('INAMHI no está disponible.')
+    return response.text()
+  })
   if (content.length > 600_000) throw new Error('El documento de alertas es demasiado grande.')
   const xml = new DOMParser().parseFromString(content, 'application/xml')
   if (xml.querySelector('parsererror')) throw new Error('Formato de alerta inesperado.')
@@ -27,9 +30,13 @@ async function loadXml(url: string, signal: AbortSignal) {
 }
 
 function documentLink(value: string) {
-  const base = new URL(alertFeed)
-  const url = new URL(value, base)
-  if (url.origin === base.origin && /^\/ec-inamhi-es\/[\d-]+\.xml$/.test(url.pathname)) return url.href
+  try {
+    const base = new URL(alertFeed)
+    const url = new URL(value, base)
+    if (url.origin === base.origin && /^\/ec-inamhi-es\/[\d-]+\.xml$/.test(url.pathname)) return url.href
+  } catch {
+    return null
+  }
   return null
 }
 

@@ -2,20 +2,26 @@ import { useEffect, useState } from 'react'
 import { CloudRain } from 'lucide-react'
 import { fetchForecast, type Forecast } from './forecast'
 
+type WeatherLocation = { latitude: number; longitude: number; label: string; timeZone: string }
 type WeatherPanelProps = {
-  latitude?: number
-  longitude?: number
+  location?: WeatherLocation
   className?: string
 }
 
-const dayLabel = new Intl.DateTimeFormat('es-EC', { weekday: 'short', timeZone: 'America/Guayaquil' })
+const quito: WeatherLocation = {
+  latitude: -0.1807,
+  longitude: -78.4678,
+  label: 'Quito, Ecuador',
+  timeZone: 'America/Guayaquil',
+}
 const metric = (value: number, unit: string) => Number.isFinite(value) ? `${value}${unit}` : 'Sin dato'
 
 export function WeatherPanel({
-  latitude = -0.1807,
-  longitude = -78.4678,
+  location = quito,
   className = '',
 }: WeatherPanelProps) {
+  const { latitude, longitude, label, timeZone } = location
+  const dayLabel = new Intl.DateTimeFormat('es-EC', { weekday: 'short', timeZone: 'UTC' })
   const [forecast, setForecast] = useState<Forecast | null>(null)
   const [error, setError] = useState(false)
   const [request, setRequest] = useState(0)
@@ -24,7 +30,7 @@ export function WeatherPanel({
     const controller = new AbortController()
     setForecast(null)
     setError(false)
-    void fetchForecast(latitude, longitude, controller.signal)
+    void fetchForecast(latitude, longitude, timeZone, controller.signal)
       .then(data => {
         if (!controller.signal.aborted) setForecast(data)
       })
@@ -32,11 +38,12 @@ export function WeatherPanel({
         if (!controller.signal.aborted) setError(true)
       })
     return () => controller.abort()
-  }, [latitude, longitude, request])
+  }, [latitude, longitude, timeZone, request])
 
   return (
     <section className={`panel ${className}`.trim()} aria-label="Pronóstico meteorológico">
       <h2 className="panel__title"><CloudRain aria-hidden="true" size={18} /> Pronóstico de 7 días</h2>
+      <p className="field__hint">{label}</p>
       {error ? (
         <div className="stack">
           <p role="status">Open-Meteo no está disponible en este momento.</p>
@@ -62,7 +69,7 @@ export function WeatherPanel({
             ))}
           </ul>
           <p className="field__hint">
-            Hora local: <time>{forecast.current.time.replace('T', ' ')}</time>. Los pronósticos están sujetos a incertidumbre.
+            Dato en hora local: <time dateTime={forecast.current.time}>{forecast.current.time.replace('T', ' ')}</time>. Los pronósticos están sujetos a incertidumbre.
           </p>
         </div>
       ) : null}

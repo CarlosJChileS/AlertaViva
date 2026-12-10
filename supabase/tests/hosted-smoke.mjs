@@ -241,6 +241,16 @@ try {
   assert.deepEqual(ok(await listViewer.from('citizen_reports').select('id').eq('id', report.id), 'rejected hidden from general feed'), []);
   const witnessConfirmation = ok(await witness.from('report_confirmations').select('user_id').eq('report_id', report.id).single(), 'own confirmation remains visible');
   assert.equal(witnessConfirmation.user_id, witnessAccount.id);
+  if (!demo) {
+    // Temporary users can be moved between scopes without affecting demo fixtures.
+    managementQuery(`insert into alertaviva_private.demo_members (user_id) values ('${witnessAccount.id}')`);
+    try {
+      const previousScope = ok(await witness.from('report_confirmations').select('report_id').eq('report_id', report.id), 'read confirmations after scope change');
+      assert.deepEqual(previousScope, []);
+    } finally {
+      managementQuery(`delete from alertaviva_private.demo_members where user_id = '${witnessAccount.id}'`);
+    }
+  }
   const moderationHistory = ok(await moderator.from('report_status_history').select('new_status').eq('report_id', report.id), 'moderator reads history');
   assert(moderationHistory.some(({ new_status }) => new_status === 'rejected'));
   assert.deepEqual(ok(await witness.from('report_status_history').select('id').eq('report_id', report.id), 'history is private'), []);
