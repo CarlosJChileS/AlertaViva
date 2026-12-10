@@ -1,16 +1,17 @@
-import { useEffect, useState } from 'react'
+import { lazy, useEffect, useState } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import type { Session } from '@supabase/supabase-js'
 import { getProfile, getSession, isDemoSession, onAuthChange } from '@/lib/alertaviva'
 import { AppShell } from '@/components/layout/AppShell'
-import { HomePage } from '@/pages/HomePage'
-import { MapPage } from '@/pages/MapPage'
-import { ReportPage } from '@/pages/ReportPage'
-import { HelpPage } from '@/pages/HelpPage'
-import { ProfilePage } from '@/pages/ProfilePage'
-import { ModerationPage } from '@/pages/ModerationPage'
 import { registerAlertaVivaSW } from '@/pwa/register'
 import '@/styles/app.css'
+
+const HomePage = lazy(() => import('@/pages/HomePage').then((module) => ({ default: module.HomePage })))
+const MapPage = lazy(() => import('@/pages/MapPage').then((module) => ({ default: module.MapPage })))
+const ReportPage = lazy(() => import('@/pages/ReportPage').then((module) => ({ default: module.ReportPage })))
+const HelpPage = lazy(() => import('@/pages/HelpPage').then((module) => ({ default: module.HelpPage })))
+const ProfilePage = lazy(() => import('@/pages/ProfilePage').then((module) => ({ default: module.ProfilePage })))
+const ModerationPage = lazy(() => import('@/pages/ModerationPage').then((module) => ({ default: module.ModerationPage })))
 
 export default function App() {
   const [online, setOnline] = useState(navigator.onLine)

@@ -1,6 +1,6 @@
 # Contratos de AlertaViva
 
-Trabajar exclusivamente en `main`. Cursor controla `CURSOR_HANDOFF.md`, `src/App.tsx`, `src/components/`, `src/pages/`, `src/integrations/`, estilos y activos PWA. Codex controla `src/lib/`, `supabase/`, `package*.json`, configuraciones globales y despliegue. Cursor debe indicar cambios requeridos en dependencias o configuraciones globales (incluido `vite.config.ts`) en `CURSOR_HANDOFF.md` antes de modificarlos.
+Trabajar exclusivamente en `main`. Codex mantiene el repositorio completo. `CURSOR_HANDOFF.md` conserva la entrega inicial.
 
 La entrada prevista es `src/main.tsx` con el componente por defecto de `./App` y `BrowserRouter` (si App ya incluye router, avisar). Rutas sugeridas: `/`, `/mapa`, `/reportar`, `/ayuda`, `/perfil`, `/gestion`.
 
@@ -8,6 +8,7 @@ La entrada prevista es `src/main.tsx` con el componente por defecto de `./App` y
 
 - `supabase`: cliente de Supabase o null si falta configuración.
 - `getSession()`, `onAuthChange(callback)` (limpieza como retorno), `signIn(email,password)`, `signUp(email,password)` (devuelve sesión o null si requiere confirmar por correo), `signOut()`, `getProfile(userId)`.
+- `setProfileRole(profileId,role)` requiere rol administrador y que la cuenta destino pertenezca al mismo entorno (público o demo). Devuelve el perfil actualizado.
 - `listReports()`, `createReport(input)`, `listMyConfirmations()` (IDs), `confirmReport(reportId)`, `moderateReport(reportId,status)`, `subscribeReports(onChange,onStatus?)` (limpieza como retorno y resincro cuando se conecta).
 - `Report`: id, user_id, category, description, country_code, region, city, latitude, longitude, severity, status, confirmation_count, is_demo, created_at, updated_at. Mostrar una etiqueta de demostración si `is_demo` es verdadero.
 - `ReportInput`: category, description, latitude, longitude, severity, country_code opcional (EC), region y city opcionales. Las coordenadas se redondean antes de publicar.

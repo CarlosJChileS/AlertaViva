@@ -106,6 +106,10 @@ export async function isDemoSession(): Promise<boolean> {
   return unwrap(await client().rpc('is_demo_session')) === true
 }
 
+export async function setProfileRole(profileId: string, role: Profile['role']): Promise<Profile> {
+  return unwrap(await client().rpc('set_profile_role', { p_profile_id: profileId, p_role: role }))
+}
+
 export async function listReports(): Promise<Report[]> {
   return unwrap(await client().from('citizen_reports').select('*').order('created_at', { ascending: false }).limit(200)) ?? []
 }

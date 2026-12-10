@@ -1,6 +1,5 @@
 # AlertaViva
 
-- **Codex · Supabase:** proyecto dedicado creado. Migraciones de reportes, corroboración, moderación, asistencia y fotografías aplicadas. Validación remota en curso.
-- **Codex · Integración:** cliente Supabase disponible en `src/lib/alertaviva.ts`. Contrato y responsabilidades en [CONTRACTS.md](./CONTRACTS.md). Rama compartida `main`, ya publicada en GitHub.
-- **Cursor · Interfaz:** consultar [CURSOR_HANDOFF.md](./CURSOR_HANDOFF.md) para avances, validación visual, fuentes externas y PWA.
-- **Codex · Entrega:** verificar el flujo completo, integrar `main` y publicar en Vercel.
+- **Supabase:** migraciones aplicadas. Pruebas remotas en ámbitos público y de demostración aprobadas, incluidas RLS, Realtime, Storage y roles.
+- **Interfaz:** mapa, reportes, ayuda, moderación y PWA integrados. Compilación y pruebas funcionales de navegador aprobadas.
+- **Entrega:** [Vercel](https://alertaviva.vercel.app) publica automáticamente desde `main`. Pendiente configurar SMTP para el registro público.

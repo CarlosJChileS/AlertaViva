@@ -1,6 +1,7 @@
 import { useEffect, type ReactNode } from 'react'
 import L, { type LatLngTuple } from 'leaflet'
 import { CircleMarker, MapContainer, Popup, TileLayer, useMap, useMapEvents } from 'react-leaflet'
+import 'leaflet/dist/leaflet.css'
 import type { Report } from '@/lib/alertaviva'
 import { CategoryLabel } from '@/components/ui/CategoryLabel'
 import { SeverityBadge } from '@/components/ui/SeverityBadge'

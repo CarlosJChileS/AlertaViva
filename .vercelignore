@@ -3,6 +3,6 @@
 supabase/
 dev-dist/
 tests/
-test-results/
-playwright-report/
+test-results*/
+playwright-report*/
 *.local.json

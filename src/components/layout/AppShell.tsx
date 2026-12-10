@@ -1,3 +1,4 @@
+import { Suspense } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
 import {
   CircleHelp,
@@ -8,6 +9,7 @@ import {
   UserRound,
   Waves,
 } from 'lucide-react'
+import { StatePanel } from '@/components/ui/StatePanel'
 
 const links = [
   { to: '/', label: 'Inicio', icon: Home },
@@ -65,7 +67,9 @@ export function AppShell({ online, canModerate, demoSession }: AppShellProps) {
 
         <main className="app-main" id="contenido-principal" tabIndex={-1}>
           {demoSession && <p className="demo-banner" role="status"><strong>Modo demostración.</strong> Tus acciones se registran en un entorno separado de los reportes reales.</p>}
-          <Outlet />
+          <Suspense fallback={<StatePanel kind="loading" title="Cargando página" />}>
+            <Outlet />
+          </Suspense>
           <footer className="app-footer">
             AlertaViva es una plataforma independiente de información y participación ciudadana. No sustituye los sistemas oficiales de emergencia. Los reportes ciudadanos pueden contener información no verificada y los pronósticos están sujetos a incertidumbre. Ante una emergencia en Ecuador, comunícate con el <a href="tel:911">ECU 911</a>.
           </footer>
