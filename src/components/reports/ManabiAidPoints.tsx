@@ -1,6 +1,7 @@
 import { divIcon } from 'leaflet'
 import { Marker, Popup } from 'react-leaflet'
-import { manabiAidPoints } from '@/integrations/official/manabiAid'
+import { manabiAidPoints, manabiAidSourcesReviewedOn } from '@/integrations/official/manabiAid'
+import { SourceMedia } from '@/components/media/SourceMedia'
 
 const shelterIcon = divIcon({
   className: '',
@@ -20,14 +21,20 @@ const donationIcon = divIcon({
 
 type AidPoint = typeof manabiAidPoints[number]
 const dateFormat = new Intl.DateTimeFormat('es-EC', { dateStyle: 'long', timeZone: 'America/Guayaquil' })
+const localCalendar = new Intl.DateTimeFormat('sv-SE', { dateStyle: 'short', timeZone: 'America/Guayaquil' })
 
-function AidPointDetails({ point }: { point: AidPoint }) {
+function AidPointDetails({ point, inlineMedia = false }: { point: AidPoint; inlineMedia?: boolean }) {
+  const campaignEnded = point.receptionThrough && localCalendar.format(new Date()) > point.receptionThrough
   return (
     <div className="stack">
       <strong>{point.name}</strong>
       <p>{point.kind === 'shelter' ? 'Alojamiento temporal reportado' : 'Centro de acopio para donaciones'}</p>
       <p>{point.location}</p>
-      <p>Reportado el <time dateTime={point.reportedOn}>{dateFormat.format(new Date(`${point.reportedOn}T12:00:00-05:00`))}</time>. {point.detail}</p>
+      <p>Última fecha documentada <time dateTime={point.reportedOn}>{dateFormat.format(new Date(`${point.reportedOn}T12:00:00-05:00`))}</time>. {point.detail}</p>
+      <p className="field__hint">Fuentes revisadas el <time dateTime={manabiAidSourcesReviewedOn}>{dateFormat.format(new Date(`${manabiAidSourcesReviewedOn}T12:00:00-05:00`))}</time>.</p>
+      {point.kind === 'donation' && (
+        <p><strong>Recepción</strong>{' · '}{campaignEnded ? 'El período anunciado terminó' : point.receptionThrough ? 'Período anunciado en curso, confirma el horario' : 'Vigencia por confirmar'}</p>
+      )}
       {point.acceptedItems?.length ? (
         <div>
           <strong>Insumos anunciados en la convocatoria</strong>
@@ -37,9 +44,10 @@ function AidPointDetails({ point }: { point: AidPoint }) {
       <p>{point.kind === 'shelter'
         ? 'Confirma con el municipio o Gestión de Riesgos si está abierto y tiene cupo antes de desplazarte.'
         : 'Confirma el horario y los insumos que reciben con la organización.'}</p>
-      <ul>{point.sources.map(source => (
+      <ul>{point.sources.filter(source => !point.media?.some(media => media.url === source.url)).map(source => (
         <li key={source.url}><a href={source.url} target="_blank" rel="noreferrer">{source.label}</a></li>
       ))}</ul>
+      <SourceMedia links={point.media} inline={inlineMedia} />
     </div>
   )
 }
@@ -62,7 +70,7 @@ export function ManabiAidIndex({ expanded = false }: { expanded?: boolean }) {
   return (
     <details className="news-index" open={expanded || undefined}>
       <summary>Puntos de ayuda reportados en Manabí ({manabiAidPoints.length})</summary>
-      <ul>{manabiAidPoints.map(point => <li key={point.id}><AidPointDetails point={point} /></li>)}</ul>
+      <ul>{manabiAidPoints.map(point => <li key={point.id}><AidPointDetails point={point} inlineMedia={expanded} /></li>)}</ul>
     </details>
   )
 }

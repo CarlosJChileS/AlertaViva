@@ -1,3 +1,5 @@
+import type { SourceMediaLink } from '@/components/media/SourceMedia'
+
 export type ManabiNewsCategory = 'rain' | 'bridge' | 'road' | 'flood' | 'overflow' | 'landslide' | 'river' | 'watch' | 'aidGap' | 'service' | 'coast' | 'earthquake' | 'other'
 
 export type ManabiNewsItem = {
@@ -16,7 +18,7 @@ export type ManabiNewsItem = {
   geometry?: { type: 'LineString'; coordinates: ReadonlyArray<readonly [longitude: number, latitude: number]> }
   geometryNote?: string
   origin?: 'official' | 'community' | 'request'
-  media?: ReadonlyArray<{ label: string; url: string }>
+  media?: readonly SourceMediaLink[]
   needs?: readonly string[]
   sources: Array<{ label: string; url: string }>
 }
@@ -109,6 +111,10 @@ export const manabiNews: readonly ManabiNewsItem[] = [
   },
   {
     "id": "tosagua-carrizal-flood-2026-12-05",
+    "media": [
+      { "label": "Foto aérea de las inundaciones de Tosagua · El Diario", "url": "https://eldiario.ec/lamarea/inundaciones-golpean-a-tosagua-familias-lo-pierden-todo-y-comerciantes-quedan-afectados-tras-desbordamiento-del-rio-carrizal-05122026/" },
+      { "label": "Foto de la evaluación de daños en Tosagua · El Universo", "url": "https://www.eluniverso.com/comunidad/ecuador/inundaciones-en-tosagua-200-personas-fueron-evacuadas-en-botes-nota/" }
+    ],
     "title": "Inundación por el río Carrizal en Tosagua",
     "summary": "El desbordamiento del 5 de diciembre afectó 150 viviendas según el informe provincial. Al corte del 9 de diciembre, la SNGR registró que el río había retornado a su cauce. Punto aproximado en la ciudad de Tosagua.",
     "canton": "Tosagua",
@@ -158,6 +164,7 @@ export const manabiNews: readonly ManabiNewsItem[] = [
   },
   {
     "id": "manta-jocay-rio-burro-2026-12-09",
+    "media": [{ "label": "Reportaje de los ríos Manta y Burro · RTS", "url": "https://www.rts.com.ec/noticia/desbordamiento-de-los-rios-manta-y-burro-deja-mas-de-100-viviendas-afectadas-en-manabi/" }],
     "title": "Río Burro desbordado en el barrio Jocay",
     "summary": "RTS reportó el desbordamiento del río Burro y daños en viviendas durante la mañana del 9 de diciembre. El marcador sitúa aproximadamente el barrio Jocay y no representa los límites del agua.",
     "canton": "Manta",
@@ -288,6 +295,7 @@ export const manabiNews: readonly ManabiNewsItem[] = [
   },
   {
     id: 'san-vicente-alcatraz-bridge-damage-2026-12-05',
+    media: [{ label: 'Video del socavón cerca del puente Alcatraz · Ecuavisa', url: 'https://rudo.video/vod/ioiwQC4fP', preview: 'video' }],
     title: 'Puente destruido en la vía San Vicente–Jama',
     summary:
       'El MIT informó el 8 de diciembre que un puente de la vía San Vicente–Jama fue destruido y que trabajaba en un badén y una variante en Alcatraz. La Prefectura había reportado el colapso de la carretera junto al puente sobre el río Alcatraz. El Mercurio reportó el 7 de diciembre que se recuperó el paso vehicular en la vía tras retirar material; esto no confirma reparación definitiva del puente. La línea muestra solo el trazado cartográfico del puente, no la extensión del daño ni un cierre.',

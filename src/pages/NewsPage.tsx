@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { ManabiNewsCategory, ManabiNewsItem } from '@/integrations/news/manabi'
 import { manabiCatalog } from '@/integrations/manabiCatalog'
+import { SourceMedia } from '@/components/media/SourceMedia'
 
 const categoryLabels: Record<ManabiNewsCategory, string> = {
   rain: 'Lluvias',
@@ -64,7 +65,7 @@ function NewsCard({ item, today }: { item: ManabiNewsItem; today: string }) {
         </Link>
       </div>
       <NewsLinks title="Fuentes" links={sources} />
-      {media?.length ? <NewsLinks title="Fotos y videos" links={media} /> : null}
+      {media?.length ? <SourceMedia links={media} inline /> : <p className="field__hint">Material visual pendiente de verificar.</p>}
     </article>
   )
 }

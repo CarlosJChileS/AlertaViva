@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import L, { type LatLngTuple, type Map as LeafletMap, type Point } from 'leaflet'
 import { FeatureGroup, Marker, Polyline, Popup, useMapEvents } from 'react-leaflet'
 import type { ManabiNewsCategory, ManabiNewsItem } from '@/integrations/news/manabi'
+import { SourceMedia } from '@/components/media/SourceMedia'
 
 export const newsCategoryLabels: Record<ManabiNewsCategory, string> = {
   rain: 'Lluvias',
@@ -148,9 +149,7 @@ function NewsDetails({ item, onShowGeometry }: { item: ManabiNewsItem; onShowGeo
       <ul className="news-sources">
         {item.sources.map(({ label, url }) => <li key={url}><a href={url} target="_blank" rel="noreferrer">Leer en {label}</a></li>)}
       </ul>
-      {item.media?.length ? <ul className="news-sources" aria-label="Fotos y videos publicados">
-        {item.media.map(({ label, url }) => <li key={url}><a href={url} target="_blank" rel="noreferrer">{label}</a></li>)}
-      </ul> : null}
+      <SourceMedia links={item.media} />
     </div>
   )
 }

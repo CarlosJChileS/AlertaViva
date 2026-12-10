@@ -54,6 +54,25 @@ test('news separates a reported overflow from river-level monitoring at the same
   await expect(page.getByRole('heading', { name: 'Río Ayampe: tendencia de aumento reportada' })).toBeVisible()
 })
 
+test('news and aid load source previews only when opened', async ({ page }) => {
+  await page.route('https://www.youtube-nocookie.com/**', route => route.fulfill({ contentType: 'text/html', body: 'Video' }))
+  await page.route('https://www.instagram.com/**', route => route.fulfill({ contentType: 'text/html', body: 'Publicación' }))
+  await page.goto('/noticias')
+  await page.getByRole('searchbox', { name: 'Buscar noticias' }).fill('camaronera')
+  await expect(page.locator('iframe')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Cargar video de YouTube' }).click()
+  await expect(page.locator('iframe[title="Ver el reportaje de Televistazo"]')).toHaveAttribute('src', /youtube-nocookie.com\/embed\/DTNCA53O1Gs/)
+  await page.getByRole('button', { name: 'Ocultar vista previa' }).click()
+  await expect(page.locator('iframe')).toHaveCount(0)
+
+  await page.goto('/ayuda')
+  const center = page.getByText('Centro de acopio de la Prefectura de Manabí', { exact: true }).locator('..')
+  await expect(center.getByText('Vigencia por confirmar')).toBeVisible()
+  await expect(center.getByRole('link', { name: 'Convocatoria de la Prefectura · Instagram' })).toBeVisible()
+  await center.getByRole('button', { name: 'Mostrar publicación de Instagram' }).click()
+  await expect(center.locator('iframe')).toHaveAttribute('src', 'https://www.instagram.com/p/Dgk6kbpt9UR/embed/')
+})
+
 test('map shows open community requests and marks zero recorded deliveries accurately', async ({ page }) => {
   await page.route('**/rest/v1/humanitarian_requests?**', route => route.fulfill({ json: [{
     id: 'smoke-open-need', category: 'water', quantity: 20, unit: 'litros',

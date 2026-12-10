@@ -45,6 +45,7 @@ export const manabiMonitoring: readonly ManabiNewsItem[] = [
   },
   {
     id: 'el-tillal-acceso-briceno-08-dic',
+    media: [{ label: 'Fotos de la brigada y del acceso a El Tillal · Prefectura de Manabí', url: 'https://www.manabi.gob.ec/index.php/prefectura-de-manabi-y-pilotos-de-buggies-4x4-superan-obstaculos-y-llegan-con-ayuda-a-zonas-aisladas-de-san-vicente/' }],
     category: 'aidGap',
     origin: 'official',
     title: 'Deslaves dificultaron la entrada a El Tillal por Briceño',
@@ -112,6 +113,7 @@ export const manabiMonitoring: readonly ManabiNewsItem[] = [
   },
   {
     id: 'las-tunas-esteros-desbordados-09-dic',
+    media: [{ label: 'Foto de los esteros desbordados en Las Tunas · El Diario', url: 'https://www.eldiario.ec/lamarea/nueve-deslizamientos-socavon-via-ayampe-santa-elena-09122026/' }],
     category: 'overflow',
     title: 'Tres esteros desbordados en Las Tunas',
     summary: 'El Diario reportó que el agua cruzaba la Ruta del Spondylus en el sector Las Tunas y dificultaba la circulación el 9 de diciembre. El punto ubica la comunidad como referencia del reporte. Consulta el estado vial actualizado antes de viajar.',

@@ -1,5 +1,9 @@
+import type { SourceMediaLink } from '@/components/media/SourceMedia'
+
 const nationalReport = 'https://www.gestionderiesgos.gob.ec/wp-content/uploads/2026/12/SitRep_No_135_Lluvias_29082026_al_09122026_17h00-rv.pdf'
 const donationReport = 'https://www.primicias.ec/sociedad/san-vicente-manabi-centros-acopio-donativos-afectados-damnificados-inundaciones-fenomeno-elnino-138808/'
+
+export const manabiAidSourcesReviewedOn = '2026-12-10'
 
 type ManabiAidPoint = {
   id: string
@@ -11,6 +15,8 @@ type ManabiAidPoint = {
   reportedOn: string
   detail: string
   acceptedItems?: readonly string[]
+  receptionThrough?: string
+  media?: readonly SourceMediaLink[]
   sources: ReadonlyArray<{ label: string; url: string }>
 }
 
@@ -24,6 +30,7 @@ export const manabiAidPoints: readonly ManabiAidPoint[] = [
     longitude: -80.4094,
     reportedOn: '2026-12-09',
     detail: 'La SNGR informó que el mercado funcionaba como alojamiento temporal. La Prefectura también reportó atención médica, social y humanitaria en el recinto. El punto es una referencia aproximada, no una entrada verificada.',
+    media: [{ label: 'Foto del Mercado Municipal · El Universo, Francisco Verni Peralta', url: 'https://www.eluniverso.com/comunidad/ecuador/mas-de-690-personas-permanecen-en-alojamientos-temporales-de-guayas-y-manabi-por-las-lluvias-nota/' }],
     sources: [
       { label: 'Informe de situación de la SNGR', url: nationalReport },
       { label: 'Prefectura de Manabí', url: 'https://www.manabi.gob.ec/index.php/coe-provincial-activa-respuesta-interinstitucional-ante-la-emergencia-en-san-vicente/' },
@@ -39,6 +46,7 @@ export const manabiAidPoints: readonly ManabiAidPoint[] = [
     longitude: -80.39528,
     reportedOn: '2026-12-09',
     detail: 'Se informó la habilitación de alojamiento temporal para familias afectadas en San Vicente. El marcador es una referencia aproximada del campus.',
+    media: [{ label: 'Foto del albergue habilitado · SNGR vía Metro Ecuador', url: 'https://www.metroecuador.com.ec/noticias/2026/12/09/habilitan-segundo-albergue-para-120-familias-afectadas-por-las-inundaciones-en-san-vicente/' }],
     sources: [
       { label: 'El Universo · habilitación del albergue', url: 'https://www.eluniverso.com/comunidad/ecuador/san-vicente-habilitan-albergue-para-120-familias-afectadas-nota/' },
       { label: 'Dirección del campus · PUCE', url: 'https://www.puce.edu.ec/intranet/documentos/Guia-Telefonica-PUCE.pdf#page=39' },
@@ -54,6 +62,7 @@ export const manabiAidPoints: readonly ManabiAidPoint[] = [
     longitude: -80.69668,
     reportedOn: '2026-12-09',
     detail: 'La SNGR registró el alojamiento temporal. El marcador señala la iglesia asociada como referencia para la sala.',
+    media: [{ label: 'Reportaje sobre las familias alojadas en Montecristi · El Universo', url: 'https://www.eluniverso.com/comunidad/ecuador/isabel-garcia-vota-desde-un-albergue-en-montecristi-nota/' }],
     sources: [
       { label: 'Informe de situación de la SNGR', url: nationalReport },
       { label: 'Ubicación de la iglesia · OpenStreetMap', url: 'https://www.openstreetmap.org/node/8665935771' },
@@ -69,6 +78,7 @@ export const manabiAidPoints: readonly ManabiAidPoint[] = [
     reportedOn: '2026-12-08',
     detail: 'La Prefectura publicó la recepción de donaciones para familias afectadas. La convocatoria consultada no especifica fecha de cierre.',
     acceptedItems: ['Agua para consumo humano', 'Alimentos no perecibles, enlatados y arroz', 'Ropa limpia y en buen estado'],
+    media: [{ label: 'Convocatoria de la Prefectura · Instagram', url: 'https://www.instagram.com/p/Dgk6kbpt9UR/', preview: 'post' }],
     sources: [
       { label: 'Publicación de la Prefectura · Instagram', url: 'https://www.instagram.com/p/Dgk6kbpt9UR/' },
       { label: 'Primicias · centros de acopio', url: donationReport },
@@ -83,7 +93,9 @@ export const manabiAidPoints: readonly ManabiAidPoint[] = [
     longitude: -80.72238,
     reportedOn: '2026-12-08',
     detail: 'Campaña de donación anunciada del 7 al 11 de diciembre de 2026, de 08:30 a 17:00.',
+    receptionThrough: '2026-12-11',
     acceptedItems: ['Agua', 'Alimentos no perecibles', 'Ropa en buen estado', 'Artículos de primera necesidad'],
+    media: [{ label: 'Convocatoria de la Cámara de Comercio · Instagram', url: 'https://www.instagram.com/p/DglJl5QxCdg/', preview: 'post' }],
     sources: [
       { label: 'Convocatoria de la Cámara de Comercio · Instagram', url: 'https://www.instagram.com/p/DglJl5QxCdg/' },
       { label: 'Primicias · calendario de la campaña', url: donationReport },
@@ -100,6 +112,7 @@ export const manabiAidPoints: readonly ManabiAidPoint[] = [
     reportedOn: '2026-12-08',
     detail: 'Punto publicado para la campaña de ayuda a San Vicente. La organización anunció la recepción de colchones. Confirma la aceptación y el horario antes de llevar donaciones voluminosas.',
     acceptedItems: ['Colchones', 'Agua y alimentos no perecibles', 'Insumos de limpieza e higiene', 'Ropa en buen estado', 'Alimento para mascotas'],
+    media: [{ label: 'Reportaje sobre la campaña de The Social Project · Expedientes', url: 'https://expedientes.ec/ciudadanos-familias-y-negocios-de-guayaquil-impulsan-colectas-para-los-damnificados-por-las-inundaciones-en-san-vicente/' }],
     sources: [
       { label: 'Primicias · convocatoria y puntos de The Social Project', url: donationReport },
       { label: 'Ubicación de Frigo Romero · Yandex Maps', url: 'https://yandex.com/maps/org/203838242107/' },
@@ -115,6 +128,7 @@ export const manabiAidPoints: readonly ManabiAidPoint[] = [
     reportedOn: '2026-12-08',
     detail: 'Punto de acopio anunciado por el núcleo de Manabí para las familias y los animales afectados por las lluvias.',
     acceptedItems: ['Agua embotellada y alimentos no perecibles', 'Artículos de higiene personal y pañales', 'Ropa y cobijas en buen estado', 'Productos de limpieza', 'Alimentos para animales'],
+    media: [{ label: 'Convocatoria de la Casa de la Cultura · Instagram', url: 'https://www.instagram.com/p/DgnaNSCIHVP/', preview: 'post' }],
     sources: [
       { label: 'Convocatoria de la Casa de la Cultura · Instagram', url: 'https://www.instagram.com/p/DgnaNSCIHVP/' },
       { label: 'Primicias · centros de acopio', url: donationReport },
@@ -130,6 +144,7 @@ export const manabiAidPoints: readonly ManabiAidPoint[] = [
     longitude: -80.425918,
     reportedOn: '2026-12-08',
     detail: 'Primicias registró un punto de acopio del Ministerio de Educación en el plantel. El anuncio consultado no especifica la lista de insumos ni el horario de recepción.',
+    media: [{ label: 'Anuncio del Ministerio de Educación · X', url: 'https://x.com/Educacion_Ec/status/2129384996297232521' }],
     sources: [
       { label: 'Primicias · centro de acopio del Ministerio de Educación', url: donationReport },
       { label: 'Ubicación del plantel · Escuelas Ecuador', url: 'https://mail.escuelasecuador.com/manabi/sucre/eloy-alfaro-13H03404' },
