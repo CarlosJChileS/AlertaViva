@@ -170,7 +170,8 @@ export function ManabiCategoryLegend({ items, showAid = false }: { items: readon
     {[...categories].map(category => (
       <span key={category}><span className="map-color-swatch" aria-hidden="true" style={{ backgroundColor: newsCategoryColors[category] }} />{newsCategoryLabels[category]}</span>
     ))}
-    {showAid && <span><span className="map-color-swatch" aria-hidden="true" style={{ backgroundColor: '#1e40af' }} />Puntos de ayuda</span>}
+    {showAid && <span><span className="map-color-swatch" aria-hidden="true" style={{ backgroundColor: '#1e40af' }} />Alojamientos temporales</span>}
+    {showAid && <span><span className="map-color-swatch" aria-hidden="true" style={{ backgroundColor: '#047857' }} />Centros de acopio</span>}
   </div>
 }
 

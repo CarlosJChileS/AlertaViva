@@ -542,6 +542,7 @@
   line-height: 1;
   box-shadow: 0 1px 4px #17255485;
 }
+.aid-map-marker--donation { background: #047857; border-radius: 6px; }
 .news-marker--archive,
 .map-legend [data-news-symbol='archive']::before { background: #4a635e; }
 .map-legend [data-news-symbol]::before { width: 0.7rem; height: 0.7rem; margin-inline-end: 0.3rem; content: ''; }

@@ -2,9 +2,17 @@ import { divIcon } from 'leaflet'
 import { Marker, Popup } from 'react-leaflet'
 import { manabiAidPoints } from '@/integrations/official/manabiAid'
 
-const icon = divIcon({
+const shelterIcon = divIcon({
   className: '',
   html: '<span class="aid-map-marker" aria-hidden="true">+</span>',
+  iconSize: [24, 24],
+  iconAnchor: [-8, 24],
+  popupAnchor: [17, -24],
+})
+
+const donationIcon = divIcon({
+  className: '',
+  html: '<span class="aid-map-marker aid-map-marker--donation" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h12v8H2zM1.5 6 4 2h8l2.5 4M8 2v8" stroke-linejoin="round"/></svg></span>',
   iconSize: [24, 24],
   iconAnchor: [-8, 24],
   popupAnchor: [17, -24],
@@ -41,7 +49,7 @@ export function ManabiAidLayer() {
     <Marker
       key={point.id}
       position={[point.latitude, point.longitude]}
-      icon={icon}
+      icon={point.kind === 'donation' ? donationIcon : shelterIcon}
       title={`Punto de ayuda: ${point.name}`}
       alt={`Punto de ayuda: ${point.name}`}
     >

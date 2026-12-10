@@ -78,6 +78,8 @@ test('aid distinguishes community needs from supplies accepted by donation cente
   const donation = page.getByText('Centro de acopio de la Prefectura de Manabí', { exact: true }).locator('..')
   await expect(donation.getByText('Agua para consumo humano', { exact: true })).toBeVisible()
   await expect(donation.getByText('Colchones o colchonetas', { exact: true })).toHaveCount(0)
+  const mattressCollection = page.getByText('The Social Project · Frigo Romero', { exact: true }).locator('..')
+  await expect(mattressCollection.getByText('Colchones', { exact: true })).toBeVisible()
 })
 
 test('map and report routes render usable page content', async ({ page }) => {
