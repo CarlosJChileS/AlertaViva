@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import type { Session } from '@supabase/supabase-js'
-import { getProfile, getSession, onAuthChange } from '@/lib/alertaviva'
+import { getProfile, getSession, isDemoSession, onAuthChange } from '@/lib/alertaviva'
 import { AppShell } from '@/components/layout/AppShell'
 import { HomePage } from '@/pages/HomePage'
 import { MapPage } from '@/pages/MapPage'
@@ -9,24 +9,16 @@ import { ReportPage } from '@/pages/ReportPage'
 import { HelpPage } from '@/pages/HelpPage'
 import { ProfilePage } from '@/pages/ProfilePage'
 import { ModerationPage } from '@/pages/ModerationPage'
+import { registerAlertaVivaSW } from '@/pwa/register'
 import '@/styles/app.css'
-
-function registerPwa() {
-  void import('virtual:pwa-register')
-    .then(({ registerSW }) => {
-      registerSW({ immediate: true })
-    })
-    .catch(() => {
-      /* PWA opcional en entornos sin plugin */
-    })
-}
 
 export default function App() {
   const [online, setOnline] = useState(navigator.onLine)
-  const [userLabel, setUserLabel] = useState<string | null>(null)
+  const [canModerate, setCanModerate] = useState(false)
+  const [demoSession, setDemoSession] = useState(false)
 
   useEffect(() => {
-    registerPwa()
+    registerAlertaVivaSW()
   }, [])
 
   useEffect(() => {
@@ -41,24 +33,25 @@ export default function App() {
 
   useEffect(() => {
     let cancelled = false
+    let sequence = 0
 
-    async function labelFromSession(session: Session | null) {
+    async function updateSession(session: Session | null) {
+      if (cancelled) return
+      const request = ++sequence
       if (!session?.user) {
-        if (!cancelled) setUserLabel(null)
+        setCanModerate(false)
+        setDemoSession(false)
         return
       }
-      try {
-        const profile = await getProfile(session.user.id)
-        if (cancelled) return
-        setUserLabel(profile?.display_name || session.user.email || 'Sesión activa')
-      } catch {
-        if (!cancelled) setUserLabel(session.user.email || 'Sesión activa')
-      }
+      const [profile, demo] = await Promise.allSettled([getProfile(session.user.id), isDemoSession()])
+      if (cancelled || request !== sequence) return
+      setCanModerate(profile.status === 'fulfilled' && (profile.value?.role === 'moderator' || profile.value?.role === 'admin'))
+      setDemoSession(demo.status === 'fulfilled' && demo.value)
     }
 
-    void getSession().then(labelFromSession)
+    void getSession().then(updateSession).catch(() => {})
     const unsubscribe = onAuthChange((session) => {
-      void labelFromSession(session)
+      void updateSession(session)
     })
 
     return () => {
@@ -69,7 +62,7 @@ export default function App() {
 
   return (
     <Routes>
-      <Route element={<AppShell online={online} userLabel={userLabel} />}>
+      <Route element={<AppShell online={online} canModerate={canModerate} demoSession={demoSession} />}>
         <Route index element={<HomePage />} />
         <Route path="mapa" element={<MapPage />} />
         <Route path="reportar" element={<ReportPage />} />

@@ -1,17 +1,22 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import {
   createNeed,
+  getProfile,
   getSession,
+  listMyOffers,
   listNeeds,
   needCategories,
   offerResources,
+  recordDelivery,
   subscribeNeeds,
   type Need,
   type NeedCategory,
+  type Offer,
 } from '@/lib/alertaviva'
 import { categoryLabel } from '@/components/ui/CategoryLabel'
 import { StatePanel } from '@/components/ui/StatePanel'
+import { LocationPicker } from '@/components/reports/ReportMap'
 
 const needStatusLabels: Record<Need['status'], string> = {
   open: 'Abierta',
@@ -19,15 +24,43 @@ const needStatusLabels: Record<Need['status'], string> = {
   cancelled: 'Cancelada',
 }
 
+function AmountForm({ action, unit, maximum, disabled, onSubmit }: {
+  action: string
+  unit: string
+  maximum: number
+  disabled: boolean
+  onSubmit: (amount: number) => Promise<boolean>
+}) {
+  const [amount, setAmount] = useState('')
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (await onSubmit(Number(amount))) setAmount('')
+  }
+  return (
+    <form className="help-amount-form" onSubmit={submit}>
+      <label className="field">
+        <span className="field__label">Cantidad en {unit}</span>
+        <input className="input" type="number" required min={0.01} max={maximum} step={0.01} value={amount}
+          disabled={disabled} onChange={(event) => setAmount(event.target.value)} />
+      </label>
+      <button className="button button--secondary" type="submit" disabled={disabled}>{action}</button>
+    </form>
+  )
+}
+
 export function HelpPage() {
   const [needs, setNeeds] = useState<Need[]>([])
+  const [offers, setOffers] = useState<Offer[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState<string | null>(null)
   const [offline, setOffline] = useState(!navigator.onLine)
-  const [signedIn, setSignedIn] = useState(false)
+  const [userId, setUserId] = useState<string | null>(null)
+  const [canModerate, setCanModerate] = useState(false)
   const [busy, setBusy] = useState(false)
-  const [offeringId, setOfferingId] = useState<string | null>(null)
+  const [acting, setActing] = useState(false)
+  const actionInFlight = useRef(false)
+  const sequence = useRef(0)
 
   const [category, setCategory] = useState<NeedCategory>('water')
   const [description, setDescription] = useState('')
@@ -35,6 +68,8 @@ export function HelpPage() {
   const [unit, setUnit] = useState('litros')
   const [latitude, setLatitude] = useState<number | null>(null)
   const [longitude, setLongitude] = useState<number | null>(null)
+  const [locating, setLocating] = useState(false)
+  const [pickingLocation, setPickingLocation] = useState(false)
   const [city, setCity] = useState('')
   const [region, setRegion] = useState('')
 
@@ -48,49 +83,52 @@ export function HelpPage() {
     }
   }, [])
 
-  useEffect(() => {
-    let cancelled = false
-
-    async function load() {
-      setLoading(true)
-      setError(null)
-      try {
-        const session = await getSession()
-        if (!cancelled) setSignedIn(Boolean(session))
-        const data = await listNeeds()
-        if (!cancelled) setNeeds(data)
-      } catch (err) {
-        if (!cancelled) {
-          setError(err instanceof Error ? err.message : 'No se pudieron cargar las necesidades.')
-        }
-      } finally {
-        if (!cancelled) setLoading(false)
-      }
-    }
-
-    void load()
-    const unsubscribe = subscribeNeeds(() => {
-      void load()
-    })
-
-    return () => {
-      cancelled = true
-      unsubscribe()
+  const load = useCallback(async () => {
+    const request = ++sequence.current
+    try {
+      const session = await getSession()
+      const [data, visibleOffers, profile] = await Promise.all([
+        listNeeds(),
+        session ? listMyOffers() : Promise.resolve([]),
+        session ? getProfile(session.user.id) : null,
+      ])
+      if (request !== sequence.current) return
+      setUserId(session?.user.id ?? null)
+      setCanModerate(profile?.role === 'moderator' || profile?.role === 'admin')
+      setNeeds(data)
+      setOffers(visibleOffers)
+    } catch (err) {
+      if (request === sequence.current) setError(err instanceof Error ? err.message : 'No se pudieron cargar las necesidades.')
+    } finally {
+      if (request === sequence.current) setLoading(false)
     }
   }, [])
+
+  useEffect(() => {
+    void load()
+    const unsubscribe = subscribeNeeds(load)
+    return () => {
+      ++sequence.current
+      unsubscribe()
+    }
+  }, [load])
 
   function requestLocation() {
     if (!navigator.geolocation) {
       setError('Tu dispositivo no permite geolocalización.')
       return
     }
+    setLocating(true)
+    setError(null)
     navigator.geolocation.getCurrentPosition(
       (position) => {
         setLatitude(position.coords.latitude)
         setLongitude(position.coords.longitude)
+        setLocating(false)
       },
       () => {
-        setError('No pudimos obtener tu ubicación.')
+        setError('No pudimos obtener tu ubicación. Elige un punto en el mapa o ingresa las coordenadas.')
+        setLocating(false)
       },
       { enableHighAccuracy: true, timeout: 12000 },
     )
@@ -98,7 +136,7 @@ export function HelpPage() {
 
   async function handleCreateNeed(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (!signedIn) return
+    if (!userId || busy) return
     if (offline) {
       setError('Sin conexión: no se puede publicar la necesidad.')
       return
@@ -126,6 +164,7 @@ export function HelpPage() {
       setSuccess('Necesidad publicada. La comunidad podrá ofrecer recursos.')
       setDescription('')
       setQuantity(1)
+      await load()
     } catch (err) {
       setError(err instanceof Error ? err.message : 'No se pudo crear la necesidad.')
     } finally {
@@ -133,26 +172,23 @@ export function HelpPage() {
     }
   }
 
-  async function handleOffer(needId: string) {
-    if (!signedIn) return
-    const raw = window.prompt('¿Qué cantidad puedes ofrecer?', '1')
-    if (raw == null) return
-    const amount = Number(raw)
-    if (!Number.isFinite(amount) || amount <= 0) {
-      setError('Ingresa una cantidad válida.')
-      return
-    }
-
-    setOfferingId(needId)
+  async function applyAidAction(operation: () => Promise<Offer>, message: string) {
+    if (!userId || !navigator.onLine || actionInFlight.current) return false
+    actionInFlight.current = true
+    setActing(true)
     setError(null)
     setSuccess(null)
     try {
-      await offerResources(needId, amount)
-      setSuccess('Oferta registrada. Gracias por apoyar.')
+      await operation()
+      setSuccess(message)
+      await load()
+      return true
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'No se pudo registrar la oferta.')
+      setError(err instanceof Error ? err.message : 'No se pudo registrar la acción.')
+      return false
     } finally {
-      setOfferingId(null)
+      actionInFlight.current = false
+      setActing(false)
     }
   }
 
@@ -165,7 +201,7 @@ export function HelpPage() {
         </p>
       </section>
 
-      {!signedIn ? (
+      {!loading && !userId ? (
         <StatePanel
           kind="empty"
           title="Inicia sesión para participar"
@@ -178,7 +214,7 @@ export function HelpPage() {
         />
       ) : null}
 
-      {signedIn ? (
+      {userId ? (
         <form className="form panel" onSubmit={handleCreateNeed}>
           <h2 className="panel__title">Publicar necesidad</h2>
 
@@ -225,8 +261,9 @@ export function HelpPage() {
                 id="need-quantity"
                 className="input"
                 type="number"
-                min={1}
-                step={1}
+                min={0.01}
+                max={1000000}
+                step={0.01}
                 required
                 value={quantity}
                 onChange={(event) => setQuantity(Number(event.target.value))}
@@ -278,9 +315,25 @@ export function HelpPage() {
           <div className="field">
             <span className="field__label">Ubicación</span>
             <div className="button-row">
-              <button type="button" className="button button--secondary" onClick={requestLocation} disabled={busy}>
-                Usar mi ubicación
+              <button type="button" className="button button--secondary" onClick={requestLocation} disabled={busy || locating}>
+                {locating ? 'Obteniendo…' : 'Usar mi ubicación'}
               </button>
+              <button type="button" className="button button--secondary" disabled={busy} aria-expanded={pickingLocation}
+                aria-controls="need-location-map" onClick={() => setPickingLocation((open) => !open)}>
+                {pickingLocation ? 'Ocultar mapa' : 'Elegir en el mapa'}
+              </button>
+            </div>
+            <div id="need-location-map" hidden={!pickingLocation}>
+              {pickingLocation && (
+                <>
+                  <p className="field__hint">Toca el mapa para elegir una ubicación aproximada.</p>
+                  <LocationPicker latitude={latitude} longitude={longitude} disabled={busy} onPick={(lat, lng) => {
+                    setLatitude(lat)
+                    setLongitude(lng)
+                    setError(null)
+                  }} />
+                </>
+              )}
             </div>
             <div className="button-row">
               <div className="field" style={{ flex: 1 }}>
@@ -291,7 +344,9 @@ export function HelpPage() {
                   id="need-lat"
                   className="input"
                   type="number"
-                  step="0.01"
+                  step="any"
+                  min={-90}
+                  max={90}
                   required
                   value={latitude ?? ''}
                   onChange={(event) =>
@@ -308,7 +363,9 @@ export function HelpPage() {
                   id="need-lng"
                   className="input"
                   type="number"
-                  step="0.01"
+                  step="any"
+                  min={-180}
+                  max={180}
                   required
                   value={longitude ?? ''}
                   onChange={(event) =>
@@ -328,7 +385,7 @@ export function HelpPage() {
 
       <section className="section" aria-labelledby="needs-list-title">
         <h2 id="needs-list-title" className="section__title">
-          Necesidades abiertas
+          Solicitudes de la comunidad
         </h2>
 
         {offline && needs.length === 0 ? (
@@ -361,31 +418,58 @@ export function HelpPage() {
 
         <div className="stack" role="list">
           {needs.map((need) => {
-            const remaining = Math.max(0, need.quantity - need.committed_quantity)
+            const remaining = Math.max(0, Number((need.quantity - need.committed_quantity).toFixed(2)))
+            const ownRequest = need.user_id === userId
+            const requestOffers = offers.filter((offer) => offer.request_id === need.id)
+            const ownOffer = requestOffers.some((offer) => offer.user_id === userId)
             return (
               <article key={need.id} className="report-card" role="listitem">
                 <div className="report-card__meta">
                   <strong>{categoryLabel(need.category, 'need')}</strong>
                   <span>{needStatusLabels[need.status]}</span>
+                  {need.is_demo && <span className="demo-badge">Demostración</span>}
                 </div>
                 <p className="report-card__description">{need.description}</p>
                 <div className="report-card__footer">
                   <span>
-                    {need.quantity} {need.unit} · comprometido {need.committed_quantity} · entregado{' '}
-                    {need.delivered_quantity}
+                    {need.quantity} {need.unit} solicitados
                   </span>
                   <span>{[need.city, need.region].filter(Boolean).join(', ') || 'Ecuador'}</span>
                 </div>
-                {signedIn && need.status === 'open' && remaining > 0 ? (
-                  <button
-                    type="button"
-                    className="button button--secondary"
-                    disabled={offeringId === need.id || offline}
-                    onClick={() => void handleOffer(need.id)}
-                  >
-                    {offeringId === need.id ? 'Registrando…' : `Ofrecer recursos (quedan ${remaining})`}
-                  </button>
-                ) : null}
+                <div className="help-progress">
+                  <label>Comprometidos <strong>{need.committed_quantity} de {need.quantity}</strong>
+                    <progress max={need.quantity} value={need.committed_quantity} aria-label="Cantidad comprometida" />
+                  </label>
+                  <label>Entregados <strong>{need.delivered_quantity} de {need.quantity}</strong>
+                    <progress max={need.quantity} value={need.delivered_quantity} aria-label="Cantidad entregada" />
+                  </label>
+                </div>
+                {userId && !ownRequest && !ownOffer && need.status === 'open' && remaining > 0 && (
+                  <details>
+                    <summary>Ofrecer recursos (quedan {remaining})</summary>
+                    <AmountForm action="Registrar oferta" unit={need.unit} maximum={remaining} disabled={acting || offline}
+                      onSubmit={(amount) => applyAidAction(() => offerResources(need.id, amount), 'Oferta registrada. Gracias por apoyar.')} />
+                  </details>
+                )}
+                {requestOffers.length > 0 && (
+                  <details>
+                    <summary>{ownRequest || canModerate ? 'Ver ofertas y entregas' : 'Ver mi oferta'}</summary>
+                    <ul className="offer-list">
+                      {requestOffers.map((offer) => {
+                        const undelivered = Number((offer.quantity - offer.delivered_quantity).toFixed(2))
+                        return (
+                          <li key={offer.id}>
+                            <p>{offer.user_id === userId ? 'Tu oferta' : 'Oferta comunitaria'} · {offer.quantity} {need.unit} · {offer.delivered_quantity} entregados</p>
+                            {(ownRequest || canModerate) && undelivered > 0 && need.status === 'open' && (
+                              <AmountForm action="Registrar entrega" unit={need.unit} maximum={undelivered} disabled={acting || offline}
+                                onSubmit={(amount) => applyAidAction(() => recordDelivery(offer.id, amount), 'Entrega registrada correctamente.')} />
+                            )}
+                          </li>
+                        )
+                      })}
+                    </ul>
+                  </details>
+                )}
               </article>
             )
           })}

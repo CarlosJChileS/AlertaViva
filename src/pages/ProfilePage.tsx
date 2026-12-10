@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
+import { Link } from 'react-router-dom'
 import {
   getProfile,
   getSession,
@@ -9,6 +10,7 @@ import {
 } from '@/lib/alertaviva'
 import { AuthForm } from '@/components/auth/AuthForm'
 import { StatePanel } from '@/components/ui/StatePanel'
+import { InstallButton } from '@/components/layout/InstallButton'
 
 const roleLabels: Record<Profile['role'], string> = {
   citizen: 'Ciudadanía',
@@ -124,7 +126,8 @@ export function ProfilePage() {
           />
         ) : null}
 
-        <AuthForm />
+        <AuthForm onSuccess={setSuccess} />
+        <InstallButton />
 
         {error ? (
           <StatePanel kind="error" title="Error de sesión" description={error} />
@@ -163,6 +166,10 @@ export function ProfilePage() {
         ) : null}
 
         <div className="button-row">
+          {(profile?.role === 'moderator' || profile?.role === 'admin') && (
+            <Link className="button button--secondary" to="/gestion">Abrir gestión</Link>
+          )}
+          <InstallButton />
           <button
             type="button"
             className="button button--danger"

@@ -1,13 +1,13 @@
 :root {
-  --color-water: #0b3d4a;
-  --color-water-deep: #072f39;
-  --color-water-soft: #134e5e;
-  --color-sand: #f3efe6;
-  --color-sand-dark: #e7e0d2;
-  --color-ink: #122027;
-  --color-ink-muted: #4a5b63;
-  --color-surface: #fffdf8;
-  --color-border: #d7d0c2;
+  --color-water: #2563eb;
+  --color-water-deep: #0f172a;
+  --color-water-soft: #1d4ed8;
+  --color-sand: #f8fafc;
+  --color-sand-dark: #e2e8f0;
+  --color-ink: #142139;
+  --color-ink-muted: #475569;
+  --color-surface: #fff;
+  --color-border: #d8e0ed;
   --color-alert: #d97706;
   --color-alert-soft: #fef3c7;
   --color-critical: #b42318;
@@ -15,10 +15,10 @@
   --color-success: #176b45;
   --color-success-soft: #e3f5ec;
   --color-medium: #b45309;
-  --color-low: #3f6f78;
+  --color-low: #2563eb;
 
-  --font-display: 'IBM Plex Sans Condensed', 'Arial Narrow', sans-serif;
-  --font-body: 'DM Sans', 'Segoe UI', sans-serif;
+  --font-display: 'Inter', 'Segoe UI', sans-serif;
+  --font-body: 'Inter', 'Segoe UI', sans-serif;
 
   --space-1: 0.25rem;
   --space-2: 0.5rem;
@@ -34,11 +34,11 @@
   --radius-md: 0.625rem;
   --radius-lg: 0.875rem;
 
-  --shadow-soft: 0 1px 2px rgba(7, 47, 57, 0.08), 0 8px 24px rgba(7, 47, 57, 0.08);
+  --shadow-soft: 0 1px 2px rgba(15, 23, 42, 0.05);
   --header-height: 3.5rem;
   --nav-height: 4.25rem;
   --content-max: 72rem;
-  --focus-ring: 0 0 0 3px rgba(217, 119, 6, 0.45);
+  --focus-ring: 0 0 0 3px #5b8cf5;
 
   color-scheme: light;
 }
@@ -62,9 +62,7 @@ body {
   font-size: 1rem;
   line-height: 1.5;
   color: var(--color-ink);
-  background:
-    radial-gradient(120% 80% at 0% 0%, rgba(19, 78, 94, 0.12), transparent 55%),
-    linear-gradient(180deg, #eef5f4 0%, var(--color-sand) 42%, #ebe4d7 100%);
+  background: var(--color-sand);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }

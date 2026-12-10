@@ -5,7 +5,7 @@ import { StatePanel } from '@/components/ui/StatePanel'
 type Mode = 'signIn' | 'signUp'
 
 type AuthFormProps = {
-  onSuccess?: () => void
+  onSuccess?: (message: string) => void
 }
 
 export function AuthForm({ onSuccess }: AuthFormProps) {
@@ -25,13 +25,15 @@ export function AuthForm({ onSuccess }: AuthFormProps) {
     try {
       if (mode === 'signIn') {
         await signIn(email, password)
-        setSuccess('Sesión iniciada correctamente.')
-        onSuccess?.()
+        const message = 'Sesión iniciada correctamente.'
+        if (onSuccess) onSuccess(message)
+        else setSuccess(message)
       } else {
         const session = await signUp(email, password)
         if (session) {
-          setSuccess('Cuenta creada. Ya puedes usar AlertaViva.')
-          onSuccess?.()
+          const message = 'Cuenta creada. Ya puedes usar AlertaViva.'
+          if (onSuccess) onSuccess(message)
+          else setSuccess(message)
         } else {
           setSuccess('Revisa tu correo para confirmar la cuenta antes de continuar.')
         }
@@ -66,7 +68,7 @@ export function AuthForm({ onSuccess }: AuthFormProps) {
         </button>
       </div>
 
-      <form className="form panel" onSubmit={handleSubmit} noValidate>
+      <form className="form panel" onSubmit={handleSubmit}>
         <div className="field">
           <label className="field__label" htmlFor="auth-email">
             Correo electrónico

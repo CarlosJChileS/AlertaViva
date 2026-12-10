@@ -6,6 +6,7 @@ import {
   Map,
   ShieldAlert,
   UserRound,
+  Waves,
 } from 'lucide-react'
 
 const links = [
@@ -19,18 +20,19 @@ const links = [
 
 type AppShellProps = {
   online: boolean
-  userLabel?: string | null
+  canModerate: boolean
+  demoSession: boolean
 }
 
-function NavItems() {
+function NavItems({ canModerate }: { canModerate: boolean }) {
   return (
     <>
-      {links.map(({ to, label, icon: Icon }) => (
+      {links.filter(({ to }) => to !== '/gestion' || canModerate).map(({ to, label, icon: Icon }) => (
         <NavLink
           key={to}
           to={to}
           end={to === '/'}
-          className="app-nav-link"
+          className={`app-nav-link${to === '/reportar' ? ' app-nav-link--report' : ''}`}
           aria-label={label}
         >
           <Icon aria-hidden="true" focusable="false" />
@@ -41,31 +43,37 @@ function NavItems() {
   )
 }
 
-export function AppShell({ online, userLabel }: AppShellProps) {
+export function AppShell({ online, canModerate, demoSession }: AppShellProps) {
   return (
     <div className="app-shell">
+      <a className="skip-link" href="#contenido-principal">Ir al contenido</a>
       <header className="app-header">
-        <a className="app-brand" href="/">
+        <NavLink className="app-brand" to="/" aria-label="AlertaViva, inicio">
+          <Waves size={24} className="app-brand__icon" aria-hidden="true" />
           <span className="app-brand__mark">AlertaViva</span>
           <span className="app-brand__tag">Ecuador</span>
-        </a>
-        <p className="app-header__status" aria-live="polite">
-          {!online ? 'Sin conexión' : userLabel ? userLabel : 'Ciudadanía conectada'}
-        </p>
+        </NavLink>
+        <span className="app-header__status" data-online={online} role="status">
+          {!online ? 'Sin conexión' : 'En línea'}
+        </span>
       </header>
 
       <div className="app-body">
         <nav className="app-sidebar" aria-label="Navegación principal">
-          <NavItems />
+          <NavItems canModerate={canModerate} />
         </nav>
 
-        <main className="app-main" id="contenido-principal">
+        <main className="app-main" id="contenido-principal" tabIndex={-1}>
+          {demoSession && <p className="demo-banner" role="status"><strong>Modo demostración.</strong> Tus acciones se registran en un entorno separado de los reportes reales.</p>}
           <Outlet />
+          <footer className="app-footer">
+            AlertaViva es una plataforma independiente de información y participación ciudadana. No sustituye los sistemas oficiales de emergencia. Los reportes ciudadanos pueden contener información no verificada y los pronósticos están sujetos a incertidumbre. Ante una emergencia en Ecuador, comunícate con el <a href="tel:911">ECU 911</a>.
+          </footer>
         </main>
       </div>
 
-      <nav className="app-bottom-nav" aria-label="Navegación móvil">
-        <NavItems />
+      <nav className="app-bottom-nav" aria-label="Navegación móvil" data-moderator={canModerate}>
+        <NavItems canModerate={canModerate} />
       </nav>
     </div>
   )

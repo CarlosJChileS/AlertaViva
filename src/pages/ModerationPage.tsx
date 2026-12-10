@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   getProfile,
@@ -12,29 +12,26 @@ import {
   type ReportStatus,
 } from '@/lib/alertaviva'
 import { ReportList } from '@/components/reports/ReportList'
+import { ReportEvidence } from '@/components/reports/ReportEvidence'
+import { categoryLabel } from '@/components/ui/CategoryLabel'
+import { reportStatusLabels } from '@/components/ui/ReportStatus'
 import { StatePanel } from '@/components/ui/StatePanel'
 
-const statusLabels: Record<ReportStatus, string> = {
-  pending: 'Pendiente',
-  corroborated: 'Corroborado',
-  verified: 'Verificado',
-  resolved: 'Resuelto',
-  rejected: 'Rechazado',
-}
-
-const moderationTargets: ReportStatus[] = reportStatuses.filter(
-  (status) => status !== 'pending',
-)
+const moderationTargets = ['verified', 'resolved', 'rejected', 'pending'] as const
 
 export function ModerationPage() {
   const [profile, setProfile] = useState<Profile | null>(null)
-  const [authorized, setAuthorized] = useState<boolean | null>(null)
+  const [userId, setUserId] = useState<string | null>(null)
+  const [checking, setChecking] = useState(true)
   const [reports, setReports] = useState<Report[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState<string | null>(null)
   const [offline, setOffline] = useState(!navigator.onLine)
   const [moderatingId, setModeratingId] = useState<string | null>(null)
+  const [search, setSearch] = useState('')
+  const [statusFilter, setStatusFilter] = useState<ReportStatus | ''>('')
+  const authorized = profile?.role === 'moderator' || profile?.role === 'admin'
 
   useEffect(() => {
     const syncOnline = () => setOffline(!navigator.onLine)
@@ -48,72 +45,64 @@ export function ModerationPage() {
 
   useEffect(() => {
     let cancelled = false
-
     async function bootstrap() {
-      setLoading(true)
-      setError(null)
       try {
         const session = await getSession()
-        if (!session?.user) {
-          if (!cancelled) {
-            setAuthorized(false)
-            setProfile(null)
-            setReports([])
-          }
-          return
-        }
-
-        const nextProfile = await getProfile(session.user.id)
-        const allowed =
-          nextProfile?.role === 'moderator' || nextProfile?.role === 'admin'
+        const nextProfile = session ? await getProfile(session.user.id) : null
         if (!cancelled) {
+          setUserId(session?.user.id ?? null)
           setProfile(nextProfile)
-          setAuthorized(Boolean(allowed))
         }
-
-        if (!allowed) return
-
-        const data = await listReports()
-        if (!cancelled) setReports(data)
       } catch (err) {
-        if (!cancelled) {
-          setError(err instanceof Error ? err.message : 'No se pudo cargar la gestión.')
-          setAuthorized(false)
-        }
+        if (!cancelled) setError(err instanceof Error ? err.message : 'No se pudo comprobar tu acceso.')
       } finally {
-        if (!cancelled) setLoading(false)
+        if (!cancelled) setChecking(false)
       }
     }
-
     void bootstrap()
-
-    const unsubscribe = subscribeReports(() => {
-      void (async () => {
-        try {
-          const data = await listReports()
-          if (!cancelled) setReports(data)
-        } catch {
-          /* silencioso en resincro */
-        }
-      })()
-    })
-
-    return () => {
-      cancelled = true
-      unsubscribe()
-    }
+    return () => { cancelled = true }
   }, [])
 
-  async function handleModerate(reportId: string, status: ReportStatus) {
-    setModeratingId(reportId)
+  useEffect(() => {
+    if (!authorized) return
+    let sequence = 0
+    async function load() {
+      const request = ++sequence
+      try {
+        const data = await listReports()
+        if (request === sequence) setReports(data)
+      } catch (err) {
+        if (request === sequence) setError(err instanceof Error ? err.message : 'No se pudo cargar la gestión.')
+      } finally {
+        if (request === sequence) setLoading(false)
+      }
+    }
+    void load()
+    const unsubscribe = subscribeReports(load)
+    return () => {
+      ++sequence
+      unsubscribe()
+    }
+  }, [authorized])
+
+  const filtered = useMemo(() => {
+    const query = search.trim().toLocaleLowerCase('es-EC')
+    return reports.filter((report) => (!statusFilter || report.status === statusFilter) && (
+      !query || [report.description, report.city, report.region, categoryLabel(report.category)]
+        .some((value) => value?.toLocaleLowerCase('es-EC').includes(query))
+    ))
+  }, [reports, search, statusFilter])
+
+  async function handleModerate(report: Report, status: ReportStatus) {
+    if (!authorized || !userId || report.user_id === userId || moderatingId || !navigator.onLine) return
+    setModeratingId(report.id)
     setError(null)
     setSuccess(null)
     try {
-      await moderateReport(reportId, status)
-      setReports((prev) =>
-        prev.map((report) => (report.id === reportId ? { ...report, status } : report)),
-      )
-      setSuccess(`Reporte actualizado a «${statusLabels[status]}».`)
+      await moderateReport(report.id, status)
+      const appliedStatus = status === 'pending' && report.confirmation_count > 0 ? 'corroborated' : status
+      setReports((previous) => previous.map((entry) => entry.id === report.id ? { ...entry, status: appliedStatus } : entry))
+      setSuccess(`Reporte actualizado a «${reportStatusLabels[appliedStatus]}».`)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'No se pudo moderar el reporte.')
     } finally {
@@ -121,81 +110,94 @@ export function ModerationPage() {
     }
   }
 
-  if (loading && authorized === null) {
-    return (
-      <StatePanel
-        kind="loading"
-        title="Verificando permisos"
-        description="Comprobando si tu cuenta puede gestionar reportes…"
-      />
-    )
+  if (checking) {
+    return <StatePanel kind="loading" title="Verificando permisos" description="Comprobando el acceso a gestión…" />
   }
 
   if (!authorized) {
     return (
       <div className="page">
-        <section className="section">
-          <h1 className="section__title">Gestión de reportes</h1>
-          <StatePanel
-            kind="error"
-            title="Acceso restringido"
-            description="Solo moderación o administración pueden cambiar el estado de los reportes."
-            action={
-              <Link className="button button--secondary" to="/perfil">
-                Revisar perfil
-              </Link>
-            }
-          />
-        </section>
+        <h1 className="section__title">Gestión de reportes</h1>
+        <StatePanel
+          kind="error"
+          title={error ? 'No se pudo comprobar el acceso' : 'Acceso restringido'}
+          description={error ?? 'La gestión está disponible para moderación y administración.'}
+          action={<Link className="button button--secondary" to="/perfil">Revisar perfil</Link>}
+        />
       </div>
     )
   }
+
+  const pending = reports.filter(({ status }) => status === 'pending' || status === 'corroborated').length
+  const corroborated = reports.filter(({ confirmation_count }) => confirmation_count > 0).length
+  const active = reports.filter(({ status }) => status !== 'rejected' && status !== 'resolved').length
 
   return (
     <div className="page">
       <section className="section">
         <h1 className="section__title">Gestión de reportes</h1>
         <p className="section__subtitle">
-          Rol activo: {profile?.role === 'admin' ? 'Administración' : 'Moderación'}. Valida,
-          resuelve o rechaza alertas con cuidado.
+          {profile?.role === 'admin' ? 'Administración' : 'Moderación'} · Revisa alertas y su evolución.
         </p>
       </section>
 
-      {offline ? (
-        <StatePanel
-          kind="offline"
-          title="Sin conexión"
-          description="La moderación requiere red para aplicar cambios."
-        />
-      ) : null}
+      {!loading && (
+        <dl className="metric-grid" aria-label="Resumen de reportes">
+          <div className="panel"><dt>Activos</dt><dd>{active}</dd></div>
+          <div className="panel"><dt>En revisión</dt><dd>{pending}</dd></div>
+          <div className="panel"><dt>Con corroboraciones</dt><dd>{corroborated}</dd></div>
+        </dl>
+      )}
+
+      {offline && <StatePanel kind="offline" title="Sin conexión" description="La moderación requiere conexión." />}
+      {success && <StatePanel kind="success" title="Moderación aplicada" description={success} />}
+
+      <div className="map-filters" aria-label="Buscar y filtrar reportes">
+        <label className="field">
+          <span className="field__label">Buscar reportes</span>
+          <input className="input" type="search" placeholder="Descripción, categoría o ubicación" value={search} onChange={(event) => setSearch(event.target.value)} />
+        </label>
+        <label className="field">
+          <span className="field__label">Filtrar por estado</span>
+          <select className="select" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value as ReportStatus | '')}>
+            <option value="">Todos los estados</option>
+            {reportStatuses.map((status) => <option key={status} value={status}>{reportStatusLabels[status]}</option>)}
+          </select>
+        </label>
+      </div>
 
       <ReportList
-        reports={reports}
+        reports={filtered}
         loading={loading}
         error={error}
         offline={offline}
-        emptyTitle="No hay reportes para gestionar"
-        emptyDescription="Cuando la ciudadanía publique alertas, podrás moderarlas aquí."
+        emptyTitle={search || statusFilter ? 'Sin coincidencias' : 'No hay reportes para gestionar'}
+        emptyDescription={search || statusFilter ? 'Prueba otra búsqueda o estado.' : 'Aquí aparecerán las alertas ciudadanas.'}
         renderActions={(report) => (
-          <div className="button-row" aria-label={`Moderar reporte ${report.id}`}>
-            {moderationTargets.map((status) => (
-              <button
-                key={status}
-                type="button"
-                className={`button ${status === 'rejected' ? 'button--danger' : 'button--secondary'}`}
-                disabled={moderatingId === report.id || offline || report.status === status}
-                onClick={() => void handleModerate(report.id, status)}
-              >
-                {moderatingId === report.id ? 'Aplicando…' : statusLabels[status]}
-              </button>
-            ))}
+          <div className="stack moderation-actions" aria-label={`Moderar reporte ${report.id}`}>
+            <ReportEvidence reportId={report.id} />
+            {report.user_id === userId ? (
+              <p className="field__hint">Otro moderador debe revisar este reporte.</p>
+            ) : (
+              <div className="button-row">
+                {moderationTargets
+                  .filter((status) => status !== 'pending' || (report.status !== 'pending' && report.status !== 'corroborated'))
+                  .map((status) => (
+                    <button
+                      key={status}
+                      type="button"
+                      className={`button ${status === 'rejected' ? 'button--danger' : 'button--secondary'}`}
+                      disabled={moderatingId !== null || offline || report.status === status}
+                      onClick={() => void handleModerate(report, status)}
+                    >
+                      {status === 'pending' ? 'Reabrir revisión' : reportStatusLabels[status]}
+                    </button>
+                  ))}
+              </div>
+            )}
           </div>
         )}
       />
-
-      {success ? (
-        <StatePanel kind="success" title="Moderación aplicada" description={success} />
-      ) : null}
     </div>
   )
 }

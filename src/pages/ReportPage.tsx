@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   createReport,
@@ -11,6 +11,7 @@ import {
 } from '@/lib/alertaviva'
 import { categoryLabel } from '@/components/ui/CategoryLabel'
 import { StatePanel } from '@/components/ui/StatePanel'
+import { LocationPicker } from '@/components/reports/ReportMap'
 
 const severityLabels: Record<ReportSeverity, string> = {
   low: 'Baja',
@@ -30,7 +31,9 @@ export function ReportPage() {
   const [latitude, setLatitude] = useState<number | null>(null)
   const [longitude, setLongitude] = useState<number | null>(null)
   const [photo, setPhoto] = useState<File | null>(null)
+  const photoInput = useRef<HTMLInputElement>(null)
   const [locating, setLocating] = useState(false)
+  const [pickingLocation, setPickingLocation] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState<string | null>(null)
@@ -73,7 +76,7 @@ export function ReportPage() {
         setLocating(false)
       },
       () => {
-        setError('No pudimos obtener tu ubicación. Activa el GPS o ingresa coordenadas manualmente.')
+        setError('No pudimos obtener tu ubicación. Elige un punto en el mapa o ingresa las coordenadas.')
         setLocating(false)
       },
       { enableHighAccuracy: true, timeout: 12000 },
@@ -122,6 +125,7 @@ export function ReportPage() {
 
       setDescription('')
       setPhoto(null)
+      if (photoInput.current) photoInput.current.value = ''
     } catch (err) {
       setError(err instanceof Error ? err.message : 'No se pudo publicar el reporte.')
     } finally {
@@ -272,6 +276,28 @@ export function ReportPage() {
             >
               {locating ? 'Obteniendo…' : 'Usar mi ubicación'}
             </button>
+            <button
+              type="button"
+              className="button button--secondary"
+              aria-expanded={pickingLocation}
+              aria-controls="report-location-map"
+              onClick={() => setPickingLocation((open) => !open)}
+              disabled={busy}
+            >
+              {pickingLocation ? 'Ocultar mapa' : 'Elegir en el mapa'}
+            </button>
+          </div>
+          <div id="report-location-map" hidden={!pickingLocation}>
+            {pickingLocation && (
+              <>
+                <p className="field__hint">Toca el mapa para seleccionar. También puedes ingresar las coordenadas abajo.</p>
+                <LocationPicker latitude={latitude} longitude={longitude} disabled={busy} onPick={(lat, lng) => {
+                  setLatitude(lat)
+                  setLongitude(lng)
+                  setError(null)
+                }} />
+              </>
+            )}
           </div>
           <div className="button-row">
             <div className="field" style={{ flex: 1 }}>
@@ -282,7 +308,9 @@ export function ReportPage() {
                 id="report-lat"
                 className="input"
                 type="number"
-                step="0.01"
+                step="any"
+                min={-90}
+                max={90}
                 value={latitude ?? ''}
                 onChange={(event) =>
                   setLatitude(event.target.value === '' ? null : Number(event.target.value))
@@ -299,7 +327,9 @@ export function ReportPage() {
                 id="report-lng"
                 className="input"
                 type="number"
-                step="0.01"
+                step="any"
+                min={-180}
+                max={180}
                 value={longitude ?? ''}
                 onChange={(event) =>
                   setLongitude(event.target.value === '' ? null : Number(event.target.value))
@@ -320,6 +350,7 @@ export function ReportPage() {
           </label>
           <input
             id="report-photo"
+            ref={photoInput}
             className="input"
             type="file"
             accept="image/jpeg,image/png,image/webp"

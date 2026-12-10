@@ -1,19 +1,13 @@
 import { registerSW } from 'virtual:pwa-register';
 
-/**
- * Registra el Service Worker de vite-plugin-pwa (autoUpdate).
- * Llamar una vez desde App (useEffect) o desde main.tsx antes del render.
- */
+let registered = false
+
 export function registerAlertaVivaSW(): void {
-  if (typeof window === 'undefined') return;
+  if (registered || !('serviceWorker' in navigator)) return
+  registered = true
 
   registerSW({
     immediate: true,
-    onRegisteredSW(swUrl, registration) {
-      if (import.meta.env.DEV) {
-        console.info('[AlertaViva PWA] SW registrado:', swUrl, registration?.scope);
-      }
-    },
     onRegisterError(error) {
       console.warn('[AlertaViva PWA] Error al registrar SW:', error);
     },
