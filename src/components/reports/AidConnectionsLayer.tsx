@@ -33,7 +33,7 @@ export function AidConnectionsLayer({ need, connections, focus }: {
       {connections.map(({ point, supplies }) => (
         <Polyline key={point.id} positions={[origin, [point.latitude, point.longitude]]} className="aid-connection"
           pathOptions={{ color: '#6d28d9', dashArray: '2 7', weight: 4 }}>
-          <Popup>
+          <Popup maxWidth={230}>
             <strong>{point.name}</strong>
             <p>{supplies.map(supply => aidSupplyLabels[supply]).join(', ')}</p>
             <p>Coincidencia de insumos. Confirma recepción y coordinación con el centro.</p>

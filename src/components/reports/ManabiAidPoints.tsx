@@ -75,7 +75,7 @@ function AidMarker({ point, selected }: { point: AidPoint; selected: boolean }) 
       title={`Punto de ayuda: ${point.name}`}
       alt={`Punto de ayuda: ${point.name}`}
     >
-      <Popup maxHeight={220}><AidPointDetails point={point} /></Popup>
+      <Popup maxHeight={220} maxWidth={230}><AidPointDetails point={point} /></Popup>
     </Marker>
   )
 }

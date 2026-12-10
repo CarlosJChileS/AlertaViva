@@ -1,4 +1,5 @@
 import type { ManabiNewsItem } from '../news/manabi'
+import { elTillalMedicalAid } from './manabiCommunityAid'
 
 const riverReport = 'https://www.gestionderiesgos.gob.ec/wp-content/uploads/2026/12/SitRep_No_135_Lluvias_29082026_al_09122026_17h00-rv.pdf#page=2'
 const vicenteReport = 'https://www.gestionderiesgos.gob.ec/wp-content/uploads/2026/12/Informe-de-Situacion-Lluvias-El-Nino-No-05-Canton-San-Vicente-05082026-al-09122026-12h00.pdf'
@@ -42,6 +43,7 @@ export const manabiMonitoring: readonly ManabiNewsItem[] = [
     aidCanton: 'tosagua',
     needs: ['Agua potable', 'Alimentos', 'Medicinas'],
     requestedSupplies: ['water', 'food'],
+    aidReceived: [{ date: '2026-12-07', detail: 'La Prefectura documentó atención médica y kits en La Propicia y Ángel Pedro Giler. Esas entregas corresponden a los sectores nombrados y su cobertura no se puede extender a todo Tosagua.', source: { label: 'Prefectura · brigadas en Tosagua', url: 'https://www.manabi.gob.ec/index.php/primero-las-familias-manabitas-llegamos-con-atencion-medica-a-familias-afectadas-por-las-inundaciones-en-tosagua/' } }],
     sources: [
       { label: 'El Diario · comunidades que pidieron ayuda', url: 'https://www.eldiario.ec/manabi/tosagua-comunidades-aisladas-inundadas-lluvias-09122026/' },
       { label: 'Referencia de Tosagua · OpenStreetMap/Mapcarta', url: 'https://mapcarta.com/es/19646786' },
@@ -78,6 +80,8 @@ export const manabiMonitoring: readonly ManabiNewsItem[] = [
     longitude: -80.37304,
     eventDate: '2026-12-08',
     publishedAt: '2026-12-10',
+    needs: ['Acceso para brigadas y traslado de ayuda por el sector Briceño'],
+    aidReceived: [elTillalMedicalAid],
     sources: [
       { label: 'Prefectura de Manabí · barreras de acceso', url: 'https://www.manabi.gob.ec/index.php/prefectura-de-manabi-y-pilotos-de-buggies-4x4-superan-obstaculos-y-llegan-con-ayuda-a-zonas-aisladas-de-san-vicente/' },
       { label: 'Referencia de El Tillal · OpenStreetMap', url: 'https://www.openstreetmap.org/node/4150872460' },
@@ -178,9 +182,11 @@ export const manabiMonitoring: readonly ManabiNewsItem[] = [
     longitude: -80.32473,
     eventDate: '2026-12-05',
     publishedAt: '2026-12-09',
+    needs: ['Evaluación y asistencia para viviendas anegadas, según testimonios vecinales del 9 de diciembre.'],
     sources: [
       { label: 'SNGR · SitRep Manabí 35, página 7', url: 'https://www.gestionderiesgos.gob.ec/wp-content/uploads/2026/12/SitRep_No_35_Lluvias_Manabi_29082026_al_09122026_18h52.pdf#page=7' },
       { label: 'Ecuavisa · reporte del 9 de diciembre', url: 'https://www.youtube.com/watch?v=DTNCA53O1Gs' },
+      { label: 'Infórmate Manabí · testimonio de habitantes del km 20', url: 'https://informatemanabi.com/%E2%9D%96-manabi%E2%96%AEfamilias-de-san-agustin-denuncian-falta-de-ayuda-tras-las-inundaciones/' },
       { label: 'Referencia de la comunidad · Ministerio de Educación', url: 'https://educacion.gob.ec/wp-content/uploads/downloads/2023/02/Listado-de-IE-para-recintos-electorales.pdf#page=64' },
     ],
     media: [{ label: 'Ver el reportaje de Televistazo', url: 'https://www.youtube.com/watch?v=DTNCA53O1Gs' }],

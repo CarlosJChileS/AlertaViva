@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import type { ManabiNewsCategory, ManabiNewsItem } from '@/integrations/news/manabi'
 import { manabiCatalog } from '@/integrations/manabiCatalog'
 import { SourceMedia } from '@/components/media/SourceMedia'
+import { AidSituation } from '@/components/reports/AidSituation'
 
 const categoryLabels: Record<ManabiNewsCategory, string> = {
   rain: 'Lluvias',
@@ -50,12 +51,7 @@ function NewsCard({ item, today }: { item: ManabiNewsItem; today: string }) {
       <h2 className="panel__title" id={`noticia-${item.id}`}>{title}</h2>
       <p className="field__hint">{canton} · Publicado el <time dateTime={publishedAt}>{localDate.format(dateTime(publishedAt))}</time></p>
       <p className="panel__body">{summary}</p>
-      {item.needs?.length ? (
-        <div>
-          <strong>Necesidades documentadas</strong>
-          <ul>{item.needs.map(need => <li key={need}>{need}</li>)}</ul>
-        </div>
-      ) : null}
+      <AidSituation item={item} />
       {eventDate && <p className="field__hint">Hecho reportado el <time dateTime={eventDate}>{localDate.format(dateTime(eventDate))}</time></p>}
       {relevanceThrough && today > relevanceThrough && <p className="field__hint">Estado actual pendiente de revisión.</p>}
       <div className="button-row">
@@ -63,6 +59,11 @@ function NewsCard({ item, today }: { item: ManabiNewsItem; today: string }) {
           aria-label={`Ver en el mapa: ${title}`}>
           Ver en el mapa
         </Link>
+        {item.needs?.length || item.aidReceived?.length ? (
+          <Link className="button button--secondary" to={`/mapa?red=${encodeURIComponent(item.id)}`}>
+            Ver ficha de asistencia
+          </Link>
+        ) : null}
       </div>
       <NewsLinks title="Fuentes" links={sources} />
       {media?.length ? <SourceMedia links={media} inline /> : <p className="field__hint">Material visual pendiente de verificar.</p>}

@@ -21,6 +21,7 @@ export type ManabiNewsItem = {
   origin?: 'official' | 'community' | 'request'
   media?: readonly SourceMediaLink[]
   needs?: readonly string[]
+  aidReceived?: readonly { date: string; detail: string; source: { label: string; url: string } }[]
   requestedSupplies?: readonly AidSupply[]
   aidCanton?: string
   sources: Array<{ label: string; url: string }>

@@ -16,6 +16,8 @@ import { ReportList } from '@/components/reports/ReportList'
 import { ReportMap } from '@/components/reports/ReportMap'
 import { MapIncidentFocus } from '@/components/reports/MapIncidentFocus'
 import { AidConnectionsLayer } from '@/components/reports/AidConnectionsLayer'
+import { AidSituation } from '@/components/reports/AidSituation'
+import { IncidentHeatLayer } from '@/components/reports/IncidentHeatLayer'
 import { usePendingAid } from '@/components/reports/usePendingAid'
 import { ManabiAidIndex, ManabiAidLayer } from '@/components/reports/ManabiAidPoints'
 import { ManabiCategoryLegend, ManabiNewsIndex, ManabiNewsLayer, newsCategoryLabels } from '@/components/reports/ManabiNewsLayer'
@@ -50,6 +52,7 @@ export function MapPage() {
   const [category, setCategory] = useState<ReportCategory | ''>('')
   const [status, setStatus] = useState<ReportStatus | ''>('')
   const [showZones, setShowZones] = useState(true)
+  const [showHeat, setShowHeat] = useState(false)
   const [showManabi, setShowManabi] = useState(true)
   const [showAid, setShowAid] = useState(true)
   const [showMonitoring, setShowMonitoring] = useState(true)
@@ -108,7 +111,7 @@ export function MapPage() {
     ...(showMonitoring ? manabiContext : []),
     ...(showRequests ? pendingAid : []),
   ], [showManabi, filteredNews, showMonitoring, showRequests, pendingAid])
-  const needsToConnect = mapItems.filter(item => item.requestedSupplies?.length)
+  const needsToConnect = mapItems.filter(item => item.requestedSupplies?.length || item.needs?.length || item.aidReceived?.length)
   const focusedNeed = needsToConnect.find(item => item.id === params.get('red'))
   const connections = useMemo(() => focusedNeed ? findAidConnections(focusedNeed) : [], [focusedNeed])
 
@@ -168,12 +171,15 @@ export function MapPage() {
             {needsToConnect.map(need => <option key={need.id} value={need.id}>{need.title}</option>)}
           </select>
         </label>
+        {focusedNeed && showAid ? <a href="#aid-community-title">Ver necesidades, entregas y centros</a>
+          : <p className="field__hint">Consulta necesidades, entregas documentadas y opciones para donar.</p>}
       </div>
       <div className="map-panel__workspace">
         <div className="map-panel__view">
           <div className="map-anchor" tabIndex={-1} ref={mapAnchor}>
             <ReportMap reports={filtered}>
               {showZones && <FloodZonesLayer onStatus={setZoneStatus} />}
+              {showHeat && <IncidentHeatLayer items={mapItems} reports={filtered} />}
               <ManabiNewsLayer items={mapItems} focusRequest={manabiFocusRequest} />
               <MapIncidentFocus items={mapItems} />
               {showAid && <ManabiAidLayer followLink />}
@@ -181,18 +187,28 @@ export function MapPage() {
             </ReportMap>
           </div>
           {focusedNeed && showAid && (
-            <section className="map-panel__aid-results" aria-labelledby="aid-matches-title">
-              <h2 className="panel__title" id="aid-matches-title">Centros con insumos coincidentes</h2>
-              <p className="field__hint">Las líneas punteadas muestran coincidencias de insumos. Confirma la recepción con el centro antes de coordinar una entrega.</p>
-              {params.has('ayuda') && <Link onClick={scrollToMap} to={`/mapa?red=${encodeURIComponent(focusedNeed.id)}`}>Ver todas las coincidencias en el mapa</Link>}
-              {connections.length ? <ul>
-                {connections.map(({ point, supplies }) => (
-                  <li key={point.id}>
-                    <Link onClick={scrollToMap} to={`/mapa?red=${encodeURIComponent(focusedNeed.id)}&ayuda=${encodeURIComponent(point.id)}`}>{point.name}</Link>
-                    <p>{supplies.map(supply => aidSupplyLabels[supply]).join(', ')}</p>
-                  </li>
-                ))}
-              </ul> : <p>No hay convocatorias con esos insumos en el directorio.</p>}
+            <section className="map-panel__aid-results" aria-labelledby="aid-community-title">
+              <header>
+                <p className="field__hint">{focusedNeed.canton}</p>
+                <h2 className="panel__title" id="aid-community-title" tabIndex={-1}>{focusedNeed.title}</h2>
+              </header>
+              <p>{focusedNeed.summary}</p>
+              <AidSituation item={focusedNeed} />
+              <section className="map-panel__aid-centers" aria-labelledby="aid-matches-title">
+                <h3 className="panel__title" id="aid-matches-title">Centros con insumos coincidentes</h3>
+                {connections.length ? <>
+                  <p className="field__hint">Las líneas punteadas muestran coincidencias de insumos. Confirma la recepción con el centro antes de coordinar una entrega.</p>
+                  {params.has('ayuda') && <Link onClick={scrollToMap} to={`/mapa?red=${encodeURIComponent(focusedNeed.id)}`}>Ver todas las coincidencias en el mapa</Link>}
+                  <ul>
+                    {connections.map(({ point, supplies }) => (
+                      <li key={point.id}>
+                        <Link onClick={scrollToMap} to={`/mapa?red=${encodeURIComponent(focusedNeed.id)}&ayuda=${encodeURIComponent(point.id)}`}>{point.name}</Link>
+                        <p>{supplies.map(supply => aidSupplyLabels[supply]).join(', ')}</p>
+                      </li>
+                    ))}
+                  </ul>
+                </> : <p>No hay una convocatoria compatible documentada para esta comunidad.</p>}
+              </section>
             </section>
           )}
           <section className="map-panel__legend" aria-labelledby="map-key-title">
@@ -248,6 +264,11 @@ export function MapPage() {
               Zonas susceptibles a inundaciones (capa oficial)
             </label>
             <label>
+              <input type="checkbox" checked={showHeat} onChange={event => setShowHeat(event.target.checked)}
+                aria-describedby={showHeat ? 'map-heat-description' : undefined} />
+              Mapa de calor de reportes
+            </label>
+            <label>
               <input type="checkbox" checked={showAid} onChange={event => setShowAid(event.target.checked)} />
               Puntos de ayuda en Manabí
             </label>
@@ -256,6 +277,7 @@ export function MapPage() {
               Solicitudes comunitarias abiertas
             </label>
           </fieldset>
+          {showHeat && <p className="map-panel__source field__hint" id="map-heat-description">El color muestra concentración de reportes publicados. Las zonas con más reportes aparecen en tonos más cálidos.</p>}
           {showZones && <p className="map-panel__source field__hint" role="status">
             {zoneMessages[zoneStatus]} <a href={floodZonesUrl} target="_blank" rel="noreferrer">Gestión de Riesgos de Ecuador</a>.
           </p>}

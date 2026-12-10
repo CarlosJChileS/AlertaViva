@@ -10,6 +10,7 @@ import { OfficialAlerts } from '@/integrations/official/OfficialAlerts'
 import { RainfallStatus } from '@/integrations/official/RainfallStatus'
 import { ReportList } from '@/components/reports/ReportList'
 import { ReportMap } from '@/components/reports/ReportMap'
+import { IncidentHeatLayer } from '@/components/reports/IncidentHeatLayer'
 import { ManabiCategoryLegend, ManabiNewsLayer } from '@/components/reports/ManabiNewsLayer'
 import { ManabiAidLayer } from '@/components/reports/ManabiAidPoints'
 import { StatePanel } from '@/components/ui/StatePanel'
@@ -19,6 +20,7 @@ import { manabiCatalog as mapItems } from '@/integrations/manabiCatalog'
 export function HomePage() {
   const [reports, setReports] = useState<Report[]>([])
   const [loading, setLoading] = useState(true)
+  const [showHeat, setShowHeat] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [offline, setOffline] = useState(!navigator.onLine)
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null)
@@ -107,10 +109,24 @@ export function HomePage() {
             <h2 id="home-map-title" className="section__title">Incidentes recientes en el mapa</h2>
             <Link to="/mapa">Ver todas las capas del mapa</Link>
           </div>
+          <div className="home-heat-controls">
+            <label>
+              <input type="checkbox" checked={showHeat} onChange={(event) => setShowHeat(event.target.checked)}
+                aria-describedby={showHeat ? 'home-heat-description' : undefined} />
+              Mapa de calor de reportes
+            </label>
+            {showHeat && <div className="home-heat-scale" aria-label="Escala de concentración">
+              <span>Menor</span><span aria-hidden="true" className="home-heat-scale__gradient" /><span>Mayor</span>
+            </div>}
+          </div>
           <ReportMap reports={reports}>
+            {showHeat && <IncidentHeatLayer items={mapItems} reports={reports} />}
             <ManabiNewsLayer items={mapItems} focusRequest={0} />
             <ManabiAidLayer />
           </ReportMap>
+          {showHeat && <p className="field__hint" id="home-heat-description">
+            Concentración de publicaciones sobre lluvias y afectaciones con ubicación aproximada. No indica riesgo ni pronóstico de inundación.
+          </p>}
           <ManabiCategoryLegend items={mapItems} showAid />
           <Link className="button button--secondary home-map__news" to="/noticias">Leer noticias y ver fotos publicadas</Link>
           {lastUpdated && <p className="field__hint">

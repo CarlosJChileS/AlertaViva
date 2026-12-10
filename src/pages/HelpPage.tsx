@@ -19,7 +19,7 @@ import { StatePanel } from '@/components/ui/StatePanel'
 import { LocationPicker } from '@/components/reports/ReportMap'
 import { ManabiAidIndex } from '@/components/reports/ManabiAidPoints'
 import { ManabiNewsIndex } from '@/components/reports/ManabiNewsLayer'
-import { manabiMonitoring } from '@/integrations/official/manabiMonitoring'
+import { manabiContext } from '@/integrations/manabiCatalog'
 import './help-panel.css'
 
 const needStatusLabels: Record<Need['status'], string> = {
@@ -215,7 +215,7 @@ export function HelpPage() {
         </div>
         <div className="help-page__resource-grid">
           <div className="help-page__resource-card help-page__resource-card--needs">
-            <ManabiNewsIndex items={manabiMonitoring.filter(item => item.category === 'aidGap')} heading="Necesidades y accesos afectados documentados" />
+            <ManabiNewsIndex items={manabiContext.filter(item => item.category === 'aidGap' || item.needs?.length || item.aidReceived?.length)} heading="Necesidades y accesos afectados documentados" />
           </div>
           <div className="help-page__resource-card help-page__resource-card--centers">
             <ManabiAidIndex expanded />

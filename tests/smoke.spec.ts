@@ -17,6 +17,16 @@ test('home map shows news and help points without community reports', async ({ p
   await expect(section.locator('.news-marker').first()).toBeVisible()
   await expect(section.getByTitle(/Punto de ayuda:.*Mercado Municipal/)).toBeVisible()
   await expect(section.getByRole('link', { name: 'Ver todas las capas del mapa' })).toBeVisible()
+  const heat = section.getByRole('checkbox', { name: 'Mapa de calor de reportes' })
+  await expect(heat).toBeChecked()
+  const canvas = section.locator('canvas.incident-heat-canvas')
+  await expect(canvas).toBeVisible()
+  await expect.poll(() => canvas.evaluate((layer: HTMLCanvasElement) => {
+    const pixels = layer.getContext('2d')?.getImageData(0, 0, layer.width, layer.height).data
+    return pixels?.some((value, index) => index % 4 === 3 && value > 0)
+  })).toBe(true)
+  await heat.uncheck()
+  await expect(canvas).toHaveCount(0)
 })
 
 test('default map shows colored monitoring categories and dated sources', async ({ page }) => {
@@ -107,6 +117,22 @@ test('map connects needs only to centers that announced the supplies and serve t
   await expect(region.getByRole('link', { name: /Casa de la Cultura/ })).toBeVisible()
   await expect(region.getByRole('link', { name: /Frigo Romero/ })).toHaveCount(0)
   await expect(page.locator('path.aid-connection')).toHaveCount(1)
+})
+
+test('community map keeps needs and documented deliveries in separate sections', async ({ page }) => {
+  await page.goto('/mapa?red=san-antonio-chone-agua-03-dic')
+  const summary = page.getByRole('region', { name: 'San Antonio de Chone · abastecimiento de agua' })
+  await page.getByRole('link', { name: 'Ver necesidades, entregas y centros' }).press('Enter')
+  await expect(summary.getByRole('heading', { name: 'San Antonio de Chone · abastecimiento de agua' })).toBeFocused()
+  await expect(summary.getByText('Agua segura para consumo', { exact: true })).toBeVisible()
+  await expect(summary.getByText(/no desglosa cantidades para San Antonio/)).toBeVisible()
+  await expect(summary.getByRole('link', { name: 'ESPAM · jornada de entrega' })).toHaveAttribute('href', /espam.edu.ec/)
+  await expect(summary.getByRole('link', { name: /Casa de la Cultura/ })).toBeVisible()
+
+  await page.getByLabel('Conectar comunidad con centros de acopio').selectOption('la-propicia-tosagua-asistencia-07-dic')
+  const propicia = page.getByRole('region', { name: 'La Propicia · atención de salud tras la inundación' })
+  await expect(propicia.getByText(/Diez familias recibieron kits/)).toBeVisible()
+  await expect(propicia.getByText('No hay una convocatoria compatible documentada para esta comunidad.')).toBeVisible()
 })
 
 test('aid distinguishes community needs from supplies accepted by donation centers', async ({ page }) => {

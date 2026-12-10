@@ -3,6 +3,7 @@ import L, { type LatLngTuple, type Map as LeafletMap, type Point } from 'leaflet
 import { FeatureGroup, Marker, Polyline, Popup, useMapEvents } from 'react-leaflet'
 import type { ManabiNewsCategory, ManabiNewsItem } from '@/integrations/news/manabi'
 import { SourceMedia } from '@/components/media/SourceMedia'
+import { AidSituation } from './AidSituation'
 import { Link } from 'react-router-dom'
 
 export const newsCategoryLabels: Record<ManabiNewsCategory, string> = {
@@ -136,14 +137,9 @@ function NewsDetails({ item, onShowGeometry }: { item: ManabiNewsItem; onShowGeo
       <p><strong>{item.title}</strong></p>
       {onShowGeometry && <button type="button" className="button button--secondary" onClick={onShowGeometry}>Acercar al trazado</button>}
       <p>{item.summary}</p>
-      {item.needs?.length ? (
-        <div>
-          <strong>Necesidades documentadas</strong>
-          <ul>{item.needs.map(need => <li key={need}>{need}</li>)}</ul>
-        </div>
-      ) : null}
-      {item.requestedSupplies?.length ? (
-        <Link to={`/mapa?red=${encodeURIComponent(item.id)}`}>Ver centros que reciben estos insumos</Link>
+      <AidSituation item={item} />
+      {item.requestedSupplies?.length || item.needs?.length || item.aidReceived?.length ? (
+        <Link to={`/mapa?red=${encodeURIComponent(item.id)}`}>Ver ficha de asistencia en el mapa</Link>
       ) : null}
       <p>{item.canton} · {item.geometry ? 'Trazado de referencia' : 'Punto aproximado'}</p>
       {item.geometryNote && <p>{item.geometryNote}</p>}
@@ -217,7 +213,7 @@ export function ManabiNewsLayer({ items, focusRequest }: {
           <FeatureGroup key={item.id}>
             <Polyline positions={positions} interactive={false} pathOptions={{ color: 'white', weight: 7, opacity: 0.88 }} />
             <Polyline positions={positions} pathOptions={{ className: `news-route news-route--${item.id}`, color: newsCategoryColors[item.category], dashArray: '8 5', weight: 4 }}>
-              <Popup maxHeight={175} maxWidth={260}><NewsDetails item={item} /></Popup>
+              <Popup maxHeight={175} maxWidth={230}><NewsDetails item={item} /></Popup>
             </Polyline>
           </FeatureGroup>
         )
@@ -229,7 +225,7 @@ export function ManabiNewsLayer({ items, focusRequest }: {
           return (
             <Marker key={item.id} position={position} icon={icon(item.category, isArchive(item))}
               title={`${prefix}: ${item.title}`} alt={`${prefix}: ${item.title}`} zIndexOffset={100}>
-              <Popup maxHeight={175} maxWidth={260}><NewsDetails item={item} onShowGeometry={showGeometry(item)} /></Popup>
+              <Popup maxHeight={175} maxWidth={230}><NewsDetails item={item} onShowGeometry={showGeometry(item)} /></Popup>
             </Marker>
           )
         }
@@ -246,7 +242,7 @@ export function ManabiNewsLayer({ items, focusRequest }: {
             title={title}
             zIndexOffset={100}
           >
-            <Popup maxHeight={175} maxWidth={260}>
+            <Popup maxHeight={175} maxWidth={230}>
               <div className="news-details news-group">
                 <p className="news-source-tag">{title}</p>
                 {canZoom && <button type="button" className="button button--secondary" onClick={() => {

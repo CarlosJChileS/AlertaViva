@@ -2,7 +2,8 @@ import { manabiNews } from './news/manabi'
 import { describeRoadTraces } from './news/manabiRoadTraces'
 import { manabiMonitoring } from './official/manabiMonitoring'
 import { manabiOtherEvents } from './official/manabiOtherEvents'
+import { manabiCommunityAid } from './official/manabiCommunityAid'
 
 export const manabiPress = describeRoadTraces(manabiNews)
-export const manabiContext = [...manabiMonitoring, ...manabiOtherEvents]
+export const manabiContext = [...manabiMonitoring, ...manabiCommunityAid, ...manabiOtherEvents]
 export const manabiCatalog = [...manabiPress, ...manabiContext]

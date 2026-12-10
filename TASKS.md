@@ -5,4 +5,5 @@
 - **Manabí:** mapa e inicio adaptados a móvil y escritorio, con desbordamientos fechados, vigilancia fluvial, susceptibilidad oficial y trazados viales de referencia. El panel de ayuda muestra necesidades documentadas e insumos anunciados por los centros de acopio.
 - **Directorio de ayuda:** búsqueda por insumo o lugar, filtro de acopios y alojamientos, y enlace directo al punto en el mapa.
 - **Coordinación en el mapa:** las solicitudes con insumos identificados muestran centros de acopio compatibles según su convocatoria y cobertura territorial, con enlaces a las fichas de cada centro.
+- **Seguimiento territorial:** fichas por comunidad con necesidades y asistencia documentada, y capa de concentración de reportes en Inicio y Mapa.
 - **Entrega:** [Vercel](https://alertaviva.vercel.app) publica automáticamente desde `main`. Pendiente configurar SMTP para el registro público.
