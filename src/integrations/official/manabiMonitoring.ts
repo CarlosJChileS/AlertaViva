@@ -8,6 +8,7 @@ const accessReport = 'https://www.mit.gob.ec/wp-content/uploads/downloads/2026/1
 export const manabiMonitoring: readonly ManabiNewsItem[] = [
   {
     id: 'salinas-solicita-ayuda-09-dic',
+    accessLimited: true,
     category: 'aidGap',
     origin: 'community',
     title: 'Salinas pidió ayuda tras el aluvión',
@@ -70,6 +71,7 @@ export const manabiMonitoring: readonly ManabiNewsItem[] = [
   },
   {
     id: 'el-tillal-acceso-briceno-08-dic',
+    accessLimited: true,
     media: [{ label: 'Fotos de la brigada y del acceso a El Tillal · Prefectura de Manabí', url: 'https://www.manabi.gob.ec/index.php/prefectura-de-manabi-y-pilotos-de-buggies-4x4-superan-obstaculos-y-llegan-con-ayuda-a-zonas-aisladas-de-san-vicente/' }],
     category: 'aidGap',
     origin: 'official',

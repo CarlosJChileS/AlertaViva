@@ -23,6 +23,7 @@ export type ManabiNewsItem = {
   needs?: readonly string[]
   aidReceived?: readonly { date: string; detail: string; source: { label: string; url: string } }[]
   requestedSupplies?: readonly AidSupply[]
+  accessLimited?: boolean
   aidCanton?: string
   sources: Array<{ label: string; url: string }>
 }

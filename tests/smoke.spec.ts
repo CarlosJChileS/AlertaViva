@@ -135,6 +135,19 @@ test('community map keeps needs and documented deliveries in separate sections',
   await expect(propicia.getByText('No hay una convocatoria compatible documentada para esta comunidad.')).toBeVisible()
 })
 
+test('map prioritizes isolated communities and distinguishes unverified deliveries from documented aid', async ({ page }) => {
+  await page.goto('/mapa?red=el-verdum-tosagua-09-dic')
+  const selector = page.getByLabel('Conectar comunidad con centros de acopio')
+  await expect(selector.locator('optgroup').first()).toHaveAttribute('label', 'Aislamiento o acceso difícil reportado')
+  const verdum = page.getByRole('region', { name: 'El Verdum · acceso colapsado y desabastecimiento' })
+  await expect(verdum.getByText('Sin entregas verificadas para esta comunidad en las fuentes consultadas.')).toBeVisible()
+  await expect(verdum.getByText(/Agua, Alimentos no perecibles, Pañales/)).toBeVisible()
+  await expect(verdum.getByRole('link', { name: /Frigo Romero/ })).toHaveCount(0)
+  await selector.selectOption('el-cerro-san-vicente-08-dic')
+  const cerro = page.getByRole('region', { name: 'El Cerro · aislamiento y evacuación aérea' })
+  await expect(cerro.getByText(/fue evacuada en helicóptero/)).toBeVisible()
+})
+
 test('aid distinguishes community needs from supplies accepted by donation centers', async ({ page }) => {
   await page.goto('/ayuda')
   await page.getByText(/Necesidades y accesos afectados documentados/).click()

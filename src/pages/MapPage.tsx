@@ -168,7 +168,12 @@ export function MapPage() {
             if (id) setShowAid(true)
           }}>
             <option value="">Selecciona una necesidad</option>
-            {needsToConnect.map(need => <option key={need.id} value={need.id}>{need.title}</option>)}
+            <optgroup label="Aislamiento o acceso difícil reportado">
+              {needsToConnect.filter(need => need.accessLimited).map(need => <option key={need.id} value={need.id}>{need.title}</option>)}
+            </optgroup>
+            <optgroup label="Otras comunidades y solicitudes">
+              {needsToConnect.filter(need => !need.accessLimited).map(need => <option key={need.id} value={need.id}>{need.title}</option>)}
+            </optgroup>
           </select>
         </label>
         {focusedNeed && showAid ? <a href="#aid-community-title">Ver necesidades, entregas y centros</a>
@@ -193,6 +198,9 @@ export function MapPage() {
                 <h2 className="panel__title" id="aid-community-title" tabIndex={-1}>{focusedNeed.title}</h2>
               </header>
               <p>{focusedNeed.summary}</p>
+              {focusedNeed.accessLimited && focusedNeed.sources[0] && (
+                <p><a href={focusedNeed.sources[0].url} target="_blank" rel="noreferrer">{focusedNeed.sources[0].label}</a></p>
+              )}
               <AidSituation item={focusedNeed} />
               <section className="map-panel__aid-centers" aria-labelledby="aid-matches-title">
                 <h3 className="panel__title" id="aid-matches-title">Centros con insumos coincidentes</h3>

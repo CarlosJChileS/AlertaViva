@@ -137,7 +137,7 @@ export const manabiAidPoints: readonly ManabiAidPoint[] = [
     reportedOn: '2026-12-08',
     detail: 'Punto de acopio anunciado por el núcleo de Manabí para las familias y los animales afectados por las lluvias.',
     acceptedItems: ['Agua embotellada y alimentos no perecibles', 'Artículos de higiene personal y pañales', 'Ropa y cobijas en buen estado', 'Productos de limpieza', 'Alimentos para animales'],
-    supplies: ['water', 'food', 'hygiene', 'clothing', 'animal_aid'],
+    supplies: ['water', 'food', 'diapers', 'hygiene', 'clothing', 'animal_aid'],
     media: [{ label: 'Convocatoria de la Casa de la Cultura · Instagram', url: 'https://www.instagram.com/p/DgnaNSCIHVP/', preview: 'post' }],
     sources: [
       { label: 'Convocatoria de la Casa de la Cultura · Instagram', url: 'https://www.instagram.com/p/DgnaNSCIHVP/' },

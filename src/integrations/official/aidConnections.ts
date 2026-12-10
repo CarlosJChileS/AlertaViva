@@ -4,6 +4,7 @@ import { manabiAidPoints } from './manabiAid'
 export const aidSupplyLabels = {
   water: 'Agua',
   mattresses: 'Colchones',
+  diapers: 'Pañales',
   food: 'Alimentos no perecibles',
   clothing: 'Ropa en buen estado',
   hygiene: 'Insumos de higiene personal',

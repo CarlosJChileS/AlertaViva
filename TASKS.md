@@ -6,4 +6,5 @@
 - **Directorio de ayuda:** búsqueda por insumo o lugar, filtro de acopios y alojamientos, y enlace directo al punto en el mapa.
 - **Coordinación en el mapa:** las solicitudes con insumos identificados muestran centros de acopio compatibles según su convocatoria y cobertura territorial, con enlaces a las fichas de cada centro.
 - **Seguimiento territorial:** fichas por comunidad con necesidades y asistencia documentada, y capa de concentración de reportes en Inicio y Mapa.
+- **Accesos difíciles:** el selector prioriza sectores con aislamiento o acceso difícil reportado, con fuentes por comunidad y coincidencias de acopio por insumo.
 - **Entrega:** [Vercel](https://alertaviva.vercel.app) publica automáticamente desde `main`. Pendiente configurar SMTP para el registro público.
