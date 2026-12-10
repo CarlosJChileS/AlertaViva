@@ -15,12 +15,13 @@ import {
 import { ReportList } from '@/components/reports/ReportList'
 import { ReportMap } from '@/components/reports/ReportMap'
 import { ManabiAidIndex, ManabiAidLayer } from '@/components/reports/ManabiAidPoints'
-import { ManabiNewsIndex, ManabiNewsLayer, newsCategoryLabels } from '@/components/reports/ManabiNewsLayer'
+import { ManabiCategoryLegend, ManabiNewsIndex, ManabiNewsLayer, newsCategoryLabels } from '@/components/reports/ManabiNewsLayer'
 import { categoryLabel } from '@/components/ui/CategoryLabel'
 import { reportStatusLabels } from '@/components/ui/ReportStatus'
 import { FloodZonesLayer, type ZoneStatus } from '@/integrations/official/FloodZonesLayer'
 import { floodZoneColors, floodZonesUrl } from '@/integrations/official/risk'
 import { manabiNews, type ManabiNewsCategory } from '@/integrations/news/manabi'
+import { manabiMonitoring } from '@/integrations/official/manabiMonitoring'
 
 const zoneMessages: Record<ZoneStatus, string> = {
   zoom: 'Acerca el mapa para consultar un área de Ecuador.',
@@ -42,9 +43,10 @@ export function MapPage() {
   const [confirmingId, setConfirmingId] = useState<string | null>(null)
   const [category, setCategory] = useState<ReportCategory | ''>('')
   const [status, setStatus] = useState<ReportStatus | ''>('')
-  const [showZones, setShowZones] = useState(false)
+  const [showZones, setShowZones] = useState(true)
   const [showManabi, setShowManabi] = useState(true)
   const [showAid, setShowAid] = useState(true)
+  const [showMonitoring, setShowMonitoring] = useState(true)
   const [manabiFocusRequest, setManabiFocusRequest] = useState(0)
   const [manabiCategory, setManabiCategory] = useState<ManabiNewsCategory | ''>('')
   const [zoneStatus, setZoneStatus] = useState<ZoneStatus>('zoom')
@@ -93,6 +95,10 @@ export function MapPage() {
     [reports, category, status],
   )
   const filteredNews = useMemo(() => manabiNews.filter((item) => !manabiCategory || item.category === manabiCategory), [manabiCategory])
+  const mapItems = useMemo(() => [
+    ...(showManabi ? filteredNews : []),
+    ...(showMonitoring ? manabiMonitoring : []),
+  ], [showManabi, filteredNews, showMonitoring])
 
   async function handleConfirm(reportId: string) {
     const report = reports.find((candidate) => candidate.id === reportId)
@@ -122,10 +128,11 @@ export function MapPage() {
       </section>
 
       {offline && <p className="field__hint" role="status">Sin conexión. Las imágenes del mapa pueden estar incompletas.</p>}
+      <ManabiCategoryLegend items={mapItems} />
       <div className="map-anchor" tabIndex={-1} ref={mapAnchor}>
         <ReportMap reports={filtered}>
           {showZones && <FloodZonesLayer onStatus={setZoneStatus} />}
-          {showManabi && <ManabiNewsLayer items={filteredNews} focusRequest={manabiFocusRequest} />}
+          <ManabiNewsLayer items={mapItems} focusRequest={manabiFocusRequest} />
           {showAid && <ManabiAidLayer />}
         </ReportMap>
       </div>
@@ -161,6 +168,10 @@ export function MapPage() {
           Puntos de ayuda en Manabí
         </label>
         <label>
+          <input type="checkbox" checked={showMonitoring} onChange={event => setShowMonitoring(event.target.checked)} />
+          Crecidas, sectores en seguimiento y acceso a ayuda
+        </label>
+        <label>
           <input type="checkbox" checked={showZones} onChange={event => setShowZones(event.target.checked)} />
           Zonas susceptibles a inundaciones (capa oficial)
         </label>
@@ -170,7 +181,7 @@ export function MapPage() {
               <span className="field__label">Filtrar noticias de Manabí</span>
               <select className="select" value={manabiCategory} onChange={(event) => setManabiCategory(event.target.value as ManabiNewsCategory | '')}>
                 <option value="">Todos los incidentes de prensa</option>
-                {(Object.keys(newsCategoryLabels) as ManabiNewsCategory[]).map((value) => (
+                {Array.from(new Set(manabiNews.map(item => item.category))).map((value) => (
                   <option key={value} value={value}>{newsCategoryLabels[value]}</option>
                 ))}
               </select>
@@ -209,7 +220,7 @@ export function MapPage() {
         <div className="stack">
           <div className="map-legend" aria-label="Noticias de Manabí">
             <span>Prensa</span>
-            <span data-news-symbol="point">Punto aproximado</span>
+            <span>Punto aproximado</span>
             {filteredNews.some((item) => Boolean(item.geometry)) && <span data-news-symbol="route">Trazado de referencia</span>}
             <span data-news-symbol="archive">Archivo · más de 14 días</span>
           </div>
@@ -222,6 +233,13 @@ export function MapPage() {
         </div>
       )}
 
+      {showMonitoring && (
+        <div className="stack">
+          <p className="field__hint">Consulta el corte de cada ficha. La cobertura de ayuda y el nivel actual de los ríos requieren confirmación.</p>
+          <ManabiNewsIndex items={manabiMonitoring} heading="Consultar seguimiento y solicitudes de ayuda" />
+          <Link to="/ayuda">Publicar una necesidad de ayuda</Link>
+        </div>
+      )}
       {showAid && <ManabiAidIndex />}
 
       <section className="section" aria-labelledby="map-list-title">

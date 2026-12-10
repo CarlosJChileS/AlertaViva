@@ -5,15 +5,18 @@ import {
   ClipboardCheck,
   Home,
   Map,
+  Newspaper,
   ShieldAlert,
   UserRound,
   Waves,
 } from 'lucide-react'
 import { StatePanel } from '@/components/ui/StatePanel'
+import '@/styles/news.css'
 
 const links = [
   { to: '/', label: 'Inicio', icon: Home },
   { to: '/mapa', label: 'Mapa', icon: Map },
+  { to: '/noticias', label: 'Noticias', icon: Newspaper },
   { to: '/reportar', label: 'Reportar', icon: ShieldAlert },
   { to: '/ayuda', label: 'Ayuda', icon: CircleHelp },
   { to: '/perfil', label: 'Perfil', icon: UserRound },
@@ -26,10 +29,10 @@ type AppShellProps = {
   demoSession: boolean
 }
 
-function NavItems({ canModerate }: { canModerate: boolean }) {
+function NavItems({ canModerate, mobile = false }: { canModerate: boolean; mobile?: boolean }) {
   return (
     <>
-      {links.filter(({ to }) => to !== '/gestion' || canModerate).map(({ to, label, icon: Icon }) => (
+      {links.filter(({ to }) => (to !== '/gestion' || canModerate) && (to !== '/noticias' || !mobile)).map(({ to, label, icon: Icon }) => (
         <NavLink
           key={to}
           to={to}
@@ -65,9 +68,15 @@ export function AppShell({ online, canModerate, demoSession }: AppShellProps) {
           <span className="app-brand__mark">AlertaViva</span>
           <span className="app-brand__tag">Ecuador</span>
         </NavLink>
-        <span className="app-header__status" data-online={online} role="status">
-          {!online ? 'Sin conexión' : 'En línea'}
-        </span>
+        <div className="header-actions">
+          <NavLink className="header-news-link" to="/noticias">
+            <Newspaper size={16} aria-hidden="true" />
+            Noticias
+          </NavLink>
+          <span className="app-header__status" data-online={online} role="status">
+            {!online ? 'Sin conexión' : 'En línea'}
+          </span>
+        </div>
       </header>
 
       <div className="app-body">
@@ -87,7 +96,7 @@ export function AppShell({ online, canModerate, demoSession }: AppShellProps) {
       </div>
 
       <nav className="app-bottom-nav" aria-label="Navegación móvil" data-moderator={canModerate}>
-        <NavItems canModerate={canModerate} />
+        <NavItems canModerate={canModerate} mobile />
       </nav>
     </div>
   )

@@ -9,7 +9,24 @@ export const newsCategoryLabels: Record<ManabiNewsCategory, string> = {
   road: 'Vías',
   flood: 'Inundaciones',
   landslide: 'Deslizamientos',
+  river: 'Ríos en aumento',
+  watch: 'Sectores en seguimiento',
+  aidGap: 'Necesidades o acceso difícil',
+  service: 'Servicios afectados',
   other: 'Otros incidentes',
+}
+
+export const newsCategoryColors: Record<ManabiNewsCategory, string> = {
+  rain: '#4338ca',
+  bridge: '#854d0e',
+  road: '#b91c1c',
+  flood: '#0369a1',
+  landslide: '#9a3412',
+  river: '#0e7490',
+  watch: '#b45309',
+  aidGap: '#7e22ce',
+  service: '#475569',
+  other: '#006654',
 }
 
 const symbolPaths: Record<ManabiNewsCategory, string> = {
@@ -18,6 +35,10 @@ const symbolPaths: Record<ManabiNewsCategory, string> = {
   road: 'M7 3L4 17m9-14 3 14M10 4v2m0 3v2m0 3v2',
   flood: 'M3 7c2 0 2 2 4 2s2-2 4-2 2 2 4 2h2M3 12c2 0 2 2 4 2s2-2 4-2 2 2 4 2h2',
   landslide: 'M3 16l6-12 5 9m-2 3h5m-2-5 1 1m1 2 1 1',
+  river: 'M3 13c2 0 2 2 4 2s2-2 4-2 2 2 4 2h2M10 10V3M7 6l3-3 3 3',
+  watch: 'M2 10s3-5 8-5 8 5 8 5-3 5-8 5-8-5-8-5Zm8-2a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z',
+  aidGap: 'M10 16S3 12 3 7a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 5-7 9-7 9Z',
+  service: 'M10 3 5 11h4l-1 6 7-9h-5l1-5Z',
   other: 'M10 4v7m0 4h.01',
 }
 
@@ -25,7 +46,7 @@ const timeZone = 'America/Guayaquil'
 const calendar = new Intl.DateTimeFormat('sv-SE', { timeZone, dateStyle: 'short' })
 const dateLabel = new Intl.DateTimeFormat('es-EC', { timeZone, dateStyle: 'medium' })
 const dayInMilliseconds = 86_400_000
-const markerSpacing = 46
+const markerSpacing = 33
 
 type ProjectedNews = { item: ManabiNewsItem; position: LatLngTuple; pixel: Point }
 
@@ -34,14 +55,11 @@ function groupNearbyNews(items: readonly ManabiNewsItem[], map: LeafletMap, zoom
   for (const item of items) {
     const position: LatLngTuple = [item.latitude, item.longitude]
     const pixel = map.project(position, zoom)
-    const group = [{ item, position, pixel }]
-    for (let index = groups.length - 1; index >= 0; index--) {
-      if (groups[index].some((member) => member.pixel.distanceTo(pixel) < markerSpacing)) {
-        group.push(...groups[index])
-        groups.splice(index, 1)
-      }
-    }
-    groups.push(group)
+    const projected = { item, position, pixel }
+    // Compare against the visible anchor so a chain cannot merge distant subjects.
+    const group = groups.find(([anchor]) => anchor.pixel.distanceTo(pixel) < markerSpacing)
+    if (group) group.push(projected)
+    else groups.push([projected])
   }
   return groups
 }
@@ -65,17 +83,29 @@ function displayDate(value: string) {
 function icon(category: ManabiNewsCategory, archive: boolean) {
   return L.divIcon({
     className: `news-marker${archive ? ' news-marker--archive' : ''}`,
-    html: `<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="${symbolPaths[category]}"/></svg>`,
+    html: `<span class="news-marker__symbol" style="background:${newsCategoryColors[category]}"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="${symbolPaths[category]}"/></svg></span>`,
     iconSize: [30, 30],
     iconAnchor: [15, 15],
     popupAnchor: [0, -14],
   })
 }
 
-function groupIcon(count: number, archive: boolean) {
+function groupIcon(items: readonly ManabiNewsItem[]) {
+  const counts = new Map<string, number>()
+  for (const { category } of items) {
+    const color = newsCategoryColors[category]
+    counts.set(color, (counts.get(color) ?? 0) + 1)
+  }
+  let start = 0
+  const segments = [...counts].map(([color, count]) => {
+    const end = start + count * 100 / items.length
+    const segment = `${color} ${start}% ${end}%`
+    start = end
+    return segment
+  })
   return L.divIcon({
-    className: `news-marker news-marker--group${archive ? ' news-marker--archive' : ''}`,
-    html: `<span aria-hidden="true">${count}</span>`,
+    className: `news-marker news-marker--group${items.every(isArchive) ? ' news-marker--archive' : ''}`,
+    html: `<span class="news-marker__ring" aria-hidden="true" style="background:conic-gradient(${segments.join(',')})"><span>${items.length}</span></span>`,
     iconSize: [32, 32],
     iconAnchor: [16, 16],
     popupAnchor: [0, -15],
@@ -90,7 +120,7 @@ function NewsDetails({ item, onShowGeometry }: { item: ManabiNewsItem; onShowGeo
   const needsReview = item.relevanceThrough && calendar.format(new Date()) > item.relevanceThrough
   return (
     <div className="news-details">
-      <p className="news-source-tag">{isArchive(item) ? 'Prensa · Archivo' : 'Prensa'} · {newsCategoryLabels[item.category]}</p>
+      <p className="news-source-tag" style={{ color: newsCategoryColors[item.category] }}>{item.origin === 'official' ? 'Fuente oficial' : item.origin === 'community' ? 'Solicitud documentada' : 'Prensa'}{isArchive(item) ? ' · Archivo' : ''} · {newsCategoryLabels[item.category]}</p>
       <p><strong>{item.title}</strong></p>
       {onShowGeometry && <button type="button" className="button button--secondary" onClick={onShowGeometry}>Acercar al trazado</button>}
       <p>{item.summary}</p>
@@ -102,17 +132,29 @@ function NewsDetails({ item, onShowGeometry }: { item: ManabiNewsItem; onShowGeo
       <ul className="news-sources">
         {item.sources.map(({ label, url }) => <li key={url}><a href={url} target="_blank" rel="noreferrer">Leer en {label}</a></li>)}
       </ul>
+      {item.media?.length ? <ul className="news-sources" aria-label="Fotos y videos publicados">
+        {item.media.map(({ label, url }) => <li key={url}><a href={url} target="_blank" rel="noreferrer">{label}</a></li>)}
+      </ul> : null}
     </div>
   )
 }
 
-export function ManabiNewsIndex({ items }: { items: readonly ManabiNewsItem[] }) {
+export function ManabiNewsIndex({ items, heading = 'Consultar noticias de Manabí' }: { items: readonly ManabiNewsItem[]; heading?: string }) {
   return (
     <details className="news-index">
-      <summary>Consultar noticias de Manabí ({items.length})</summary>
+      <summary>{heading} ({items.length})</summary>
       <ul>{items.map((item) => <li key={item.id}><NewsDetails item={item} /></li>)}</ul>
     </details>
   )
+}
+
+export function ManabiCategoryLegend({ items }: { items: readonly ManabiNewsItem[] }) {
+  const categories = new Set(items.map(item => item.category))
+  return <div className="map-legend" role="group" aria-label="Colores del mapa">
+    {[...categories].map(category => (
+      <span key={category}><span className="map-color-swatch" aria-hidden="true" style={{ backgroundColor: newsCategoryColors[category] }} />{newsCategoryLabels[category]}</span>
+    ))}
+  </div>
 }
 
 export function ManabiNewsLayer({ items, focusRequest }: {
@@ -147,7 +189,7 @@ export function ManabiNewsLayer({ items, focusRequest }: {
         return (
           <FeatureGroup key={item.id}>
             <Polyline positions={positions} interactive={false} pathOptions={{ color: 'white', weight: 7, opacity: 0.88 }} />
-            <Polyline positions={positions} pathOptions={{ className: 'news-route', color: isArchive(item) ? '#4a635e' : '#006654', dashArray: '8 5', weight: 4 }}>
+            <Polyline positions={positions} pathOptions={{ className: 'news-route', color: newsCategoryColors[item.category], dashArray: '8 5', weight: 4 }}>
               <Popup maxHeight={175} maxWidth={260}><NewsDetails item={item} /></Popup>
             </Polyline>
           </FeatureGroup>
@@ -155,10 +197,11 @@ export function ManabiNewsLayer({ items, focusRequest }: {
       })}
       {groupNearbyNews(items, map, zoom).map(([first, ...neighbors]) => {
         const { item, position } = first
+        const prefix = item.origin ? newsCategoryLabels[item.category] : 'Prensa'
         if (neighbors.length === 0) {
           return (
             <Marker key={item.id} position={position} icon={icon(item.category, isArchive(item))}
-              title={`Prensa: ${item.title}`} alt={`Prensa: ${item.title}`} zIndexOffset={100}>
+              title={`${prefix}: ${item.title}`} alt={`${prefix}: ${item.title}`} zIndexOffset={100}>
               <Popup maxHeight={175} maxWidth={260}><NewsDetails item={item} onShowGeometry={showGeometry(item)} /></Popup>
             </Marker>
           )
@@ -167,12 +210,12 @@ export function ManabiNewsLayer({ items, focusRequest }: {
         const group = [first, ...neighbors]
         const bounds = L.latLngBounds(group.map((member) => member.position))
         const canZoom = zoom < 18 && !bounds.getSouthWest().equals(bounds.getNorthEast())
-        const title = `${group.length} noticias de prensa`
+        const title = `${group.length} registros del mapa`
         return (
           <Marker
             key={group.map((member) => member.item.id).join(',')}
             position={position}
-            icon={groupIcon(group.length, group.every((member) => isArchive(member.item)))}
+            icon={groupIcon(group.map((member) => member.item))}
             title={title}
             zIndexOffset={100}
           >

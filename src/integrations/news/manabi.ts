@@ -1,4 +1,4 @@
-export type ManabiNewsCategory = 'rain' | 'bridge' | 'road' | 'flood' | 'landslide' | 'other'
+export type ManabiNewsCategory = 'rain' | 'bridge' | 'road' | 'flood' | 'landslide' | 'river' | 'watch' | 'aidGap' | 'service' | 'other'
 
 export type ManabiNewsItem = {
   id: string
@@ -15,6 +15,8 @@ export type ManabiNewsItem = {
   /** GeoJSON LineString only for a source-identified asset; coordinates use [longitude, latitude]. */
   geometry?: { type: 'LineString'; coordinates: ReadonlyArray<readonly [longitude: number, latitude: number]> }
   geometryNote?: string
+  origin?: 'official' | 'community'
+  media?: ReadonlyArray<{ label: string; url: string }>
   sources: Array<{ label: string; url: string }>
 }
 
@@ -185,6 +187,9 @@ export const manabiNews: readonly ManabiNewsItem[] = [
     eventDate: '2026-12-08',
     publishedAt: '2026-12-09T06:16:00-05:00',
     relevanceThrough: '2026-12-23',
+    media: [
+      { label: 'Ver el video y las imágenes de Ecuavisa', url: 'https://www.ecuavisa.com/ecuador/aguacero-puerto-lopez-evacuacion-familias-20261209-0003.html' },
+    ],
     sources: [
       {
         label: 'Ecuavisa · 9 dic 2026',
@@ -257,6 +262,11 @@ export const manabiNews: readonly ManabiNewsItem[] = [
     eventDate: '2026-12-05',
     publishedAt: '2026-12-09T19:00:02-05:00',
     relevanceThrough: '2026-12-23',
+    media: [
+      { label: 'Ver la galería fotográfica de Primicias', url: 'https://www.primicias.ec/sociedad/fotos-sanvicente-manabi-danos-lluvias-inundaciones-elnino-138731/' },
+      { label: 'Ver el video del sobrevuelo del 8 de diciembre', url: 'https://www.primicias.ec/sociedad/sanvicente-manabi-danos-inundaciones-video-sobrevuelo-fenomeno-elnino-138923/' },
+      { label: 'Ver el anexo fotográfico de la SNGR', url: 'https://www.gestionderiesgos.gob.ec/wp-content/uploads/2026/12/Informe-de-Situacion-Lluvias-El-Nino-No-01-Canton-San-Vicente-05082026-al-06122026-01h00.pdf#page=4' },
+    ],
     sources: [
       {
         label: 'SNGR · SitRep provincial 35, publicado 9 dic 2026',

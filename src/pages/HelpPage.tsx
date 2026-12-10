@@ -18,6 +18,8 @@ import { categoryLabel } from '@/components/ui/CategoryLabel'
 import { StatePanel } from '@/components/ui/StatePanel'
 import { LocationPicker } from '@/components/reports/ReportMap'
 import { ManabiAidIndex } from '@/components/reports/ManabiAidPoints'
+import { ManabiNewsIndex } from '@/components/reports/ManabiNewsLayer'
+import { manabiMonitoring } from '@/integrations/official/manabiMonitoring'
 
 const needStatusLabels: Record<Need['status'], string> = {
   open: 'Abierta',
@@ -202,6 +204,7 @@ export function HelpPage() {
         </p>
       </section>
 
+      <ManabiNewsIndex items={manabiMonitoring.filter(item => item.category === 'aidGap')} heading="Necesidades y accesos afectados documentados" />
       <ManabiAidIndex expanded />
 
       {!loading && !userId ? (

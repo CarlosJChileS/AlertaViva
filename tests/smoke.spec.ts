@@ -19,6 +19,29 @@ test('home map shows news and help points without community reports', async ({ p
   await expect(section.getByRole('link', { name: 'Ver todas las capas del mapa' })).toBeVisible()
 })
 
+test('default map shows colored monitoring categories and dated sources', async ({ page }) => {
+  await page.goto('/mapa')
+  const legend = page.getByRole('group', { name: 'Colores del mapa' })
+  await expect(legend.getByText('Ríos en aumento')).toBeVisible()
+  await expect(legend.getByText('Necesidades o acceso difícil')).toBeVisible()
+  const colors = await legend.locator('.map-color-swatch').evaluateAll(items => items.map(item => getComputedStyle(item).backgroundColor))
+  expect(new Set(colors).size).toBe(colors.length)
+  await expect(page.getByRole('checkbox', { name: 'Crecidas, sectores en seguimiento y acceso a ayuda' })).toBeChecked()
+  await expect(page.getByRole('checkbox', { name: /Zonas susceptibles a inundaciones/ })).toBeChecked()
+  await page.getByText(/Consultar seguimiento y solicitudes de ayuda/).click()
+  await expect(page.getByText('Salinas pidió ayuda tras el aluvión', { exact: true }).first()).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Ver fotos publicadas por El Comercio' })).toHaveAttribute('href', /elcomercio.com/)
+})
+
+test('news search finds coverage with source and photo links', async ({ page }) => {
+  await page.goto('/noticias')
+  await expect(page.getByRole('heading', { name: 'Noticias de Manabí' })).toBeVisible()
+  await page.getByRole('searchbox', { name: 'Buscar noticias' }).fill('Salinas pidio ayuda')
+  const card = page.getByRole('article', { name: 'Salinas pidió ayuda tras el aluvión' })
+  await expect(card).toBeVisible()
+  await expect(card.getByRole('link', { name: 'Ver fotos publicadas por El Comercio' })).toHaveAttribute('href', /elcomercio.com/)
+})
+
 test('map and report routes render usable page content', async ({ page }) => {
   const routes = [
     ['/mapa', 'Mapa de alertas'],
@@ -81,6 +104,7 @@ test('Manabí map opens with the sourced bridge layer and supports zoom', async 
   const region = page.getByRole('region', { name: 'Mapa de reportes ciudadanos' })
   const news = page.getByRole('checkbox', { name: 'Noticias de Manabí' })
   await expect(news).toBeChecked()
+  await page.getByRole('checkbox', { name: 'Crecidas, sectores en seguimiento y acceso a ayuda' }).uncheck()
   await page.getByLabel('Filtrar noticias de Manabí').selectOption('bridge')
   await expect(region.getByTitle(/Prensa: Puente destruido/)).toBeVisible()
   await expect(region.locator('path.news-route')).toHaveCount(1)

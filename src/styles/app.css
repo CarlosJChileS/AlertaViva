@@ -519,7 +519,12 @@
 }
 
 .news-marker { border: 2px solid white; box-shadow: 0 1px 4px #15322b73; }
+.leaflet-marker-icon.news-marker { display: grid; overflow: hidden; }
 .news-marker--group { border-radius: 50%; font-size: 0.875rem; font-weight: 750; }
+.news-marker__symbol, .news-marker__ring { display: grid; place-items: center; inline-size: 100%; block-size: 100%; }
+.news-marker__ring > span { display: grid; place-items: center; inline-size: 22px; block-size: 22px; border-radius: 50%; background: #142233; line-height: 1; }
+.news-marker--archive > span { filter: grayscale(0.62); }
+.map-color-swatch { display: inline-block; inline-size: 0.7rem; block-size: 0.7rem; border-radius: 50%; margin-inline-end: 0.25rem; }
 .news-marker:focus-visible { outline: 3px solid #2563eb; }
 .aid-map-marker {
   display: grid;
