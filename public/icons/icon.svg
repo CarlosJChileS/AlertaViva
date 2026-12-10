@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="AlertaViva">
+  <rect width="512" height="512" rx="96" fill="#0b3d4a"/>
+  <!-- Safe zone for maskable: content within ~80% -->
+  <g transform="translate(256 248)">
+    <!-- Water drop -->
+    <path
+      fill="#7ec8d8"
+      d="M0-128c-52 72-96 124-96 176a96 96 0 0 0 192 0c0-52-44-104-96-176z"
+    />
+    <!-- Alert triangle overlaid -->
+    <path
+      fill="#f3efe6"
+      d="M0-28 L68 92 H-68 Z"
+    />
+    <rect x="-10" y="8" width="20" height="52" rx="6" fill="#0b3d4a"/>
+    <circle cx="0" cy="78" r="12" fill="#0b3d4a"/>
+  </g>
+  <!-- Soft wave accent -->
+  <path
+    fill="none"
+    stroke="#f3efe6"
+    stroke-opacity="0.35"
+    stroke-width="10"
+    stroke-linecap="round"
+    d="M96 400c40-28 80-28 120 0s80 28 120 0 80-28 120 0"
+  />
+</svg>
