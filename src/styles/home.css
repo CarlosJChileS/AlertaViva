@@ -1,0 +1,57 @@
+.home-hero {
+  gap: 1rem;
+}
+
+.home-hero__actions .button--secondary {
+  background: #ffffff14;
+  color: inherit;
+  border-color: #ffffff59;
+}
+
+.home-hero__actions .button--secondary:hover {
+  background: #ffffff26;
+}
+
+.home-hero__details {
+  display: grid;
+  gap: 0.65rem;
+  margin: 0;
+  padding-top: 0.8rem;
+  border-top: 1px solid #ffffff40;
+  font-size: 0.875rem;
+}
+
+.home-hero__details dt { font-weight: 700; }
+.home-hero__details dd { margin: 0; color: #e2e8f0; }
+
+.home-monitoring,
+.home-monitoring__sources {
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.home-map__title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.375rem 1rem;
+}
+
+.home-map__title a {
+  color: var(--color-water-soft);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.home-map__news { justify-self: start; }
+
+@media (min-width: 650px) {
+  .home-hero__details { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.1rem; }
+}
+
+@media (min-width: 1150px) {
+  .home-monitoring { grid-template-columns: minmax(0, 1fr) minmax(18rem, 30%); align-items: start; }
+}

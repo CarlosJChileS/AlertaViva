@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import L, { type LatLngTuple, type Map as LeafletMap, type Point } from 'leaflet'
 import { FeatureGroup, Marker, Polyline, Popup, useMapEvents } from 'react-leaflet'
 import type { ManabiNewsCategory, ManabiNewsItem } from '@/integrations/news/manabi'
@@ -8,11 +8,14 @@ export const newsCategoryLabels: Record<ManabiNewsCategory, string> = {
   bridge: 'Puentes',
   road: 'Vías',
   flood: 'Inundaciones',
+  overflow: 'Desbordamientos reportados',
   landslide: 'Deslizamientos',
   river: 'Ríos en aumento',
   watch: 'Sectores en seguimiento',
   aidGap: 'Necesidades o acceso difícil',
   service: 'Servicios afectados',
+  coast: 'Oleaje',
+  earthquake: 'Sismos',
   other: 'Otros incidentes',
 }
 
@@ -21,11 +24,14 @@ export const newsCategoryColors: Record<ManabiNewsCategory, string> = {
   bridge: '#854d0e',
   road: '#b91c1c',
   flood: '#0369a1',
+  overflow: '#5b21b6',
   landslide: '#9a3412',
   river: '#0e7490',
   watch: '#b45309',
   aidGap: '#7e22ce',
   service: '#475569',
+  coast: '#0f766e',
+  earthquake: '#86198f',
   other: '#006654',
 }
 
@@ -34,11 +40,14 @@ const symbolPaths: Record<ManabiNewsCategory, string> = {
   bridge: 'M3 14h14M5 14V6m10 8V6M5 8c3 4 7 4 10 0m-5 3v3',
   road: 'M7 3L4 17m9-14 3 14M10 4v2m0 3v2m0 3v2',
   flood: 'M3 7c2 0 2 2 4 2s2-2 4-2 2 2 4 2h2M3 12c2 0 2 2 4 2s2-2 4-2 2 2 4 2h2',
+  overflow: 'M5 9 2 6m0 4V6h4m9 3 3-3m0 4V6h-4M3 13c2 0 2 2 4 2s2-2 4-2 2 2 4 2h2',
   landslide: 'M3 16l6-12 5 9m-2 3h5m-2-5 1 1m1 2 1 1',
   river: 'M3 13c2 0 2 2 4 2s2-2 4-2 2 2 4 2h2M10 10V3M7 6l3-3 3 3',
   watch: 'M2 10s3-5 8-5 8 5 8 5-3 5-8 5-8-5-8-5Zm8-2a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z',
   aidGap: 'M10 16S3 12 3 7a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 5-7 9-7 9Z',
   service: 'M10 3 5 11h4l-1 6 7-9h-5l1-5Z',
+  coast: 'M2 12h3a3 3 0 0 0 3-3c0-4 6-5 8-2-3-1-4 3-2 4h4m-16 4h16',
+  earthquake: 'M2 11h4l2-6 3 11 2-8 2 3h3',
   other: 'M10 4v7m0 4h.01',
 }
 
@@ -69,6 +78,7 @@ function parseDate(value: string) {
 }
 
 function isArchive(item: ManabiNewsItem) {
+  if (item.origin === 'request') return false
   const date = parseDate(item.eventDate || item.publishedAt)
   if (Number.isNaN(date.valueOf())) return false
   const age = Date.parse(calendar.format(new Date())) - Date.parse(calendar.format(date))
@@ -120,10 +130,16 @@ function NewsDetails({ item, onShowGeometry }: { item: ManabiNewsItem; onShowGeo
   const needsReview = item.relevanceThrough && calendar.format(new Date()) > item.relevanceThrough
   return (
     <div className="news-details">
-      <p className="news-source-tag" style={{ color: newsCategoryColors[item.category] }}>{item.origin === 'official' ? 'Fuente oficial' : item.origin === 'community' ? 'Solicitud documentada' : 'Prensa'}{isArchive(item) ? ' · Archivo' : ''} · {newsCategoryLabels[item.category]}</p>
+      <p className="news-source-tag" style={{ color: newsCategoryColors[item.category] }}>{item.origin === 'official' ? 'Fuente oficial' : item.origin === 'community' ? 'Solicitud documentada' : item.origin === 'request' ? 'Solicitud en AlertaViva' : 'Prensa'}{isArchive(item) ? ' · Archivo' : ''} · {newsCategoryLabels[item.category]}</p>
       <p><strong>{item.title}</strong></p>
       {onShowGeometry && <button type="button" className="button button--secondary" onClick={onShowGeometry}>Acercar al trazado</button>}
       <p>{item.summary}</p>
+      {item.needs?.length ? (
+        <div>
+          <strong>Necesidades documentadas</strong>
+          <ul>{item.needs.map(need => <li key={need}>{need}</li>)}</ul>
+        </div>
+      ) : null}
       <p>{item.canton} · {item.geometry ? 'Trazado de referencia' : 'Punto aproximado'}</p>
       {item.geometryNote && <p>{item.geometryNote}</p>}
       {needsReview && <p>Estado actual pendiente de revisión.</p>}
@@ -148,12 +164,13 @@ export function ManabiNewsIndex({ items, heading = 'Consultar noticias de Manab�
   )
 }
 
-export function ManabiCategoryLegend({ items }: { items: readonly ManabiNewsItem[] }) {
+export function ManabiCategoryLegend({ items, showAid = false }: { items: readonly ManabiNewsItem[]; showAid?: boolean }) {
   const categories = new Set(items.map(item => item.category))
-  return <div className="map-legend" role="group" aria-label="Colores del mapa">
+  return <div className="map-legend map-legend--categories" role="group" aria-label="Colores del mapa">
     {[...categories].map(category => (
       <span key={category}><span className="map-color-swatch" aria-hidden="true" style={{ backgroundColor: newsCategoryColors[category] }} />{newsCategoryLabels[category]}</span>
     ))}
+    {showAid && <span><span className="map-color-swatch" aria-hidden="true" style={{ backgroundColor: '#1e40af' }} />Puntos de ayuda</span>}
   </div>
 }
 
@@ -163,8 +180,14 @@ export function ManabiNewsLayer({ items, focusRequest }: {
 }) {
   const map = useMapEvents({ zoomend: () => setZoom(map.getZoom()) })
   const [zoom, setZoom] = useState(() => map.getZoom())
+  const appliedFocus = useRef(0)
   useEffect(() => {
-    if (!focusRequest || !items.length) return
+    if (!focusRequest) {
+      appliedFocus.current = 0
+      return
+    }
+    if (!items.length || appliedFocus.current === focusRequest) return
+    appliedFocus.current = focusRequest
     const bounds = L.latLngBounds(items.map(({ latitude, longitude }) => [latitude, longitude]))
     for (const { geometry } of items) {
       geometry?.coordinates.forEach(([longitude, latitude]) => bounds.extend([latitude, longitude]))
@@ -189,7 +212,7 @@ export function ManabiNewsLayer({ items, focusRequest }: {
         return (
           <FeatureGroup key={item.id}>
             <Polyline positions={positions} interactive={false} pathOptions={{ color: 'white', weight: 7, opacity: 0.88 }} />
-            <Polyline positions={positions} pathOptions={{ className: 'news-route', color: newsCategoryColors[item.category], dashArray: '8 5', weight: 4 }}>
+            <Polyline positions={positions} pathOptions={{ className: `news-route news-route--${item.id}`, color: newsCategoryColors[item.category], dashArray: '8 5', weight: 4 }}>
               <Popup maxHeight={175} maxWidth={260}><NewsDetails item={item} /></Popup>
             </Polyline>
           </FeatureGroup>

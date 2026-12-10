@@ -1,4 +1,4 @@
-export type ManabiNewsCategory = 'rain' | 'bridge' | 'road' | 'flood' | 'landslide' | 'river' | 'watch' | 'aidGap' | 'service' | 'other'
+export type ManabiNewsCategory = 'rain' | 'bridge' | 'road' | 'flood' | 'overflow' | 'landslide' | 'river' | 'watch' | 'aidGap' | 'service' | 'coast' | 'earthquake' | 'other'
 
 export type ManabiNewsItem = {
   id: string
@@ -15,8 +15,9 @@ export type ManabiNewsItem = {
   /** GeoJSON LineString only for a source-identified asset; coordinates use [longitude, latitude]. */
   geometry?: { type: 'LineString'; coordinates: ReadonlyArray<readonly [longitude: number, latitude: number]> }
   geometryNote?: string
-  origin?: 'official' | 'community'
+  origin?: 'official' | 'community' | 'request'
   media?: ReadonlyArray<{ label: string; url: string }>
+  needs?: readonly string[]
   sources: Array<{ label: string; url: string }>
 }
 
@@ -78,7 +79,8 @@ export const manabiNews: readonly ManabiNewsItem[] = [
         "url": "https://es-bo.topographic-map.com/map-1xmjrr/Coaque/"
       }
     ],
-    "category": "flood",
+    "origin": "official",
+    "category": "overflow",
     "publishedAt": "2026-12-09",
     "relevanceThrough": "2026-12-20"
   },
@@ -100,7 +102,8 @@ export const manabiNews: readonly ManabiNewsItem[] = [
         "url": "https://es-pa.topographic-map.com/map-8kd2z4/Sosote/"
       }
     ],
-    "category": "flood",
+    "origin": "official",
+    "category": "overflow",
     "publishedAt": "2026-12-09",
     "relevanceThrough": "2026-12-20"
   },
@@ -122,7 +125,8 @@ export const manabiNews: readonly ManabiNewsItem[] = [
         "url": "https://mapcarta.com/es/19646786"
       }
     ],
-    "category": "flood",
+    "origin": "official",
+    "category": "overflow",
     "publishedAt": "2026-12-09",
     "relevanceThrough": "2026-12-20"
   },
@@ -148,7 +152,7 @@ export const manabiNews: readonly ManabiNewsItem[] = [
         "url": "https://biblio.flacsoandes.edu.ec/libros/digital/58660.pdf#page=82"
       }
     ],
-    "category": "flood",
+    "category": "overflow",
     "publishedAt": "2026-12-09",
     "relevanceThrough": "2026-12-20"
   },
@@ -170,7 +174,7 @@ export const manabiNews: readonly ManabiNewsItem[] = [
         "url": "https://mapcarta.com/N13111139050"
       }
     ],
-    "category": "flood",
+    "category": "overflow",
     "publishedAt": "2026-12-09",
     "relevanceThrough": "2026-12-20"
   },
@@ -254,7 +258,7 @@ export const manabiNews: readonly ManabiNewsItem[] = [
     title: 'Inundación y aluvión en San Vicente',
     summary:
       'El SitRep 35 de la Secretaría Nacional de Gestión de Riesgos, publicado el 9 de diciembre y actualizado hasta las 18:52, documenta el evento del 5 de diciembre: desbordamientos de quebradas y del río Alcatraz afectaron varios sectores; registra 4 fallecidos, 48 heridos y 6.790 personas afectadas directamente. El informe también describe labores de respuesta el 9 de diciembre. Registro histórico con datos al corte indicado; no representa una alerta activa.',
-    category: 'flood',
+    category: 'overflow',
     canton: 'San Vicente',
     // Approximate public locality point; impacts were reported across multiple sectors.
     latitude: -0.58963,

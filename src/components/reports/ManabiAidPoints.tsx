@@ -20,6 +20,12 @@ function AidPointDetails({ point }: { point: AidPoint }) {
       <p>{point.kind === 'shelter' ? 'Alojamiento temporal reportado' : 'Centro de acopio para donaciones'}</p>
       <p>{point.location}</p>
       <p>Reportado el <time dateTime={point.reportedOn}>{dateFormat.format(new Date(`${point.reportedOn}T12:00:00-05:00`))}</time>. {point.detail}</p>
+      {point.acceptedItems?.length ? (
+        <div>
+          <strong>Insumos anunciados en la convocatoria</strong>
+          <ul>{point.acceptedItems.map(item => <li key={item}>{item}</li>)}</ul>
+        </div>
+      ) : null}
       <p>{point.kind === 'shelter'
         ? 'Confirma con el municipio o Gestión de Riesgos si está abierto y tiene cupo antes de desplazarte.'
         : 'Confirma el horario y los insumos que reciben con la organización.'}</p>

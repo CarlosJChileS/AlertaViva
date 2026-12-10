@@ -13,10 +13,8 @@ import { ReportMap } from '@/components/reports/ReportMap'
 import { ManabiCategoryLegend, ManabiNewsLayer } from '@/components/reports/ManabiNewsLayer'
 import { ManabiAidLayer } from '@/components/reports/ManabiAidPoints'
 import { StatePanel } from '@/components/ui/StatePanel'
-import { manabiNews } from '@/integrations/news/manabi'
-import { manabiMonitoring } from '@/integrations/official/manabiMonitoring'
-
-const mapItems = [...manabiNews, ...manabiMonitoring]
+import '@/styles/home.css'
+import { manabiCatalog as mapItems } from '@/integrations/manabiCatalog'
 
 export function HomePage() {
   const [reports, setReports] = useState<Report[]>([])
@@ -69,45 +67,64 @@ export function HomePage() {
 
   return (
     <div className="page">
-      <section className="page-hero" aria-labelledby="home-brand">
+      <section className="page-hero home-hero" aria-labelledby="home-brand">
         <h1 id="home-brand" className="page-hero__brand">
           AlertaViva
         </h1>
         <p className="page-hero__lead">
-          Daños, vías, crecidas y ayuda en un solo mapa de Manabí. Cada reporte de seguimiento muestra su fecha y su fuente.
+          Daños, vías, crecidas y ayuda en un solo mapa de Manabí.
         </p>
-        <div className="button-row">
+        <div className="button-row home-hero__actions">
+          <Link className="button button--secondary" to="/mapa">
+            Explorar mapa
+          </Link>
           <Link className="button button--primary" to="/reportar">
             Reportar ahora
           </Link>
-          <Link className="button button--secondary" to="/mapa" style={{ background: 'rgba(243,239,230,0.12)', color: 'inherit', borderColor: 'rgba(243,239,230,0.35)' }}>
-            Explorar mapa
-          </Link>
-          <Link className="button button--secondary" to="/ayuda" style={{ background: 'rgba(243,239,230,0.12)', color: 'inherit', borderColor: 'rgba(243,239,230,0.35)' }}>
-            Encontrar ayuda
+          <Link className="button button--secondary" to="/ayuda">
+            Seguir la ayuda
           </Link>
         </div>
+        <dl className="home-hero__details" aria-label="Qué puedes verificar en AlertaViva">
+          <div>
+            <dt>Fuentes y fechas</dt>
+            <dd>Quién informó cada afectación y con qué fecha de corte.</dd>
+          </div>
+          <div>
+            <dt>Afectaciones viales</dt>
+            <dd>Puntos reportados y trazados de referencia. Confirma el estado actual antes de circular.</dd>
+          </div>
+          <div>
+            <dt>Seguimiento de ayuda</dt>
+            <dd>Solicitudes, recursos comprometidos y entregas registradas.</dd>
+          </div>
+        </dl>
       </section>
 
-      <OfficialAlerts />
-
-      <section className="section" aria-labelledby="home-map-title">
-        <h2 id="home-map-title" className="section__title">Incidentes recientes en el mapa</h2>
-        <ManabiCategoryLegend items={mapItems} />
-        <ReportMap reports={reports}>
-          <ManabiNewsLayer items={mapItems} focusRequest={0} />
-          <ManabiAidLayer />
-        </ReportMap>
-        <p className="field__hint">
-          El signo + indica un punto de ayuda reportado.{' '}
-          <Link to="/mapa">Ver todas las capas del mapa</Link> · <Link to="/noticias">Leer noticias y ver fotos publicadas</Link>.
-        </p>
-        {lastUpdated && <p className="field__hint">
-          Última consulta de reportes: <time dateTime={lastUpdated.toISOString()}>{lastUpdated.toLocaleString('es-EC', {
-            dateStyle: 'short', timeStyle: 'short', timeZone: 'America/Guayaquil',
-          })}</time>.
-        </p>}
-      </section>
+      <div className="home-monitoring">
+        <section className="section home-map" aria-labelledby="home-map-title">
+          <div className="home-map__title">
+            <h2 id="home-map-title" className="section__title">Incidentes recientes en el mapa</h2>
+            <Link to="/mapa">Ver todas las capas del mapa</Link>
+          </div>
+          <ReportMap reports={reports}>
+            <ManabiNewsLayer items={mapItems} focusRequest={0} />
+            <ManabiAidLayer />
+          </ReportMap>
+          <ManabiCategoryLegend items={mapItems} showAid />
+          <Link className="button button--secondary home-map__news" to="/noticias">Leer noticias y ver fotos publicadas</Link>
+          {lastUpdated && <p className="field__hint">
+            Última consulta de reportes: <time dateTime={lastUpdated.toISOString()}>{lastUpdated.toLocaleString('es-EC', {
+              dateStyle: 'short', timeStyle: 'short', timeZone: 'America/Guayaquil',
+            })}</time>.
+          </p>}
+        </section>
+        <div className="home-monitoring__sources">
+          <OfficialAlerts />
+          <WeatherPanel />
+          <RainfallStatus />
+        </div>
+      </div>
 
       <section className="section" aria-labelledby="home-reports-title">
         <div className="stack">
@@ -136,8 +153,6 @@ export function HomePage() {
           />
         )}
       </section>
-      <WeatherPanel />
-      <RainfallStatus />
     </div>
   )
 }

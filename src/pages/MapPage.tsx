@@ -14,14 +14,17 @@ import {
 } from '@/lib/alertaviva'
 import { ReportList } from '@/components/reports/ReportList'
 import { ReportMap } from '@/components/reports/ReportMap'
+import { MapIncidentFocus } from '@/components/reports/MapIncidentFocus'
+import { usePendingAid } from '@/components/reports/usePendingAid'
 import { ManabiAidIndex, ManabiAidLayer } from '@/components/reports/ManabiAidPoints'
 import { ManabiCategoryLegend, ManabiNewsIndex, ManabiNewsLayer, newsCategoryLabels } from '@/components/reports/ManabiNewsLayer'
 import { categoryLabel } from '@/components/ui/CategoryLabel'
 import { reportStatusLabels } from '@/components/ui/ReportStatus'
 import { FloodZonesLayer, type ZoneStatus } from '@/integrations/official/FloodZonesLayer'
 import { floodZoneColors, floodZonesUrl } from '@/integrations/official/risk'
-import { manabiNews, type ManabiNewsCategory } from '@/integrations/news/manabi'
-import { manabiMonitoring } from '@/integrations/official/manabiMonitoring'
+import type { ManabiNewsCategory } from '@/integrations/news/manabi'
+import { manabiContext, manabiPress } from '@/integrations/manabiCatalog'
+import '@/styles/map-panel.css'
 
 const zoneMessages: Record<ZoneStatus, string> = {
   zoom: 'Acerca el mapa para consultar un área de Ecuador.',
@@ -47,6 +50,8 @@ export function MapPage() {
   const [showManabi, setShowManabi] = useState(true)
   const [showAid, setShowAid] = useState(true)
   const [showMonitoring, setShowMonitoring] = useState(true)
+  const [showRequests, setShowRequests] = useState(true)
+  const { items: pendingAid, unavailable: aidUnavailable } = usePendingAid()
   const [manabiFocusRequest, setManabiFocusRequest] = useState(0)
   const [manabiCategory, setManabiCategory] = useState<ManabiNewsCategory | ''>('')
   const [zoneStatus, setZoneStatus] = useState<ZoneStatus>('zoom')
@@ -94,11 +99,12 @@ export function MapPage() {
     reports.filter((report) => report.status !== 'rejected' && (!category || report.category === category) && (!status || report.status === status)),
     [reports, category, status],
   )
-  const filteredNews = useMemo(() => manabiNews.filter((item) => !manabiCategory || item.category === manabiCategory), [manabiCategory])
+  const filteredNews = useMemo(() => manabiPress.filter((item) => !manabiCategory || item.category === manabiCategory), [manabiCategory])
   const mapItems = useMemo(() => [
     ...(showManabi ? filteredNews : []),
-    ...(showMonitoring ? manabiMonitoring : []),
-  ], [showManabi, filteredNews, showMonitoring])
+    ...(showMonitoring ? manabiContext : []),
+    ...(showRequests ? pendingAid : []),
+  ], [showManabi, filteredNews, showMonitoring, showRequests, pendingAid])
 
   async function handleConfirm(reportId: string) {
     const report = reports.find((candidate) => candidate.id === reportId)
@@ -118,112 +124,135 @@ export function MapPage() {
     }
   }
 
+  function centerOnManabi() {
+    setManabiFocusRequest((request) => request + 1)
+    mapAnchor.current?.focus({ preventScroll: true })
+    mapAnchor.current?.scrollIntoView({ block: 'start', behavior: 'instant' })
+  }
+
   return (
-    <div className="page">
-      <section className="section">
-        <h1 className="section__title">Mapa de alertas</h1>
-        <p className="section__subtitle">
-          Explora los reportes ciudadanos y su estado de revisión. La ausencia de reportes no indica que una zona sea segura.
-        </p>
-      </section>
+    <div className="page map-panel">
+      <header className="map-panel__header">
+        <div>
+          <h1 className="section__title">Mapa de alertas</h1>
+          <p className="section__subtitle">Afectaciones y asistencia en Manabí. La ausencia de reportes no indica que una zona sea segura.</p>
+        </div>
+        <div className="button-row map-panel__actions">
+          <button type="button" className="button button--secondary" disabled={mapItems.length === 0} onClick={centerOnManabi}>
+            Centrar en Manabí
+          </button>
+          <a className="button button--secondary map-panel__filters-link" href="#mapa-controles">Capas y filtros</a>
+        </div>
+      </header>
 
       {offline && <p className="field__hint" role="status">Sin conexión. Las imágenes del mapa pueden estar incompletas.</p>}
-      <ManabiCategoryLegend items={mapItems} />
-      <div className="map-anchor" tabIndex={-1} ref={mapAnchor}>
-        <ReportMap reports={filtered}>
-          {showZones && <FloodZonesLayer onStatus={setZoneStatus} />}
-          <ManabiNewsLayer items={mapItems} focusRequest={manabiFocusRequest} />
-          {showAid && <ManabiAidLayer />}
-        </ReportMap>
-      </div>
-
-      <div className="map-filters" aria-label="Filtros del mapa">
-        <label className="field">
-          <span className="field__label">Filtrar por categoría</span>
-          <select className="select" value={category} onChange={(event) => setCategory(event.target.value as ReportCategory | '')}>
-            <option value="">Todas las categorías</option>
-            {reportCategories.map((value) => <option key={value} value={value}>{categoryLabel(value)}</option>)}
-          </select>
-        </label>
-        <label className="field">
-          <span className="field__label">Filtrar por estado</span>
-          <select className="select" value={status} onChange={(event) => setStatus(event.target.value as ReportStatus | '')}>
-            <option value="">Todos los estados</option>
-            {reportStatuses.filter(value => value !== 'rejected').map((value) => <option key={value} value={value}>{reportStatusLabels[value]}</option>)}
-          </select>
-        </label>
-      </div>
-
-      <fieldset className="map-layer-controls">
-        <legend>Capas del mapa</legend>
-        <label>
-          <input type="checkbox" checked={showManabi} onChange={(event) => {
-            setShowManabi(event.target.checked)
-            setManabiFocusRequest(0)
-          }} />
-          Noticias de Manabí
-        </label>
-        <label>
-          <input type="checkbox" checked={showAid} onChange={event => setShowAid(event.target.checked)} />
-          Puntos de ayuda en Manabí
-        </label>
-        <label>
-          <input type="checkbox" checked={showMonitoring} onChange={event => setShowMonitoring(event.target.checked)} />
-          Crecidas, sectores en seguimiento y acceso a ayuda
-        </label>
-        <label>
-          <input type="checkbox" checked={showZones} onChange={event => setShowZones(event.target.checked)} />
-          Zonas susceptibles a inundaciones (capa oficial)
-        </label>
-        {showManabi && (
-          <div className="map-news-actions">
+      <div className="map-panel__workspace">
+        <div className="map-panel__view">
+          <div className="map-anchor" tabIndex={-1} ref={mapAnchor}>
+            <ReportMap reports={filtered}>
+              {showZones && <FloodZonesLayer onStatus={setZoneStatus} />}
+              <ManabiNewsLayer items={mapItems} focusRequest={manabiFocusRequest} />
+              <MapIncidentFocus items={mapItems} />
+              {showAid && <ManabiAidLayer />}
+            </ReportMap>
+          </div>
+          <section className="map-panel__legend" aria-labelledby="map-key-title">
+            <h2 id="map-key-title" className="panel__title">Leyenda del mapa</h2>
+            <ManabiCategoryLegend items={mapItems} showAid={showAid} />
+            <dl className="map-panel__signals">
+              <div><dt>Desbordes reportados</dt><dd>Hechos localizados con fecha y fuente.</dd></div>
+              <div><dt>Ríos en seguimiento</dt><dd>Observaciones del último corte consultado.</dd></div>
+              <div><dt>Susceptibilidad a inundaciones</dt><dd>Clasificación del terreno de la capa oficial.</dd></div>
+            </dl>
+            {showZones && (zoneStatus === 'ready' || zoneStatus === 'officialImage') && (
+              <div className="map-legend" aria-label="Susceptibilidad oficial a inundaciones">
+                <span>Susceptibilidad oficial</span>
+                {Object.entries(floodZoneColors).map(([level, color]) => (
+                  <span key={level}>
+                    <span className="map-panel__zone-swatch" aria-hidden="true" style={{ backgroundColor: color }} />
+                    {level[0] + level.slice(1).toLowerCase()}
+                  </span>
+                ))}
+              </div>
+            )}
+            <div className="map-legend" aria-label="Gravedad de reportes">
+              <span>Gravedad percibida</span>
+              <span data-severity="low">Baja</span>
+              <span data-severity="medium">Media</span>
+              <span data-severity="high">Alta</span>
+              <span data-severity="critical">Crítica</span>
+            </div>
+            {showManabi && <div className="map-legend" aria-label="Noticias de Manabí">
+              <span>Prensa</span>
+              <span>Punto aproximado</span>
+              {filteredNews.some((item) => Boolean(item.geometry)) && <span data-news-symbol="route">Trazado de referencia</span>}
+              <span data-news-symbol="archive">Archivo · más de 14 días</span>
+            </div>}
+          </section>
+        </div>
+        <aside className="map-panel__tools" id="mapa-controles" tabIndex={-1} aria-label="Capas y filtros">
+          <fieldset className="map-panel__layers">
+            <legend>Capas del mapa</legend>
+            <label>
+              <input type="checkbox" checked={showManabi} onChange={(event) => {
+                setShowManabi(event.target.checked)
+                setManabiFocusRequest(0)
+              }} />
+              Noticias de Manabí
+            </label>
+            <label>
+              <input type="checkbox" checked={showMonitoring} onChange={event => setShowMonitoring(event.target.checked)} />
+              Crecidas, sectores en seguimiento y acceso a ayuda
+            </label>
+            <label>
+              <input type="checkbox" checked={showZones} onChange={event => setShowZones(event.target.checked)} />
+              Zonas susceptibles a inundaciones (capa oficial)
+            </label>
+            <label>
+              <input type="checkbox" checked={showAid} onChange={event => setShowAid(event.target.checked)} />
+              Puntos de ayuda en Manabí
+            </label>
+            <label>
+              <input type="checkbox" checked={showRequests} onChange={event => setShowRequests(event.target.checked)} />
+              Solicitudes comunitarias abiertas
+            </label>
+          </fieldset>
+          {showZones && <p className="map-panel__source field__hint" role="status">
+            {zoneMessages[zoneStatus]} <a href={floodZonesUrl} target="_blank" rel="noreferrer">Gestión de Riesgos de Ecuador</a>.
+          </p>}
+          {showManabi && (
             <label className="field">
               <span className="field__label">Filtrar noticias de Manabí</span>
               <select className="select" value={manabiCategory} onChange={(event) => setManabiCategory(event.target.value as ManabiNewsCategory | '')}>
                 <option value="">Todos los incidentes de prensa</option>
-                {Array.from(new Set(manabiNews.map(item => item.category))).map((value) => (
+                {Array.from(new Set(manabiPress.map(item => item.category))).map((value) => (
                   <option key={value} value={value}>{newsCategoryLabels[value]}</option>
                 ))}
               </select>
             </label>
-            <button type="button" className="button button--secondary" disabled={filteredNews.length === 0} onClick={() => {
-              setManabiFocusRequest((request) => request + 1)
-              mapAnchor.current?.focus({ preventScroll: true })
-              mapAnchor.current?.scrollIntoView({ block: 'start', behavior: 'instant' })
-            }}>
-              Centrar en Manabí
-            </button>
-          </div>
-        )}
-      </fieldset>
-      {showZones && <p className="field__hint" role="status">
-        {zoneMessages[zoneStatus]} Fuente: <a href={floodZonesUrl} target="_blank" rel="noreferrer">Gestión de Riesgos de Ecuador</a>.
-      </p>}
-      {showZones && (zoneStatus === 'ready' || zoneStatus === 'officialImage') && (
-        <div className="map-legend" aria-label="Susceptibilidad oficial a inundaciones">
-          {Object.entries(floodZoneColors).map(([level, color]) => (
-            <span key={level}>
-              <span aria-hidden="true" style={{ display: 'inline-block', background: color, width: '0.8rem', height: '0.8rem', border: '1px solid #713f12', marginInlineEnd: '0.25rem' }} />
-              {level[0] + level.slice(1).toLowerCase()}
-            </span>
-          ))}
-        </div>
-      )}
-      <div className="map-legend" aria-label="Gravedad de reportes">
-        <span>Gravedad percibida</span>
-        <span data-severity="low">Baja</span>
-        <span data-severity="medium">Media</span>
-        <span data-severity="high">Alta</span>
-        <span data-severity="critical">Crítica</span>
+          )}
+          <fieldset className="map-panel__report-filters">
+            <legend>Reportes ciudadanos</legend>
+            <label className="field">
+              <span className="field__label">Filtrar por categoría</span>
+              <select className="select" value={category} onChange={(event) => setCategory(event.target.value as ReportCategory | '')}>
+                <option value="">Todas las categorías</option>
+                {reportCategories.map((value) => <option key={value} value={value}>{categoryLabel(value)}</option>)}
+              </select>
+            </label>
+            <label className="field">
+              <span className="field__label">Filtrar por estado</span>
+              <select className="select" value={status} onChange={(event) => setStatus(event.target.value as ReportStatus | '')}>
+                <option value="">Todos los estados</option>
+                {reportStatuses.filter(value => value !== 'rejected').map((value) => <option key={value} value={value}>{reportStatusLabels[value]}</option>)}
+              </select>
+            </label>
+          </fieldset>
+        </aside>
       </div>
+
       {showManabi && (
         <div className="stack">
-          <div className="map-legend" aria-label="Noticias de Manabí">
-            <span>Prensa</span>
-            <span>Punto aproximado</span>
-            {filteredNews.some((item) => Boolean(item.geometry)) && <span data-news-symbol="route">Trazado de referencia</span>}
-            <span data-news-symbol="archive">Archivo · más de 14 días</span>
-          </div>
           <p className="field__hint">
             Consulta la fecha de cada reporte y el{' '}
             <a href="https://www.ecu911.gob.ec/consulta-de-vias/" target="_blank" rel="noreferrer">estado vial oficial de ECU 911</a>{' '}
@@ -236,11 +265,14 @@ export function MapPage() {
       {showMonitoring && (
         <div className="stack">
           <p className="field__hint">Consulta el corte de cada ficha. La cobertura de ayuda y el nivel actual de los ríos requieren confirmación.</p>
-          <ManabiNewsIndex items={manabiMonitoring} heading="Consultar seguimiento y solicitudes de ayuda" />
+          <ManabiNewsIndex items={manabiContext} heading="Consultar seguimiento y solicitudes de ayuda" />
           <Link to="/ayuda">Publicar una necesidad de ayuda</Link>
         </div>
       )}
       {showAid && <ManabiAidIndex />}
+      {showRequests && (aidUnavailable
+        ? <p className="field__hint" role="status">No se pudieron actualizar las solicitudes comunitarias.</p>
+        : pendingAid.length > 0 && <ManabiNewsIndex items={pendingAid} heading="Solicitudes abiertas en AlertaViva" />)}
 
       <section className="section" aria-labelledby="map-list-title">
         <h2 id="map-list-title" className="section__title">Lista de reportes</h2>

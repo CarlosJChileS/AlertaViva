@@ -20,6 +20,7 @@ import { LocationPicker } from '@/components/reports/ReportMap'
 import { ManabiAidIndex } from '@/components/reports/ManabiAidPoints'
 import { ManabiNewsIndex } from '@/components/reports/ManabiNewsLayer'
 import { manabiMonitoring } from '@/integrations/official/manabiMonitoring'
+import './help-panel.css'
 
 const needStatusLabels: Record<Need['status'], string> = {
   open: 'Abierta',
@@ -196,16 +197,31 @@ export function HelpPage() {
   }
 
   return (
-    <div className="page">
-      <section className="section">
+    <div className="page help-page">
+      <section className="section help-page__intro">
+        <p className="help-page__eyebrow">Apoyo comunitario · Manabí</p>
         <h1 className="section__title">Ayuda humanitaria</h1>
         <p className="section__subtitle">
           Publica necesidades urgentes u ofrece recursos a quienes ya reportaron un pedido.
         </p>
+        <p className="help-page__intro-note">Consulta las fechas y confirma directamente la información logística antes de desplazarte.</p>
       </section>
 
-      <ManabiNewsIndex items={manabiMonitoring.filter(item => item.category === 'aidGap')} heading="Necesidades y accesos afectados documentados" />
-      <ManabiAidIndex expanded />
+      <section className="section help-page__distribution" aria-labelledby="ayuda-distribucion">
+        <div className="help-page__section-heading">
+          <p className="help-page__eyebrow">Información consultable</p>
+          <h2 className="section__title" id="ayuda-distribucion">Necesidades y centros de acopio</h2>
+          <p className="field__hint">Revisa la fecha de cada necesidad y confirma con el centro qué insumos recibe y en qué horario.</p>
+        </div>
+        <div className="help-page__resource-grid">
+          <div className="help-page__resource-card help-page__resource-card--needs">
+            <ManabiNewsIndex items={manabiMonitoring.filter(item => item.category === 'aidGap')} heading="Necesidades y accesos afectados documentados" />
+          </div>
+          <div className="help-page__resource-card help-page__resource-card--centers">
+            <ManabiAidIndex expanded />
+          </div>
+        </div>
+      </section>
 
       {!loading && !userId ? (
         <StatePanel
@@ -221,8 +237,12 @@ export function HelpPage() {
       ) : null}
 
       {userId ? (
-        <form className="form panel" onSubmit={handleCreateNeed}>
-          <h2 className="panel__title">Publicar necesidad</h2>
+        <form className="form panel help-page__create" onSubmit={handleCreateNeed}>
+          <div className="help-page__section-heading">
+            <p className="help-page__eyebrow">Participa</p>
+            <h2 className="panel__title">Publicar necesidad</h2>
+            <p className="help-page__form-note">Describe lo que hace falta y añade una ubicación aproximada para que la comunidad pueda responder.</p>
+          </div>
 
           <div className="field">
             <label className="field__label" htmlFor="need-category">
@@ -389,10 +409,14 @@ export function HelpPage() {
         </form>
       ) : null}
 
-      <section className="section" aria-labelledby="needs-list-title">
-        <h2 id="needs-list-title" className="section__title">
-          Solicitudes de la comunidad
-        </h2>
+      <section className="section help-page__requests" aria-labelledby="needs-list-title">
+        <div className="help-page__section-heading">
+          <p className="help-page__eyebrow">Ofertas y entregas</p>
+          <h2 id="needs-list-title" className="section__title">
+            Solicitudes de la comunidad
+          </h2>
+          <p className="field__hint">Consulta el avance de cada pedido y registra ofertas o entregas desde la solicitud correspondiente.</p>
+        </div>
 
         {offline && needs.length === 0 ? (
           <StatePanel

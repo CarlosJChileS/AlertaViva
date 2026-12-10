@@ -40,6 +40,44 @@ test('news search finds coverage with source and photo links', async ({ page }) 
   const card = page.getByRole('article', { name: 'Salinas pidió ayuda tras el aluvión' })
   await expect(card).toBeVisible()
   await expect(card.getByRole('link', { name: 'Ver fotos publicadas por El Comercio' })).toHaveAttribute('href', /elcomercio.com/)
+  await expect(card.getByRole('link', { name: /Ver en el mapa/ })).toHaveAttribute('href', /incidente=salinas-solicita-ayuda-09-dic/)
+})
+
+test('news separates a reported overflow from river-level monitoring at the same location', async ({ page }) => {
+  await page.goto('/noticias')
+  await page.getByRole('searchbox', { name: 'Buscar noticias' }).fill('Ayampe')
+  const category = page.getByRole('combobox')
+  await category.selectOption('overflow')
+  await expect(page.getByRole('heading', { name: 'Desbordamiento del río Ayampe reportado el 8 de diciembre' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Río Ayampe: tendencia de aumento reportada' })).toHaveCount(0)
+  await category.selectOption('river')
+  await expect(page.getByRole('heading', { name: 'Río Ayampe: tendencia de aumento reportada' })).toBeVisible()
+})
+
+test('map shows open community requests and marks zero recorded deliveries accurately', async ({ page }) => {
+  await page.route('**/rest/v1/humanitarian_requests?**', route => route.fulfill({ json: [{
+    id: 'smoke-open-need', category: 'water', quantity: 20, unit: 'litros',
+    city: 'Chone', region: 'Manabí', latitude: -0.7, longitude: -80.1, status: 'open',
+    delivered_quantity: 0, created_at: '2026-12-10T09:00:00-05:00', updated_at: '2026-12-10T09:00:00-05:00',
+  }] }))
+  await page.goto('/mapa')
+  await page.getByText('Solicitudes abiertas en AlertaViva (1)', { exact: true }).click()
+  await expect(page.getByText(/Sin entregas registradas en AlertaViva./)).toBeVisible()
+})
+
+test('map renders referenced road geometry from a news link', async ({ page }) => {
+  await page.goto('/mapa?incidente=canoa-san-vicente-road-works-2026-12-10')
+  const region = page.getByRole('region', { name: 'Mapa de reportes ciudadanos' })
+  await expect(region.locator('path.news-route--canoa-san-vicente-road-works-2026-12-10')).toBeVisible()
+})
+
+test('aid distinguishes community needs from supplies accepted by donation centers', async ({ page }) => {
+  await page.goto('/ayuda')
+  await page.getByText(/Necesidades y accesos afectados documentados/).click()
+  await expect(page.getByText('Colchones o colchonetas', { exact: true })).toBeVisible()
+  const donation = page.getByText('Centro de acopio de la Prefectura de Manabí', { exact: true }).locator('..')
+  await expect(donation.getByText('Agua para consumo humano', { exact: true })).toBeVisible()
+  await expect(donation.getByText('Colchones o colchonetas', { exact: true })).toHaveCount(0)
 })
 
 test('map and report routes render usable page content', async ({ page }) => {

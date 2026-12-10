@@ -1,7 +1,20 @@
 const nationalReport = 'https://www.gestionderiesgos.gob.ec/wp-content/uploads/2026/12/SitRep_No_135_Lluvias_29082026_al_09122026_17h00-rv.pdf'
 const donationReport = 'https://www.primicias.ec/sociedad/san-vicente-manabi-centros-acopio-donativos-afectados-damnificados-inundaciones-fenomeno-elnino-138808/'
 
-export const manabiAidPoints = [
+type ManabiAidPoint = {
+  id: string
+  kind: 'shelter' | 'donation'
+  name: string
+  location: string
+  latitude: number
+  longitude: number
+  reportedOn: string
+  detail: string
+  acceptedItems?: readonly string[]
+  sources: ReadonlyArray<{ label: string; url: string }>
+}
+
+export const manabiAidPoints: readonly ManabiAidPoint[] = [
   {
     id: 'san-vicente-market',
     kind: 'shelter',
@@ -55,6 +68,7 @@ export const manabiAidPoints = [
     longitude: -80.45613,
     reportedOn: '2026-12-08',
     detail: 'La Prefectura publicó la recepción de donaciones para familias afectadas. La convocatoria consultada no especifica fecha de cierre.',
+    acceptedItems: ['Agua para consumo humano', 'Alimentos no perecibles, enlatados y arroz', 'Ropa limpia y en buen estado'],
     sources: [
       { label: 'Publicación de la Prefectura · Instagram', url: 'https://www.instagram.com/p/Dgk6kbpt9UR/' },
       { label: 'Primicias · centros de acopio', url: donationReport },
@@ -69,6 +83,7 @@ export const manabiAidPoints = [
     longitude: -80.72238,
     reportedOn: '2026-12-08',
     detail: 'Campaña de donación anunciada del 7 al 11 de diciembre de 2026, de 08:30 a 17:00.',
+    acceptedItems: ['Agua', 'Alimentos no perecibles', 'Ropa en buen estado', 'Artículos de primera necesidad'],
     sources: [
       { label: 'Convocatoria de la Cámara de Comercio · Instagram', url: 'https://www.instagram.com/p/DglJl5QxCdg/' },
       { label: 'Primicias · calendario de la campaña', url: donationReport },

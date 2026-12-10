@@ -1,0 +1,244 @@
+.help-page {
+  gap: clamp(1.25rem, 3vw, 2rem);
+}
+
+.help-page__intro {
+  position: relative;
+  overflow: hidden;
+  gap: 0.85rem;
+  padding: clamp(1.25rem, 4vw, 2.5rem);
+  border: 1px solid color-mix(in srgb, var(--color-water) 22%, var(--color-border));
+  border-inline-start: 0.35rem solid var(--color-water);
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(ellipse at 94% 0%, color-mix(in srgb, var(--color-water) 11%, transparent), transparent 34%),
+    color-mix(in srgb, var(--color-surface) 92%, var(--color-sand));
+  box-shadow: var(--shadow-soft);
+}
+
+.help-page__intro .section__title {
+  max-width: 18ch;
+  font-size: clamp(2rem, 6vw, 3.15rem);
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+}
+
+.help-page__intro .section__subtitle {
+  max-width: 42rem;
+  font-size: clamp(1rem, 2.2vw, 1.125rem);
+  line-height: 1.65;
+}
+
+.help-page__eyebrow {
+  margin: 0;
+  color: var(--color-water-soft);
+  font-size: 0.75rem;
+  font-weight: 750;
+  letter-spacing: 0.12em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.help-page__intro-note,
+.help-page__form-note {
+  margin: 0;
+  color: var(--color-ink-muted);
+  font-size: 0.925rem;
+}
+
+.help-page__intro-note {
+  max-width: 55rem;
+  padding-block-start: 0.8rem;
+  border-block-start: 1px solid var(--color-border);
+}
+
+.help-page__distribution {
+  gap: 1.25rem;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--color-surface) 78%, var(--color-sand));
+}
+
+.help-page__section-heading {
+  display: grid;
+  gap: 0.45rem;
+  max-width: 52rem;
+}
+
+.help-page__section-heading .field__hint {
+  margin: 0;
+  line-height: 1.55;
+}
+
+.help-page__resource-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.85rem;
+  align-items: start;
+}
+
+.help-page__resource-card {
+  min-width: 0;
+  padding: clamp(0.85rem, 2.2vw, 1.15rem);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-soft);
+}
+
+.help-page .news-index {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.help-page .news-index summary {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  width: fit-content;
+  max-width: 100%;
+  color: var(--color-water-deep);
+  line-height: 1.4;
+}
+
+.help-page .news-index > ul {
+  max-width: 60rem;
+}
+
+.help-page__create {
+  gap: 1.2rem;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border-color: color-mix(in srgb, var(--color-water) 26%, var(--color-border));
+  background: color-mix(in srgb, var(--color-water) 4%, var(--color-surface));
+  box-shadow: var(--shadow-soft);
+}
+
+.help-page__create .field {
+  min-width: min(100%, 12rem);
+}
+
+.help-page__create .textarea {
+  min-height: 7.5rem;
+  resize: vertical;
+}
+
+.help-page__create #need-location-map {
+  min-width: 0;
+}
+
+.help-page__create .button-row > .button {
+  min-height: 2.75rem;
+}
+
+.help-page__create > .button--primary {
+  justify-self: start;
+  min-width: min(100%, 14rem);
+  min-height: 2.9rem;
+}
+
+.help-page__requests {
+  gap: 1.1rem;
+}
+
+.help-page__requests > .stack[role='list'] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.85rem;
+  align-items: start;
+}
+
+.help-page .report-card {
+  min-width: 0;
+  padding: clamp(0.9rem, 2.3vw, 1.25rem);
+  border-color: color-mix(in srgb, var(--color-water) 14%, var(--color-border));
+}
+
+.help-page .report-card summary {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--color-water-soft);
+  line-height: 1.4;
+}
+
+.help-page .report-card details,
+.help-page .report-card .offer-list li {
+  min-width: 0;
+}
+
+.help-page .report-card .help-progress {
+  gap: 0.75rem;
+}
+
+.help-page .report-card .help-progress label {
+  min-width: 0;
+  color: var(--color-ink-muted);
+}
+
+.help-page .report-card .help-progress strong {
+  color: var(--color-ink);
+  text-align: end;
+}
+
+.help-page .report-card progress {
+  height: 0.65rem;
+  overflow: hidden;
+  border-radius: 999px;
+}
+
+.help-page .help-amount-form {
+  align-items: end;
+}
+
+.help-page .help-amount-form .button {
+  min-height: 2.75rem;
+}
+
+@media (min-width: 700px) {
+  .help-page__resource-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 900px) {
+  .help-page__requests > .stack[role='list'] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .help-page__create {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  .help-page__create > .help-page__section-heading,
+  .help-page__create > .button--primary {
+    grid-column: 1 / -1;
+  }
+
+  .help-page__create > .field:nth-of-type(6) {
+    grid-column: 1 / -1;
+  }
+
+  .help-page__create > .button-row {
+    min-width: 0;
+  }
+}
+
+@media (max-width: 420px) {
+  .help-page__create > .button--primary {
+    width: 100%;
+  }
+
+  .help-page__create .button-row > .button {
+    flex: 1 1 100%;
+  }
+
+  .help-page .report-card__footer {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+}

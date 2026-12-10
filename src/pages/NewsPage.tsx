@@ -1,18 +1,21 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { manabiNews, type ManabiNewsCategory, type ManabiNewsItem } from '@/integrations/news/manabi'
-import { manabiMonitoring } from '@/integrations/official/manabiMonitoring'
+import type { ManabiNewsCategory, ManabiNewsItem } from '@/integrations/news/manabi'
+import { manabiCatalog } from '@/integrations/manabiCatalog'
 
 const categoryLabels: Record<ManabiNewsCategory, string> = {
   rain: 'Lluvias',
   bridge: 'Puentes',
   road: 'Vías',
   flood: 'Inundaciones',
+  overflow: 'Desbordamientos reportados',
   landslide: 'Deslizamientos',
   river: 'Ríos',
   watch: 'Zonas en seguimiento',
   aidGap: 'Necesidades de ayuda',
   service: 'Servicios básicos',
+  coast: 'Oleaje',
+  earthquake: 'Sismos',
   other: 'Otros incidentes',
 }
 
@@ -21,7 +24,7 @@ const localDate = new Intl.DateTimeFormat('es-EC', { dateStyle: 'medium', timeZo
 const isoDate = new Intl.DateTimeFormat('sv-SE', { dateStyle: 'short', timeZone })
 const dateTime = (value: string) => new Date(value.length === 10 ? `${value}T00:00:00-05:00` : value)
 
-const items = [...manabiNews, ...manabiMonitoring].sort(
+const items = [...manabiCatalog].sort(
   (left, right) => dateTime(right.publishedAt).getTime() - dateTime(left.publishedAt).getTime(),
 )
 const categories = Array.from(new Set(items.map(({ category }) => category)))
@@ -46,8 +49,20 @@ function NewsCard({ item, today }: { item: ManabiNewsItem; today: string }) {
       <h2 className="panel__title" id={`noticia-${item.id}`}>{title}</h2>
       <p className="field__hint">{canton} · Publicado el <time dateTime={publishedAt}>{localDate.format(dateTime(publishedAt))}</time></p>
       <p className="panel__body">{summary}</p>
+      {item.needs?.length ? (
+        <div>
+          <strong>Necesidades documentadas</strong>
+          <ul>{item.needs.map(need => <li key={need}>{need}</li>)}</ul>
+        </div>
+      ) : null}
       {eventDate && <p className="field__hint">Hecho reportado el <time dateTime={eventDate}>{localDate.format(dateTime(eventDate))}</time></p>}
       {relevanceThrough && today > relevanceThrough && <p className="field__hint">Estado actual pendiente de revisión.</p>}
+      <div className="button-row">
+        <Link className="button button--secondary" to={`/mapa?incidente=${encodeURIComponent(item.id)}`}
+          aria-label={`Ver en el mapa: ${title}`}>
+          Ver en el mapa
+        </Link>
+      </div>
       <NewsLinks title="Fuentes" links={sources} />
       {media?.length ? <NewsLinks title="Fotos y videos" links={media} /> : null}
     </article>
