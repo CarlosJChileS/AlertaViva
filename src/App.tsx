@@ -15,6 +15,7 @@ const ModerationPage = lazy(() => import('@/pages/ModerationPage').then((module)
 
 export default function App() {
   const [online, setOnline] = useState(navigator.onLine)
+  const [sessionIdentity, setSessionIdentity] = useState('visitor')
   const [canModerate, setCanModerate] = useState(false)
   const [demoSession, setDemoSession] = useState(false)
 
@@ -35,22 +36,28 @@ export default function App() {
   useEffect(() => {
     let cancelled = false
     let sequence = 0
+    let activeUserId: string | null = null
 
     async function updateSession(session: Session | null) {
       if (cancelled) return
       const request = ++sequence
-      if (!session?.user) {
+      const userId = session?.user.id ?? null
+      if (userId !== activeUserId) {
+        activeUserId = userId
+        setSessionIdentity(userId ?? 'visitor')
         setCanModerate(false)
         setDemoSession(false)
-        return
       }
-      const [profile, demo] = await Promise.allSettled([getProfile(session.user.id), isDemoSession()])
+      if (!userId) return
+      const [profile, demo] = await Promise.allSettled([getProfile(userId), isDemoSession()])
       if (cancelled || request !== sequence) return
       setCanModerate(profile.status === 'fulfilled' && (profile.value?.role === 'moderator' || profile.value?.role === 'admin'))
       setDemoSession(demo.status === 'fulfilled' && demo.value)
     }
 
-    void getSession().then(updateSession).catch(() => {})
+    void getSession().then((session) => {
+      if (sequence === 0) return updateSession(session)
+    }).catch(() => {})
     const unsubscribe = onAuthChange((session) => {
       void updateSession(session)
     })
@@ -64,12 +71,12 @@ export default function App() {
   return (
     <Routes>
       <Route element={<AppShell online={online} canModerate={canModerate} demoSession={demoSession} />}>
-        <Route index element={<HomePage />} />
-        <Route path="mapa" element={<MapPage />} />
-        <Route path="reportar" element={<ReportPage />} />
-        <Route path="ayuda" element={<HelpPage />} />
+        <Route index element={<HomePage key={sessionIdentity} />} />
+        <Route path="mapa" element={<MapPage key={sessionIdentity} />} />
+        <Route path="reportar" element={<ReportPage key={sessionIdentity} />} />
+        <Route path="ayuda" element={<HelpPage key={sessionIdentity} />} />
         <Route path="perfil" element={<ProfilePage />} />
-        <Route path="gestion" element={<ModerationPage />} />
+        <Route path="gestion" element={<ModerationPage key={sessionIdentity} />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>

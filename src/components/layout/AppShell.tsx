@@ -1,5 +1,5 @@
-import { Suspense } from 'react'
-import { NavLink, Outlet } from 'react-router-dom'
+import { Suspense, useEffect, useRef } from 'react'
+import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import {
   CircleHelp,
   ClipboardCheck,
@@ -46,6 +46,16 @@ function NavItems({ canModerate }: { canModerate: boolean }) {
 }
 
 export function AppShell({ online, canModerate, demoSession }: AppShellProps) {
+  const mainRef = useRef<HTMLElement>(null)
+  const { pathname } = useLocation()
+  const previousPath = useRef(pathname)
+  useEffect(() => {
+    if (previousPath.current === pathname) return
+    previousPath.current = pathname
+    mainRef.current?.focus({ preventScroll: true })
+    window.scrollTo({ top: 0, behavior: 'instant' })
+  }, [pathname])
+
   return (
     <div className="app-shell">
       <a className="skip-link" href="#contenido-principal">Ir al contenido</a>
@@ -65,7 +75,7 @@ export function AppShell({ online, canModerate, demoSession }: AppShellProps) {
           <NavItems canModerate={canModerate} />
         </nav>
 
-        <main className="app-main" id="contenido-principal" tabIndex={-1}>
+        <main className="app-main" id="contenido-principal" tabIndex={-1} ref={mainRef}>
           {demoSession && <p className="demo-banner" role="status"><strong>Modo demostración.</strong> Tus acciones se registran en un entorno separado de los reportes reales.</p>}
           <Suspense fallback={<StatePanel kind="loading" title="Cargando página" />}>
             <Outlet />

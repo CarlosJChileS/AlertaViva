@@ -6,9 +6,10 @@ type Mode = 'signIn' | 'signUp'
 
 type AuthFormProps = {
   onSuccess?: (message: string) => void
+  offline: boolean
 }
 
-export function AuthForm({ onSuccess }: AuthFormProps) {
+export function AuthForm({ onSuccess, offline }: AuthFormProps) {
   const [mode, setMode] = useState<Mode>('signIn')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -16,8 +17,17 @@ export function AuthForm({ onSuccess }: AuthFormProps) {
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState<string | null>(null)
 
+  function chooseMode(next: Mode) {
+    if (mode === next) return
+    setMode(next)
+    setPassword('')
+    setSuccess(null)
+    setError(null)
+  }
+
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (busy || offline) return
     setBusy(true)
     setError(null)
     setSuccess(null)
@@ -47,22 +57,22 @@ export function AuthForm({ onSuccess }: AuthFormProps) {
 
   return (
     <div className="stack-lg">
-      <div className="button-row" role="tablist" aria-label="Modo de acceso">
+      <div className="button-row" role="group" aria-label="Modo de acceso">
         <button
           type="button"
           className={`button ${mode === 'signIn' ? 'button--primary' : 'button--secondary'}`}
-          role="tab"
-          aria-selected={mode === 'signIn'}
-          onClick={() => setMode('signIn')}
+          aria-pressed={mode === 'signIn'}
+          disabled={busy}
+          onClick={() => chooseMode('signIn')}
         >
           Iniciar sesión
         </button>
         <button
           type="button"
           className={`button ${mode === 'signUp' ? 'button--primary' : 'button--secondary'}`}
-          role="tab"
-          aria-selected={mode === 'signUp'}
-          onClick={() => setMode('signUp')}
+          aria-pressed={mode === 'signUp'}
+          disabled={busy}
+          onClick={() => chooseMode('signUp')}
         >
           Crear cuenta
         </button>
@@ -97,15 +107,16 @@ export function AuthForm({ onSuccess }: AuthFormProps) {
             name="password"
             autoComplete={mode === 'signIn' ? 'current-password' : 'new-password'}
             required
-            minLength={8}
+            minLength={mode === 'signUp' ? 8 : undefined}
+            aria-describedby={mode === 'signUp' ? 'auth-password-requirements' : undefined}
             value={password}
             onChange={(event) => setPassword(event.target.value)}
             disabled={busy}
           />
-          <p className="field__hint">Mínimo 8 caracteres.</p>
+          {mode === 'signUp' && <p className="field__hint" id="auth-password-requirements">Mínimo 8 caracteres.</p>}
         </div>
 
-        <button className="button button--primary" type="submit" disabled={busy}>
+        <button className="button button--primary" type="submit" disabled={busy || offline}>
           {busy
             ? 'Procesando…'
             : mode === 'signIn'

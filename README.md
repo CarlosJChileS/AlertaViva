@@ -6,6 +6,8 @@ AlertaViva conecta reportes ciudadanos, corroboración comunitaria y asistencia 
 
 [Abrir AlertaViva](https://alertaviva.vercel.app)
 
+El [mapa](https://alertaviva.vercel.app/mapa) abre en Manabí y permite explorar otras zonas. La capa de noticias incluye el lugar aproximado, la fecha y la fuente de cada afectación. La susceptibilidad a inundaciones se consulta en una capa oficial separada. Verifica el estado de las vías con la autoridad antes de viajar.
+
 ## Desarrollo
 
 1. Usa Node.js 24 o posterior y ejecuta `npm ci`.

@@ -207,7 +207,7 @@ export function HelpPage() {
           title="Inicia sesión para participar"
           description="Puedes ver las necesidades abiertas. Para publicar u ofrecer ayuda, entra con tu cuenta."
           action={
-            <Link className="button button--primary" to="/perfil">
+            <Link className="button button--primary" to="/perfil" state={{ returnTo: '/ayuda' }}>
               Ir a Perfil
             </Link>
           }

@@ -11,10 +11,16 @@ test('public landing page loads and exposes core navigation', async ({ page }) =
 })
 
 test('map and report routes render usable page content', async ({ page }) => {
-  for (const route of ['/mapa', '/reportar']) {
+  const routes = [
+    ['/mapa', 'Mapa de alertas'],
+    ['/reportar', 'Reportar una alerta'],
+    ['/ayuda', 'Ayuda humanitaria'],
+    ['/perfil', 'Tu perfil'],
+  ] as const
+  for (const [route, heading] of routes) {
     const response = await page.goto(route)
     expect(response?.ok(), `${route} should resolve`).toBeTruthy()
-    await expect(page.locator('body')).not.toBeEmpty()
+    await expect(page.getByRole('heading', { name: heading })).toBeVisible()
   }
 })
 
@@ -26,4 +32,64 @@ test('phone layout has no document-wide horizontal overflow', async ({ page }) =
     content: document.documentElement.scrollWidth,
   }))
   expect(dimensions.content).toBeLessThanOrEqual(dimensions.viewport + 1)
+})
+
+test('PWA manifest and declared icons are served successfully', async ({ page, request }) => {
+  await page.goto('/')
+  await expect(page.locator('html')).toHaveAttribute('lang', 'es')
+  await expect(page.getByRole('link', { name: 'Ir al contenido' })).toBeAttached()
+
+  const manifestPath = await page.locator('link[rel="manifest"]').getAttribute('href')
+  expect(manifestPath).toBeTruthy()
+  const response = await request.get(manifestPath!)
+  expect(response.ok()).toBeTruthy()
+  const manifest = await response.json() as { display: string; icons: Array<{ src: string }> }
+  expect(manifest.display).toBe('standalone')
+  expect(manifest.icons.length).toBeGreaterThanOrEqual(2)
+  for (const icon of manifest.icons) {
+    const iconResponse = await request.get(icon.src)
+    expect(iconResponse.ok(), `PWA icon ${icon.src} should exist`).toBeTruthy()
+  }
+
+  const workerResponse = await request.get('/sw.js')
+  expect(workerResponse.ok()).toBeTruthy()
+  expect(workerResponse.headers()['content-type']).toContain('javascript')
+})
+
+test('unauthenticated visitor cannot access report moderation', async ({ page }) => {
+  await page.goto('/gestion')
+  await expect(page.getByRole('heading', { name: 'Gestión de reportes' })).toBeVisible()
+  await expect(page.getByText('Acceso restringido')).toBeVisible()
+  await expect(page.getByRole('navigation', { name: 'Navegación principal' }).getByRole('link', { name: 'Gestión' })).toHaveCount(0)
+})
+
+test('Manabí map opens with the sourced bridge layer and supports zoom', async ({ page }) => {
+  await page.route('https://tile.openstreetmap.org/**', route => route.fulfill({
+    contentType: 'image/png',
+    body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aS/0AAAAASUVORK5CYII=', 'base64'),
+  }))
+  await page.goto('/mapa')
+  const region = page.getByRole('region', { name: 'Mapa de reportes ciudadanos' })
+  const news = page.getByRole('checkbox', { name: 'Noticias de Manabí' })
+  await expect(news).toBeChecked()
+  await page.getByLabel('Filtrar noticias de Manabí').selectOption('bridge')
+  await expect(region.getByTitle(/Prensa: Puente destruido/)).toBeVisible()
+  await expect(region.locator('path.news-route')).toHaveCount(1)
+  await expect(page.getByText('Trazado de referencia', { exact: true })).toBeVisible()
+
+  const tile = region.locator('img.leaflet-tile').first()
+  const firstTile = await tile.getAttribute('src')
+  const zoom = firstTile?.match(/\/(\d+)\/\d+\/\d+\.png$/)?.[1]
+  expect(zoom).toBeDefined()
+  await region.getByRole('button', { name: 'Acercar' }).click()
+  await expect(tile).toHaveAttribute('src', new RegExp(`/${Number(zoom) + 1}/\\d+/\\d+\\.png$`))
+  await page.reload()
+  await expect(tile).toHaveAttribute('src', new RegExp(`/${zoom}/\\d+/\\d+\\.png$`))
+  await region.getByRole('button', { name: 'Alejar' }).click()
+  await expect(tile).toHaveAttribute('src', new RegExp(`/${Number(zoom) - 1}/\\d+/\\d+\\.png$`))
+
+  await news.uncheck()
+  await expect(region.getByTitle(/Prensa: Puente destruido/)).toHaveCount(0)
+  await page.getByRole('checkbox', { name: /Zonas susceptibles a inundaciones/ }).check()
+  await expect(page.getByRole('link', { name: 'Gestión de Riesgos de Ecuador' })).toBeVisible()
 })

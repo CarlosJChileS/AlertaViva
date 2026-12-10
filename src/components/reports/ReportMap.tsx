@@ -1,12 +1,13 @@
 import { useEffect, type ReactNode } from 'react'
-import L, { type LatLngTuple } from 'leaflet'
-import { CircleMarker, MapContainer, Popup, TileLayer, useMap, useMapEvents } from 'react-leaflet'
+import L, { type LatLngBoundsLiteral, type LatLngTuple } from 'leaflet'
+import { CircleMarker, MapContainer, Popup, TileLayer, useMap, useMapEvents, ZoomControl } from 'react-leaflet'
 import 'leaflet/dist/leaflet.css'
 import type { Report } from '@/lib/alertaviva'
 import { CategoryLabel } from '@/components/ui/CategoryLabel'
 import { SeverityBadge } from '@/components/ui/SeverityBadge'
 
 const ecuadorCenter: LatLngTuple = [-1.75, -79.05]
+const manabiInitialBounds: LatLngBoundsLiteral = [[-1.75, -80.99], [0.10, -79.37]]
 const severityColors: Record<Report['severity'], string> = {
   low: '#2563eb',
   medium: '#b45309',
@@ -20,12 +21,19 @@ type MapCanvasProps = {
   center?: LatLngTuple
   zoom?: number
   compact?: boolean
+  bounds?: LatLngBoundsLiteral
 }
 
-function MapCanvas({ label, children, center = ecuadorCenter, zoom = 6, compact }: MapCanvasProps) {
+function MapCanvas({ label, children, center = ecuadorCenter, zoom = 6, compact, bounds }: MapCanvasProps) {
   return (
     <div className={`map-frame${compact ? ' map-frame--compact' : ''}`} role="region" aria-label={label}>
-      <MapContainer center={center} zoom={zoom} scrollWheelZoom={false}>
+      <MapContainer
+        {...(bounds ? { bounds, boundsOptions: { padding: [18, 18], maxZoom: 8 } } : { center, zoom })}
+        scrollWheelZoom={false}
+        touchZoom
+        zoomControl={false}
+      >
+        <ZoomControl zoomInTitle="Acercar" zoomOutTitle="Alejar" />
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
           url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
@@ -43,7 +51,7 @@ export function ReportMap({ reports, compact, children }: {
   children?: ReactNode
 }) {
   return (
-    <MapCanvas label="Mapa de reportes ciudadanos" compact={compact}>
+    <MapCanvas label="Mapa de reportes ciudadanos" compact={compact} bounds={manabiInitialBounds}>
       {children}
       {reports.filter(({ latitude, longitude }) => Number.isFinite(latitude) && Number.isFinite(longitude))
         .map((report) => (

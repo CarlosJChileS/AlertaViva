@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import {
   getProfile,
   getSession,
@@ -19,6 +19,10 @@ const roleLabels: Record<Profile['role'], string> = {
 }
 
 export function ProfilePage() {
+  const nextPage = useLocation().state?.returnTo
+  const returnAction = nextPage === '/reportar'
+    ? { to: '/reportar', label: 'Volver a reportar' }
+    : nextPage === '/ayuda' ? { to: '/ayuda', label: 'Volver a Ayuda' } : null
   const [session, setSession] = useState<Session | null>(null)
   const [profile, setProfile] = useState<Profile | null>(null)
   const [loading, setLoading] = useState(true)
@@ -26,6 +30,7 @@ export function ProfilePage() {
   const [success, setSuccess] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [offline, setOffline] = useState(!navigator.onLine)
+  const [copyStatus, setCopyStatus] = useState('')
 
   useEffect(() => {
     const syncOnline = () => setOffline(!navigator.onLine)
@@ -39,36 +44,44 @@ export function ProfilePage() {
 
   useEffect(() => {
     let cancelled = false
+    let sequence = 0
+    let activeUserId: string | null | undefined
 
     async function hydrate(next: Session | null) {
-      setLoading(true)
-      setError(null)
-      setSession(next)
-      if (!next?.user) {
-        if (!cancelled) {
-          setProfile(null)
-          setLoading(false)
-        }
-        return
+      if (cancelled) return
+      const request = ++sequence
+      const userId = next?.user.id ?? null
+      if (activeUserId !== userId) {
+        activeUserId = userId
+        setLoading(Boolean(userId))
+        setProfile(null)
+        setCopyStatus('')
       }
+      setSession(next)
+      if (!userId) return
 
       try {
-        const data = await getProfile(next.user.id)
-        if (!cancelled) setProfile(data)
+        const data = await getProfile(userId)
+        if (!cancelled && sequence === request) {
+          setProfile(data)
+          setError(null)
+        }
       } catch (err) {
-        if (!cancelled) {
+        if (!cancelled && sequence === request) {
           setError(err instanceof Error ? err.message : 'No se pudo cargar el perfil.')
           setProfile(null)
         }
       } finally {
-        if (!cancelled) setLoading(false)
+        if (!cancelled && sequence === request) setLoading(false)
       }
     }
 
     void getSession()
-      .then((current) => hydrate(current))
+      .then((current) => {
+        if (sequence === 0) return hydrate(current)
+      })
       .catch((err) => {
-        if (!cancelled) {
+        if (!cancelled && sequence === 0) {
           setError(err instanceof Error ? err.message : 'No se pudo leer la sesión.')
           setLoading(false)
         }
@@ -95,6 +108,16 @@ export function ProfilePage() {
       setError(err instanceof Error ? err.message : 'No se pudo cerrar la sesión.')
     } finally {
       setBusy(false)
+    }
+  }
+
+  async function copyProfileId() {
+    if (!session || !navigator.clipboard) return
+    try {
+      await navigator.clipboard.writeText(session.user.id)
+      setCopyStatus('Identificador copiado.')
+    } catch {
+      setCopyStatus('Selecciona el identificador para copiarlo manualmente.')
     }
   }
 
@@ -126,7 +149,7 @@ export function ProfilePage() {
           />
         ) : null}
 
-        <AuthForm onSuccess={setSuccess} />
+        <AuthForm onSuccess={setSuccess} offline={offline} />
         <InstallButton />
 
         {error ? (
@@ -154,7 +177,7 @@ export function ProfilePage() {
           Correo: <strong>{session.user.email ?? 'Sin correo'}</strong>
         </p>
         <p className="panel__body">
-          Rol: <strong>{profile ? roleLabels[profile.role] : 'Ciudadanía'}</strong>
+          Rol: <strong>{profile ? roleLabels[profile.role] : 'No disponible'}</strong>
         </p>
         {profile?.created_at ? (
           <p className="panel__body">
@@ -165,7 +188,21 @@ export function ProfilePage() {
           </p>
         ) : null}
 
+        <div className="field">
+          <label className="field__label" htmlFor="profile-identifier">Identificador del perfil</label>
+          <div className="profile-id-row">
+            <input className="input profile-id-input" id="profile-identifier" readOnly value={session.user.id}
+              aria-describedby="profile-identifier-hint" onFocus={(event) => event.currentTarget.select()} />
+            {navigator.clipboard && (
+              <button className="button button--secondary" type="button" onClick={() => void copyProfileId()}>Copiar identificador</button>
+            )}
+          </div>
+          <p className="field__hint" id="profile-identifier-hint">Puedes compartirlo con la administración para gestionar tu rol.</p>
+          <div className="field__hint" role="status">{copyStatus}</div>
+        </div>
+
         <div className="button-row">
+          {returnAction && <Link className="button button--primary" to={returnAction.to}>{returnAction.label}</Link>}
           {(profile?.role === 'moderator' || profile?.role === 'admin') && (
             <Link className="button button--secondary" to="/gestion">Abrir gestión</Link>
           )}

@@ -153,7 +153,7 @@ export function ReportPage() {
             title="Se requiere iniciar sesión"
             description="Las acciones ciudadanas necesitan una cuenta para proteger la calidad de los reportes."
             action={
-              <Link className="button button--primary" to="/perfil">
+              <Link className="button button--primary" to="/perfil" state={{ returnTo: '/reportar' }}>
                 Ir a Perfil
               </Link>
             }
