@@ -1,6 +1,6 @@
-import { useEffect } from 'react'
-import L, { type LatLngTuple } from 'leaflet'
-import { FeatureGroup, Marker, Polyline, Popup, useMap } from 'react-leaflet'
+import { useEffect, useState } from 'react'
+import L, { type LatLngTuple, type Map as LeafletMap, type Point } from 'leaflet'
+import { FeatureGroup, Marker, Polyline, Popup, useMapEvents } from 'react-leaflet'
 import type { ManabiNewsCategory, ManabiNewsItem } from '@/integrations/news/manabi'
 
 export const newsCategoryLabels: Record<ManabiNewsCategory, string> = {
@@ -25,6 +25,26 @@ const timeZone = 'America/Guayaquil'
 const calendar = new Intl.DateTimeFormat('sv-SE', { timeZone, dateStyle: 'short' })
 const dateLabel = new Intl.DateTimeFormat('es-EC', { timeZone, dateStyle: 'medium' })
 const dayInMilliseconds = 86_400_000
+const markerSpacing = 46
+
+type ProjectedNews = { item: ManabiNewsItem; position: LatLngTuple; pixel: Point }
+
+function groupNearbyNews(items: readonly ManabiNewsItem[], map: LeafletMap, zoom: number) {
+  const groups: ProjectedNews[][] = []
+  for (const item of items) {
+    const position: LatLngTuple = [item.latitude, item.longitude]
+    const pixel = map.project(position, zoom)
+    const group = [{ item, position, pixel }]
+    for (let index = groups.length - 1; index >= 0; index--) {
+      if (groups[index].some((member) => member.pixel.distanceTo(pixel) < markerSpacing)) {
+        group.push(...groups[index])
+        groups.splice(index, 1)
+      }
+    }
+    groups.push(group)
+  }
+  return groups
+}
 
 function parseDate(value: string) {
   return new Date(/^\d{4}-\d{2}-\d{2}$/.test(value) ? `${value}T12:00:00-05:00` : value)
@@ -50,6 +70,20 @@ function icon(category: ManabiNewsCategory, archive: boolean) {
     iconAnchor: [15, 15],
     popupAnchor: [0, -14],
   })
+}
+
+function groupIcon(count: number, archive: boolean) {
+  return L.divIcon({
+    className: `news-marker news-marker--group${archive ? ' news-marker--archive' : ''}`,
+    html: `<span aria-hidden="true">${count}</span>`,
+    iconSize: [32, 32],
+    iconAnchor: [16, 16],
+    popupAnchor: [0, -15],
+  })
+}
+
+function tracePositions(item: ManabiNewsItem) {
+  return item.geometry?.coordinates.map(([longitude, latitude]): LatLngTuple => [latitude, longitude])
 }
 
 function NewsDetails({ item, onShowGeometry }: { item: ManabiNewsItem; onShowGeometry?: () => void }) {
@@ -85,7 +119,8 @@ export function ManabiNewsLayer({ items, focusRequest }: {
   items: readonly ManabiNewsItem[]
   focusRequest: number
 }) {
-  const map = useMap()
+  const map = useMapEvents({ zoomend: () => setZoom(map.getZoom()) })
+  const [zoom, setZoom] = useState(() => map.getZoom())
   useEffect(() => {
     if (!focusRequest || !items.length) return
     const bounds = L.latLngBounds(items.map(({ latitude, longitude }) => [latitude, longitude]))
@@ -95,29 +130,70 @@ export function ManabiNewsLayer({ items, focusRequest }: {
     map.fitBounds(bounds.pad(0.13), { padding: [24, 24], maxZoom: 12, animate: false })
   }, [focusRequest, items, map])
 
-  return items.map((item) => {
-    const archive = isArchive(item)
-    const point: LatLngTuple = [item.latitude, item.longitude]
-    const positions = item.geometry?.coordinates.map(([longitude, latitude]): LatLngTuple => [latitude, longitude])
-    const showGeometry = positions && positions.length >= 2 ? () => {
+  function showGeometry(item: ManabiNewsItem) {
+    const positions = tracePositions(item)
+    if (!positions || positions.length < 2) return undefined
+    return () => {
       map.closePopup()
       map.fitBounds(positions, { padding: [40, 40], maxZoom: 18, animate: false })
-    } : undefined
-    return (
-      <FeatureGroup key={item.id}>
-        {positions && positions.length >= 2 && (
-          <>
+    }
+  }
+
+  return (
+    <>
+      {items.map((item) => {
+        const positions = tracePositions(item)
+        if (!positions || positions.length < 2) return null
+        return (
+          <FeatureGroup key={item.id}>
             <Polyline positions={positions} interactive={false} pathOptions={{ color: 'white', weight: 7, opacity: 0.88 }} />
-            <Polyline positions={positions} pathOptions={{ className: 'news-route', color: archive ? '#4a635e' : '#006654', dashArray: '8 5', weight: 4 }}>
+            <Polyline positions={positions} pathOptions={{ className: 'news-route', color: isArchive(item) ? '#4a635e' : '#006654', dashArray: '8 5', weight: 4 }}>
               <Popup maxHeight={175} maxWidth={260}><NewsDetails item={item} /></Popup>
             </Polyline>
-          </>
-        )}
-        <Marker position={point} icon={icon(item.category, archive)}
-          title={`Prensa: ${item.title}`} alt={`Prensa: ${item.title}`} zIndexOffset={100}>
-          <Popup maxHeight={175} maxWidth={260}><NewsDetails item={item} onShowGeometry={showGeometry} /></Popup>
-        </Marker>
-      </FeatureGroup>
-    )
-  })
+          </FeatureGroup>
+        )
+      })}
+      {groupNearbyNews(items, map, zoom).map(([first, ...neighbors]) => {
+        const { item, position } = first
+        if (neighbors.length === 0) {
+          return (
+            <Marker key={item.id} position={position} icon={icon(item.category, isArchive(item))}
+              title={`Prensa: ${item.title}`} alt={`Prensa: ${item.title}`} zIndexOffset={100}>
+              <Popup maxHeight={175} maxWidth={260}><NewsDetails item={item} onShowGeometry={showGeometry(item)} /></Popup>
+            </Marker>
+          )
+        }
+
+        const group = [first, ...neighbors]
+        const bounds = L.latLngBounds(group.map((member) => member.position))
+        const canZoom = zoom < 18 && !bounds.getSouthWest().equals(bounds.getNorthEast())
+        const title = `${group.length} noticias de prensa`
+        return (
+          <Marker
+            key={group.map((member) => member.item.id).join(',')}
+            position={position}
+            icon={groupIcon(group.length, group.every((member) => isArchive(member.item)))}
+            title={title}
+            zIndexOffset={100}
+          >
+            <Popup maxHeight={175} maxWidth={260}>
+              <div className="news-details news-group">
+                <p className="news-source-tag">{title}</p>
+                {canZoom && <button type="button" className="button button--secondary" onClick={() => {
+                  map.closePopup()
+                  map.fitBounds(bounds, { padding: [44, 44], maxZoom: 18, animate: false })
+                }}>Acercar al grupo</button>}
+                {group.map(({ item: entry }) => (
+                  <details key={entry.id}>
+                    <summary>{entry.title}</summary>
+                    <NewsDetails item={entry} onShowGeometry={showGeometry(entry)} />
+                  </details>
+                ))}
+              </div>
+            </Popup>
+          </Marker>
+        )
+      })}
+    </>
+  )
 }

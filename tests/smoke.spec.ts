@@ -10,6 +10,15 @@ test('public landing page loads and exposes core navigation', async ({ page }) =
   expect(pageErrors).toEqual([])
 })
 
+test('home map shows news and help points without community reports', async ({ page }) => {
+  await page.route('**/rest/v1/citizen_reports?**', route => route.fulfill({ json: [] }))
+  await page.goto('/')
+  const section = page.getByRole('region', { name: 'Incidentes recientes en el mapa' })
+  await expect(section.locator('.news-marker').first()).toBeVisible()
+  await expect(section.getByTitle(/Punto de ayuda:.*Mercado Municipal/)).toBeVisible()
+  await expect(section.getByRole('link', { name: 'Ver todas las capas del mapa' })).toBeVisible()
+})
+
 test('map and report routes render usable page content', async ({ page }) => {
   const routes = [
     ['/mapa', 'Mapa de alertas'],

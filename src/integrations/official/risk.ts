@@ -10,6 +10,10 @@ export const floodZoneColors = { ALTA: '#ff0000', MEDIA: '#ffaa00', BAJA: '#ffff
 const susceptibleZones = "sui IN ('ALTA','MEDIA','BAJA')"
 type FloodLevel = keyof typeof floodZoneColors
 export type FloodZones = FeatureCollection<Polygon | MultiPolygon, { OBJECTID: number; sui: FloodLevel }>
+type ArcGisFloodZones = FloodZones & {
+  exceededTransferLimit?: boolean
+  properties?: { exceededTransferLimit?: boolean }
+}
 type OfficialMapImage = { href: string; extent: { xmin: number; ymin: number; xmax: number; ymax: number } }
 
 async function readArcGis<T>(endpoint: string, parameters: Record<string, string>, signal: AbortSignal, timeoutMs: number): Promise<T> {
@@ -31,7 +35,7 @@ function ecuadorBounds(bounds: [number, number, number, number]) {
 export async function fetchFloodZones(bounds: [number, number, number, number], signal: AbortSignal) {
   const geometry = ecuadorBounds(bounds)
   if (!geometry) return { features: [], type: 'FeatureCollection' } satisfies FloodZones
-  const shapes = await readArcGis<FloodZones>(`${floodZonesUrl}/query`, {
+  const shapes = await readArcGis<ArcGisFloodZones>(`${floodZonesUrl}/query`, {
     f: 'geojson',
     where: susceptibleZones,
     geometry: geometry.map(value => value.toFixed(4)).join(','),
@@ -47,6 +51,10 @@ export async function fetchFloodZones(bounds: [number, number, number, number], 
   }, signal, 4500)
   if (shapes.type !== 'FeatureCollection' || !Array.isArray(shapes.features)) {
     throw new Error('La capa oficial no devolvió GeoJSON.')
+  }
+  if (shapes.exceededTransferLimit || shapes.properties?.exceededTransferLimit) {
+    // Render the official map image when the server truncated the vector query.
+    throw new Error('La capa oficial devolvió geometrías incompletas.')
   }
   return shapes
 }

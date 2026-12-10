@@ -519,7 +519,22 @@
 }
 
 .news-marker { border: 2px solid white; box-shadow: 0 1px 4px #15322b73; }
+.news-marker--group { border-radius: 50%; font-size: 0.875rem; font-weight: 750; }
 .news-marker:focus-visible { outline: 3px solid #2563eb; }
+.aid-map-marker {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #1e40af;
+  color: white;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: 0 1px 4px #17255485;
+}
 .news-marker--archive,
 .map-legend [data-news-symbol='archive']::before { background: #4a635e; }
 .map-legend [data-news-symbol]::before { width: 0.7rem; height: 0.7rem; margin-inline-end: 0.3rem; content: ''; }
@@ -527,6 +542,8 @@
 .news-details { display: grid; gap: 0.35rem; }
 .news-details p, .news-details ul, .leaflet-popup-content .news-details p { margin: 0; }
 .news-details .news-source-tag { color: #006654; font-weight: 700; }
+.news-group details { border-top: 1px solid var(--color-border); }
+.news-group summary { padding-block: 0.5rem; cursor: pointer; font-weight: 600; }
 .news-sources { display: flex; flex-wrap: wrap; gap: 0.3rem 0.75rem; padding: 0; list-style: none; }
 .news-index { padding: 0.7rem 0.9rem; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); }
 .news-index summary { width: fit-content; min-height: 1.5rem; cursor: pointer; color: var(--color-water-soft); font-weight: 600; }

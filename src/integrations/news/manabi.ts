@@ -26,6 +26,153 @@ export type ManabiNewsItem = {
  */
 export const manabiNews: readonly ManabiNewsItem[] = [
   {
+    id: 'charapoto-san-clemente-canitas-2026-12-09',
+    title: 'Paso parcial reportado en la E15, sector Cañitas',
+    summary: 'El MIT registró el cierre por deslaves el 9 de diciembre. En una actualización del 10 a las 09:42 informó que el paso estaba parcialmente habilitado mientras retiraba lodo. El marcador sitúa la localidad de Cañitas como referencia. Consulta el último estado antes de circular.',
+    category: 'road',
+    canton: 'Sucre',
+    latitude: -0.85412,
+    longitude: -80.46919,
+    eventDate: '2026-12-09',
+    publishedAt: '2026-12-10T09:42:00-05:00',
+    relevanceThrough: '2026-12-11',
+    sources: [
+      { label: 'MIT · estado vial del 9 de diciembre', url: 'https://www.mit.gob.ec/wp-content/uploads/downloads/2026/12/RVE_MIE09DIC.pdf#page=4' },
+      { label: 'MIT en X · habilitación parcial del 10 de diciembre', url: 'https://x.com/MIT_Ecuador/status/2131036908855742728' },
+      { label: 'Referencia de Cañitas · OpenStreetMap', url: 'https://www.openstreetmap.org/node/4147563514' },
+    ],
+  },
+  {
+    id: 'san-antonio-san-vicente-road-2026-12-09',
+    title: 'Cierre reportado en la vía San Antonio–San Vicente',
+    summary: 'El MIT reportó el 9 de diciembre el cierre del corredor por deslaves en Horconcito, Barquero 1 y Salinas. El punto corresponde a la localidad de San Antonio como referencia del corredor. La fuente no delimita la afectación sobre el mapa.',
+    category: 'road',
+    canton: 'Chone–San Vicente',
+    latitude: -0.70494,
+    longitude: -80.16586,
+    eventDate: '2026-12-09',
+    publishedAt: '2026-12-09',
+    relevanceThrough: '2026-12-11',
+    sources: [
+      { label: 'MIT · estado vial del 9 de diciembre', url: 'https://www.mit.gob.ec/wp-content/uploads/downloads/2026/12/RVE_MIE09DIC.pdf#page=4' },
+      { label: 'Referencia de San Antonio · OpenStreetMap', url: 'https://www.openstreetmap.org/node/249598907' },
+    ],
+  },
+  {
+    "id": "pedernales-coaque-flood-2026-12-05",
+    "title": "Desbordamiento del río Coaque",
+    "summary": "La SNGR registró inundaciones que afectaron 104 viviendas el 5 de diciembre. En el corte del 9 de diciembre el río ya no constaba como desbordado. Punto aproximado de la localidad de Coaque.",
+    "canton": "Pedernales",
+    "latitude": 0.0093,
+    "longitude": -80.0836,
+    "eventDate": "2026-12-05",
+    "sources": [
+      {
+        "label": "SNGR · SitRep 35, página 7",
+        "url": "https://www.gestionderiesgos.gob.ec/wp-content/uploads/2026/12/SitRep_No_35_Lluvias_Manabi_29082026_al_09122026_18h52.pdf#page=7"
+      },
+      {
+        "label": "Referencia aproximada de Coaque",
+        "url": "https://es-bo.topographic-map.com/map-1xmjrr/Coaque/"
+      }
+    ],
+    "category": "flood",
+    "publishedAt": "2026-12-09",
+    "relevanceThrough": "2026-12-20"
+  },
+  {
+    "id": "rocafuerte-sosote-guarango-2026-12-05",
+    "title": "Inundación en Sosote por la quebrada Guarango",
+    "summary": "El desbordamiento del 5 de diciembre afectó viviendas en Sosote. El informe del 9 de diciembre anotó 68 viviendas afectadas y que la quebrada había vuelto a su cauce normal al corte. Punto aproximado de Sosote.",
+    "canton": "Rocafuerte",
+    "latitude": -0.9592,
+    "longitude": -80.4699,
+    "eventDate": "2026-12-05",
+    "sources": [
+      {
+        "label": "SNGR · SitRep 35, página 7",
+        "url": "https://www.gestionderiesgos.gob.ec/wp-content/uploads/2026/12/SitRep_No_35_Lluvias_Manabi_29082026_al_09122026_18h52.pdf#page=7"
+      },
+      {
+        "label": "Referencia aproximada de Sosote",
+        "url": "https://es-pa.topographic-map.com/map-8kd2z4/Sosote/"
+      }
+    ],
+    "category": "flood",
+    "publishedAt": "2026-12-09",
+    "relevanceThrough": "2026-12-20"
+  },
+  {
+    "id": "tosagua-carrizal-flood-2026-12-05",
+    "title": "Inundación por el río Carrizal en Tosagua",
+    "summary": "El desbordamiento del 5 de diciembre afectó 150 viviendas según el informe provincial. Al corte del 9 de diciembre, la SNGR registró que el río había retornado a su cauce. Punto aproximado en la ciudad de Tosagua.",
+    "canton": "Tosagua",
+    "latitude": -0.78501,
+    "longitude": -80.23382,
+    "eventDate": "2026-12-05",
+    "sources": [
+      {
+        "label": "SNGR · SitRep 35, página 7",
+        "url": "https://www.gestionderiesgos.gob.ec/wp-content/uploads/2026/12/SitRep_No_35_Lluvias_Manabi_29082026_al_09122026_18h52.pdf#page=7"
+      },
+      {
+        "label": "Referencia de Tosagua · OpenStreetMap/Mapcarta",
+        "url": "https://mapcarta.com/es/19646786"
+      }
+    ],
+    "category": "flood",
+    "publishedAt": "2026-12-09",
+    "relevanceThrough": "2026-12-20"
+  },
+  {
+    "id": "chone-san-antonio-flood-2026-12-09",
+    "title": "Nuevos desbordamientos en San Antonio de Chone",
+    "summary": "El Diario reportó el 9 de diciembre un nuevo desbordamiento en La Greda. La Prefectura había documentado días antes que el agua de los ríos La Greda y La Raya llegó hasta La Segua. El humedal sirve de referencia en el mapa, sin delimitar el área inundada.",
+    "canton": "Chone",
+    "latitude": -0.705,
+    "longitude": -80.20361,
+    "eventDate": "2026-12-09",
+    "sources": [
+      {
+        "label": "El Diario · emergencia por lluvias, 9 de diciembre",
+        "url": "https://www.eldiario.ec/manabi/emergencia-en-manabi-chone-tosagua-y-rocafuerte-amanecen-con-varias-emergenca-tras-intensa-lluvia-09122026/"
+      },
+      {
+        "label": "Prefectura de Manabí · La Greda, La Raya y La Segua",
+        "url": "https://www.manabi.gob.ec/index.php/600-familias-afectadas-en-san-antonio-prefectura-limpia-rios-y-palizadas/"
+      },
+      {
+        "label": "Referencia geográfica del humedal La Segua · FLACSO",
+        "url": "https://biblio.flacsoandes.edu.ec/libros/digital/58660.pdf#page=82"
+      }
+    ],
+    "category": "flood",
+    "publishedAt": "2026-12-09",
+    "relevanceThrough": "2026-12-20"
+  },
+  {
+    "id": "manta-jocay-rio-burro-2026-12-09",
+    "title": "Río Burro desbordado en el barrio Jocay",
+    "summary": "RTS reportó el desbordamiento del río Burro y daños en viviendas durante la mañana del 9 de diciembre. El marcador sitúa aproximadamente el barrio Jocay y no representa los límites del agua.",
+    "canton": "Manta",
+    "latitude": -0.95988,
+    "longitude": -80.71612,
+    "eventDate": "2026-12-09",
+    "sources": [
+      {
+        "label": "RTS · desbordamiento de los ríos Manta y Burro",
+        "url": "https://www.rts.com.ec/noticia/desbordamiento-de-los-rios-manta-y-burro-deja-mas-de-100-viviendas-afectadas-en-manabi/"
+      },
+      {
+        "label": "Referencia del barrio Jocay · OpenStreetMap/Mapcarta",
+        "url": "https://mapcarta.com/N13111139050"
+      }
+    ],
+    "category": "flood",
+    "publishedAt": "2026-12-09",
+    "relevanceThrough": "2026-12-20"
+  },
+  {
     id: 'puerto-lopez-rain-flooding-2026-12-08',
     title: 'Lluvias e inundaciones reportadas en Puerto López',
     summary:
@@ -63,16 +210,16 @@ export const manabiNews: readonly ManabiNewsItem[] = [
   },
   {
     id: 'e15-ayampe-la-rinconada-closure-2026-12-08',
-    title: 'E15 cerrada en el tramo Ayampe–La Rinconada',
+    title: 'E15 en Ayampe–La Rinconada: novedades viales',
     summary:
-      'ECU 911 informó el 10 de diciembre que la vía Ayampe–La Rinconada seguía cerrada por hundimiento de calzada. Teleamazonas informó ese día que las lluvias ocasionaron pérdida de calzada en el tramo La Entrada–Ayampe y que el MIT trasladaba un puente Bailey para una solución provisional; no indicó fecha de reapertura. Son tramos descritos por nombre, sin límites geográficos suficientes para dibujar su recorrido. El marcador es una referencia aproximada en Ayampe; confirma el estado vial antes de viajar.',
+      'ECU 911 reportó un cierre a las 06:38 del 10 de diciembre. A las 11:20, el MIT informó que retiró palizada en Ayampe para restablecer la conectividad. La actualización describe trabajos en el sector y no acredita el paso en todo el corredor. Punto aproximado en Ayampe; confirma el último estado vial antes de viajar.',
     category: 'road',
     canton: 'Puerto López',
     // The official directory locates the Ayampe community facility; it is a locality reference, not the collapse point.
     latitude: -1.6769328,
     longitude: -80.8120344,
     eventDate: '2026-12-08',
-    publishedAt: '2026-12-10T08:45:00-05:00',
+    publishedAt: '2026-12-10T11:20:00-05:00',
     relevanceThrough: '2026-12-13',
     sources: [
       {
@@ -81,7 +228,11 @@ export const manabiNews: readonly ManabiNewsItem[] = [
       },
       {
         label: 'ECU 911 Zona 4 · estado vial 10 dic 2026',
-        url: 'https://x.com/ECU911PVO',
+        url: 'https://x.com/ECU911PVO/status/2130990492191949039',
+      },
+      {
+        label: 'MIT en X · trabajos en Ayampe, 10 de diciembre',
+        url: 'https://x.com/MIT_Ecuador/status/2131061531718619552',
       },
       {
         label: 'ECU 911 · consulta oficial de estado vial',
@@ -181,11 +332,123 @@ export const manabiNews: readonly ManabiNewsItem[] = [
       },
       {
         label: 'ECU 911 Zona 4 · estado vial 10 dic 2026',
-        url: 'https://x.com/ECU911PVO',
+        url: 'https://x.com/ECU911PVO/status/2130990492191949039',
       },
       {
         label: 'Coordenada aproximada de Junín · directorio público del MINTEL',
         url: 'https://www.telecomunicaciones.gob.ec/wp-content/uploads/2013/01/Direcciones-Infocentros-Implementados_Por-Implementar-1-did_infocentro.pdf#page=52',
+      },
+    ],
+  },
+  {
+    id: 'canoa-san-vicente-road-works-2026-12-10',
+    title: 'Paso parcial reportado entre Canoa y San Vicente',
+    summary:
+      'El ECU 911 reportó paso parcialmente habilitado en la vía Canoa–San Vicente el 10 de diciembre; la Prefectura había informado el 7 de diciembre que la vía permanecía cerrada durante trabajos de recuperación. Es una referencia histórica del estado comunicado en esas fechas, no confirma la condición actual. Punto aproximado en Canoa, no en el sitio exacto de la afectación.',
+    category: 'road',
+    canton: 'Sucre',
+    latitude: -0.4625498,
+    longitude: -80.4558384,
+    eventDate: '2026-12-10',
+    publishedAt: '2026-12-10',
+    relevanceThrough: '2026-12-13',
+    sources: [
+      {
+        label: 'ECU 911 Zona 4 · estado vial 10 dic 2026',
+        url: 'https://x.com/ECU911PVO/status/2130990492191949039',
+      },
+      {
+        label: 'Prefectura de Manabí · trabajos en la vía San Vicente–Canoa, 7 dic 2026',
+        url: 'https://www.manabi.gob.ec/index.php/coe-provincial-activa-respuesta-interinstitucional-ante-la-emergencia-en-san-vicente/',
+      },
+      {
+        label: 'Referencia aproximada de Canoa · OpenStreetMap',
+        url: 'https://www.openstreetmap.org/relation/285927',
+      },
+    ],
+  },
+  {
+    id: 'chamanga-pedernales-road-subsidence-2026-12-10',
+    title: 'Socavón reportado en la vía Chamanga–Pedernales',
+    summary:
+      'El ECU 911 reportó paso parcial por socavón en la conexión San José de Chamanga–Pedernales el 10 de diciembre; Primicias informó socavones señalizados en el tramo el día anterior. Las fuentes no ubican el punto exacto del daño. Marcador aproximado en Pedernales, sin representar el recorrido ni la extensión del socavón; el reporte no acredita el estado de hoy.',
+    category: 'road',
+    canton: 'Pedernales',
+    latitude: 0.0693259,
+    longitude: -79.8451737,
+    eventDate: '2026-12-10',
+    publishedAt: '2026-12-10',
+    relevanceThrough: '2026-12-13',
+    sources: [
+      {
+        label: 'ECU 911 Zona 4 · estado vial 10 dic 2026',
+        url: 'https://x.com/ECU911PVO/status/2130990492191949039',
+      },
+      {
+        label: 'Primicias · novedades viales por lluvias, 9 dic 2026',
+        url: 'https://www.primicias.ec/sociedad/cierres-vias-ecuador-lluvias-manabi-guayas-rios-eloro-9diciembre-139012/',
+      },
+      {
+        label: 'Referencia aproximada de Pedernales · OpenStreetMap',
+        url: 'https://www.openstreetmap.org/relation/112908',
+      },
+    ],
+  },
+  {
+    id: 'tosagua-bahia-road-subsidence-2026-12-10',
+    title: 'Socavón y paso parcial reportados en la vía Tosagua–Bahía',
+    summary:
+      'El ECU 911 reportó circulación parcialmente habilitada por socavón en la vía Tosagua–Bahía el 10 de diciembre. El Universo describió la misma restricción el 9 de diciembre y el MIT registró asentamientos y socavación en el acceso vial de Tosagua en su parte del 8 de diciembre. La ubicación es una referencia aproximada en Tosagua; no señala el punto exacto ni la extensión del daño y no confirma transitabilidad actual.',
+    category: 'road',
+    canton: 'Tosagua',
+    latitude: -0.7755207,
+    longitude: -80.2577186,
+    eventDate: '2026-12-10',
+    publishedAt: '2026-12-10',
+    relevanceThrough: '2026-12-13',
+    sources: [
+      {
+        label: 'ECU 911 Zona 4 · estado vial 10 dic 2026',
+        url: 'https://x.com/ECU911PVO/status/2130990492191949039',
+      },
+      {
+        label: 'El Universo · estado de las vías en Manabí, 9 dic 2026',
+        url: 'https://www.eluniverso.com/comunidad/ecuador/este-es-el-estado-de-las-vias-en-manabi-y-santo-domingo-este-miercoles-9-nota/',
+      },
+      {
+        label: 'MIT · reporte vial de Manabí, 8 dic 2026',
+        url: 'https://www.mit.gob.ec/wp-content/uploads/downloads/2026/12/RVE_MAR08DIC.pdf#page=4',
+      },
+      {
+        label: 'Referencia aproximada de Tosagua · OpenStreetMap',
+        url: 'https://www.openstreetmap.org/relation/112903',
+      },
+    ],
+  },
+  {
+    id: 'canuto-calceta-road-subsidence-2026-12-10',
+    title: 'Socavones y paso parcial reportados en la vía Canuto–Calceta',
+    summary:
+      'El ECU 911 reportó paso parcial por socavón en la vía Canuto–Calceta el 10 de diciembre. Primicias indicó el 9 de diciembre que la vía alterna Canuto–Calceta presentaba socavones y reducción de carriles. El sitio puntual no está georreferenciado en esas fuentes; el marcador aproxima la localidad de Canuto y no delimita el tramo afectado ni indica el estado actual.',
+    category: 'road',
+    canton: 'Chone',
+    latitude: -0.7991861,
+    longitude: -80.12913,
+    eventDate: '2026-12-10',
+    publishedAt: '2026-12-10',
+    relevanceThrough: '2026-12-13',
+    sources: [
+      {
+        label: 'ECU 911 Zona 4 · estado vial 10 dic 2026',
+        url: 'https://x.com/ECU911PVO/status/2130990492191949039',
+      },
+      {
+        label: 'Primicias · novedades viales por lluvias, 9 dic 2026',
+        url: 'https://www.primicias.ec/sociedad/cierres-vias-ecuador-lluvias-manabi-guayas-rios-eloro-9diciembre-139012/',
+      },
+      {
+        label: 'Referencia aproximada de Canuto · OpenStreetMap',
+        url: 'https://www.openstreetmap.org/node/249422151',
       },
     ],
   },

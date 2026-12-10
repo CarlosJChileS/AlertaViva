@@ -14,6 +14,7 @@ import {
 } from '@/lib/alertaviva'
 import { ReportList } from '@/components/reports/ReportList'
 import { ReportMap } from '@/components/reports/ReportMap'
+import { ManabiAidIndex, ManabiAidLayer } from '@/components/reports/ManabiAidPoints'
 import { ManabiNewsIndex, ManabiNewsLayer, newsCategoryLabels } from '@/components/reports/ManabiNewsLayer'
 import { categoryLabel } from '@/components/ui/CategoryLabel'
 import { reportStatusLabels } from '@/components/ui/ReportStatus'
@@ -43,6 +44,7 @@ export function MapPage() {
   const [status, setStatus] = useState<ReportStatus | ''>('')
   const [showZones, setShowZones] = useState(false)
   const [showManabi, setShowManabi] = useState(true)
+  const [showAid, setShowAid] = useState(true)
   const [manabiFocusRequest, setManabiFocusRequest] = useState(0)
   const [manabiCategory, setManabiCategory] = useState<ManabiNewsCategory | ''>('')
   const [zoneStatus, setZoneStatus] = useState<ZoneStatus>('zoom')
@@ -124,6 +126,7 @@ export function MapPage() {
         <ReportMap reports={filtered}>
           {showZones && <FloodZonesLayer onStatus={setZoneStatus} />}
           {showManabi && <ManabiNewsLayer items={filteredNews} focusRequest={manabiFocusRequest} />}
+          {showAid && <ManabiAidLayer />}
         </ReportMap>
       </div>
 
@@ -152,6 +155,10 @@ export function MapPage() {
             setManabiFocusRequest(0)
           }} />
           Noticias de Manabí
+        </label>
+        <label>
+          <input type="checkbox" checked={showAid} onChange={event => setShowAid(event.target.checked)} />
+          Puntos de ayuda en Manabí
         </label>
         <label>
           <input type="checkbox" checked={showZones} onChange={event => setShowZones(event.target.checked)} />
@@ -206,10 +213,16 @@ export function MapPage() {
             {filteredNews.some((item) => Boolean(item.geometry)) && <span data-news-symbol="route">Trazado de referencia</span>}
             <span data-news-symbol="archive">Archivo · más de 14 días</span>
           </div>
-          <p className="field__hint">Consulta la fecha y la fuente antes de viajar. El mapa no confirma que una vía siga cerrada o esté transitable.</p>
+          <p className="field__hint">
+            Consulta la fecha de cada reporte y el{' '}
+            <a href="https://www.ecu911.gob.ec/consulta-de-vias/" target="_blank" rel="noreferrer">estado vial oficial de ECU 911</a>{' '}
+            antes de viajar.
+          </p>
           {filteredNews.length > 0 ? <ManabiNewsIndex items={filteredNews} /> : <p className="field__hint" role="status">No hay noticias cargadas para esta categoría.</p>}
         </div>
       )}
+
+      {showAid && <ManabiAidIndex />}
 
       <section className="section" aria-labelledby="map-list-title">
         <h2 id="map-list-title" className="section__title">Lista de reportes</h2>

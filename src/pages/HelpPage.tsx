@@ -17,6 +17,7 @@ import {
 import { categoryLabel } from '@/components/ui/CategoryLabel'
 import { StatePanel } from '@/components/ui/StatePanel'
 import { LocationPicker } from '@/components/reports/ReportMap'
+import { ManabiAidIndex } from '@/components/reports/ManabiAidPoints'
 
 const needStatusLabels: Record<Need['status'], string> = {
   open: 'Abierta',
@@ -200,6 +201,8 @@ export function HelpPage() {
           Publica necesidades urgentes u ofrece recursos a quienes ya reportaron un pedido.
         </p>
       </section>
+
+      <ManabiAidIndex expanded />
 
       {!loading && !userId ? (
         <StatePanel

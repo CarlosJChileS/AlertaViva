@@ -10,7 +10,10 @@ import { OfficialAlerts } from '@/integrations/official/OfficialAlerts'
 import { RainfallStatus } from '@/integrations/official/RainfallStatus'
 import { ReportList } from '@/components/reports/ReportList'
 import { ReportMap } from '@/components/reports/ReportMap'
+import { ManabiNewsLayer } from '@/components/reports/ManabiNewsLayer'
+import { ManabiAidLayer } from '@/components/reports/ManabiAidPoints'
 import { StatePanel } from '@/components/ui/StatePanel'
+import { manabiNews } from '@/integrations/news/manabi'
 
 export function HomePage() {
   const [reports, setReports] = useState<Report[]>([])
@@ -87,7 +90,14 @@ export function HomePage() {
 
       <section className="section" aria-labelledby="home-map-title">
         <h2 id="home-map-title" className="section__title">Incidentes recientes en el mapa</h2>
-        <ReportMap reports={reports} />
+        <ReportMap reports={reports}>
+          <ManabiNewsLayer items={manabiNews} focusRequest={0} />
+          <ManabiAidLayer />
+        </ReportMap>
+        <p className="field__hint">
+          En verde, noticias con fecha y fuente. En azul, puntos de ayuda reportados.{' '}
+          <Link to="/mapa">Ver todas las capas del mapa</Link>.
+        </p>
         {lastUpdated && <p className="field__hint">
           Última consulta de reportes: <time dateTime={lastUpdated.toISOString()}>{lastUpdated.toLocaleString('es-EC', {
             dateStyle: 'short', timeStyle: 'short', timeZone: 'America/Guayaquil',

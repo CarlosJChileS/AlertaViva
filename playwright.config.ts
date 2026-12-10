@@ -1,5 +1,8 @@
 import { defineConfig, devices } from '@playwright/test'
 
+const localPreviewPort = 4273
+const localPreviewURL = `http://127.0.0.1:${localPreviewPort}`
+
 export default defineConfig({
   testDir: './tests',
   fullyParallel: false,
@@ -7,7 +10,7 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   reporter: 'list',
   use: {
-    baseURL: process.env.PLAYWRIGHT_BASE_URL || 'http://127.0.0.1:4173',
+    baseURL: process.env.PLAYWRIGHT_BASE_URL || localPreviewURL,
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },
@@ -16,9 +19,9 @@ export default defineConfig({
     { name: 'mobile-chromium', use: { ...devices['Pixel 7'] } },
   ],
   webServer: process.env.PLAYWRIGHT_BASE_URL ? undefined : {
-    command: 'npm run build && npm run preview -- --host 127.0.0.1 --port 4173 --strictPort',
-    url: 'http://127.0.0.1:4173',
-    reuseExistingServer: !process.env.CI,
+    command: `npm run build && npm run preview -- --host 127.0.0.1 --port ${localPreviewPort} --strictPort`,
+    url: localPreviewURL,
+    reuseExistingServer: false,
     timeout: 60_000,
   },
 })
