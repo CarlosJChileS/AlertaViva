@@ -7,4 +7,5 @@
 - **Coordinación en el mapa:** las solicitudes con insumos identificados muestran centros de acopio compatibles según su convocatoria y cobertura territorial, con enlaces a las fichas de cada centro.
 - **Seguimiento territorial:** fichas por comunidad con necesidades y asistencia documentada, y capa de concentración de reportes en Inicio y Mapa.
 - **Accesos difíciles:** el selector prioriza sectores con aislamiento o acceso difícil reportado, con fuentes por comunidad y coincidencias de acopio por insumo.
+- **Noticias:** `news-scan` consulta fuentes RSS cada 30 minutos y guarda candidatos deduplicados en `alertaviva_private.news_scan_inbox` para revisión editorial.
 - **Entrega:** [Vercel](https://alertaviva.vercel.app) publica automáticamente desde `main`. Pendiente configurar SMTP para el registro público.
