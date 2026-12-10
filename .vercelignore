@@ -1,0 +1,7 @@
+.env*
+!.env.example
+supabase/
+tests/
+test-results/
+playwright-report/
+*.local.json
