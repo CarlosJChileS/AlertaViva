@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import {
   confirmReport,
   getSession,
@@ -15,6 +15,7 @@ import {
 import { ReportList } from '@/components/reports/ReportList'
 import { ReportMap } from '@/components/reports/ReportMap'
 import { MapIncidentFocus } from '@/components/reports/MapIncidentFocus'
+import { AidConnectionsLayer } from '@/components/reports/AidConnectionsLayer'
 import { usePendingAid } from '@/components/reports/usePendingAid'
 import { ManabiAidIndex, ManabiAidLayer } from '@/components/reports/ManabiAidPoints'
 import { ManabiCategoryLegend, ManabiNewsIndex, ManabiNewsLayer, newsCategoryLabels } from '@/components/reports/ManabiNewsLayer'
@@ -24,6 +25,7 @@ import { FloodZonesLayer, type ZoneStatus } from '@/integrations/official/FloodZ
 import { floodZoneColors, floodZonesUrl } from '@/integrations/official/risk'
 import type { ManabiNewsCategory } from '@/integrations/news/manabi'
 import { manabiContext, manabiPress } from '@/integrations/manabiCatalog'
+import { aidSupplyLabels, findAidConnections } from '@/integrations/official/aidConnections'
 import '@/styles/map-panel.css'
 
 const zoneMessages: Record<ZoneStatus, string> = {
@@ -36,6 +38,7 @@ const zoneMessages: Record<ZoneStatus, string> = {
 }
 
 export function MapPage() {
+  const [params, setParams] = useSearchParams()
   const [reports, setReports] = useState<Report[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -105,6 +108,9 @@ export function MapPage() {
     ...(showMonitoring ? manabiContext : []),
     ...(showRequests ? pendingAid : []),
   ], [showManabi, filteredNews, showMonitoring, showRequests, pendingAid])
+  const needsToConnect = mapItems.filter(item => item.requestedSupplies?.length)
+  const focusedNeed = needsToConnect.find(item => item.id === params.get('red'))
+  const connections = useMemo(() => focusedNeed ? findAidConnections(focusedNeed) : [], [focusedNeed])
 
   async function handleConfirm(reportId: string) {
     const report = reports.find((candidate) => candidate.id === reportId)
@@ -126,6 +132,10 @@ export function MapPage() {
 
   function centerOnManabi() {
     setManabiFocusRequest((request) => request + 1)
+    scrollToMap()
+  }
+
+  function scrollToMap() {
     mapAnchor.current?.focus({ preventScroll: true })
     mapAnchor.current?.scrollIntoView({ block: 'start', behavior: 'instant' })
   }
@@ -146,6 +156,19 @@ export function MapPage() {
       </header>
 
       {offline && <p className="field__hint" role="status">Sin conexión. Las imágenes del mapa pueden estar incompletas.</p>}
+      <div className="map-panel__aid-select">
+        <label className="field">
+          <span className="field__label">Conectar comunidad con centros de acopio</span>
+          <select className="select" value={focusedNeed?.id ?? ''} onChange={event => {
+            const id = event.target.value
+            setParams(id ? { red: id } : {})
+            if (id) setShowAid(true)
+          }}>
+            <option value="">Selecciona una necesidad</option>
+            {needsToConnect.map(need => <option key={need.id} value={need.id}>{need.title}</option>)}
+          </select>
+        </label>
+      </div>
       <div className="map-panel__workspace">
         <div className="map-panel__view">
           <div className="map-anchor" tabIndex={-1} ref={mapAnchor}>
@@ -154,8 +177,24 @@ export function MapPage() {
               <ManabiNewsLayer items={mapItems} focusRequest={manabiFocusRequest} />
               <MapIncidentFocus items={mapItems} />
               {showAid && <ManabiAidLayer followLink />}
+              {showAid && focusedNeed && <AidConnectionsLayer need={focusedNeed} connections={connections} focus={!params.has('ayuda')} />}
             </ReportMap>
           </div>
+          {focusedNeed && showAid && (
+            <section className="map-panel__aid-results" aria-labelledby="aid-matches-title">
+              <h2 className="panel__title" id="aid-matches-title">Centros con insumos coincidentes</h2>
+              <p className="field__hint">Las líneas punteadas muestran coincidencias de insumos. Confirma la recepción con el centro antes de coordinar una entrega.</p>
+              {params.has('ayuda') && <Link onClick={scrollToMap} to={`/mapa?red=${encodeURIComponent(focusedNeed.id)}`}>Ver todas las coincidencias en el mapa</Link>}
+              {connections.length ? <ul>
+                {connections.map(({ point, supplies }) => (
+                  <li key={point.id}>
+                    <Link onClick={scrollToMap} to={`/mapa?red=${encodeURIComponent(focusedNeed.id)}&ayuda=${encodeURIComponent(point.id)}`}>{point.name}</Link>
+                    <p>{supplies.map(supply => aidSupplyLabels[supply]).join(', ')}</p>
+                  </li>
+                ))}
+              </ul> : <p>No hay convocatorias con esos insumos en el directorio.</p>}
+            </section>
+          )}
           <section className="map-panel__legend" aria-labelledby="map-key-title">
             <h2 id="map-key-title" className="panel__title">Leyenda del mapa</h2>
             <ManabiCategoryLegend items={mapItems} showAid={showAid} />

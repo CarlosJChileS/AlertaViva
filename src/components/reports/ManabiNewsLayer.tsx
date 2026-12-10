@@ -3,6 +3,7 @@ import L, { type LatLngTuple, type Map as LeafletMap, type Point } from 'leaflet
 import { FeatureGroup, Marker, Polyline, Popup, useMapEvents } from 'react-leaflet'
 import type { ManabiNewsCategory, ManabiNewsItem } from '@/integrations/news/manabi'
 import { SourceMedia } from '@/components/media/SourceMedia'
+import { Link } from 'react-router-dom'
 
 export const newsCategoryLabels: Record<ManabiNewsCategory, string> = {
   rain: 'Lluvias',
@@ -140,6 +141,9 @@ function NewsDetails({ item, onShowGeometry }: { item: ManabiNewsItem; onShowGeo
           <strong>Necesidades documentadas</strong>
           <ul>{item.needs.map(need => <li key={need}>{need}</li>)}</ul>
         </div>
+      ) : null}
+      {item.requestedSupplies?.length ? (
+        <Link to={`/mapa?red=${encodeURIComponent(item.id)}`}>Ver centros que reciben estos insumos</Link>
       ) : null}
       <p>{item.canton} · {item.geometry ? 'Trazado de referencia' : 'Punto aproximado'}</p>
       {item.geometryNote && <p>{item.geometryNote}</p>}

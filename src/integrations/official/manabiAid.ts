@@ -1,4 +1,5 @@
 import type { SourceMediaLink } from '@/components/media/SourceMedia'
+import type { AidSupply } from './aidConnections'
 
 const nationalReport = 'https://www.gestionderiesgos.gob.ec/wp-content/uploads/2026/12/SitRep_No_135_Lluvias_29082026_al_09122026_17h00-rv.pdf'
 const donationReport = 'https://www.primicias.ec/sociedad/san-vicente-manabi-centros-acopio-donativos-afectados-damnificados-inundaciones-fenomeno-elnino-138808/'
@@ -15,6 +16,8 @@ type ManabiAidPoint = {
   reportedOn: string
   detail: string
   acceptedItems?: readonly string[]
+  supplies?: readonly AidSupply[]
+  recipientCanton?: string
   receptionThrough?: string
   media?: readonly SourceMediaLink[]
   sources: ReadonlyArray<{ label: string; url: string }>
@@ -78,6 +81,8 @@ export const manabiAidPoints: readonly ManabiAidPoint[] = [
     reportedOn: '2026-12-08',
     detail: 'La Prefectura publicó la recepción de donaciones para familias afectadas. La convocatoria consultada no especifica fecha de cierre.',
     acceptedItems: ['Agua para consumo humano', 'Alimentos no perecibles, enlatados y arroz', 'Ropa limpia y en buen estado'],
+    supplies: ['water', 'food', 'clothing'],
+    recipientCanton: 'san vicente',
     media: [{ label: 'Convocatoria de la Prefectura · Instagram', url: 'https://www.instagram.com/p/Dgk6kbpt9UR/', preview: 'post' }],
     sources: [
       { label: 'Publicación de la Prefectura · Instagram', url: 'https://www.instagram.com/p/Dgk6kbpt9UR/' },
@@ -95,6 +100,8 @@ export const manabiAidPoints: readonly ManabiAidPoint[] = [
     detail: 'Campaña de donación anunciada del 7 al 11 de diciembre de 2026, de 08:30 a 17:00.',
     receptionThrough: '2026-12-11',
     acceptedItems: ['Agua', 'Alimentos no perecibles', 'Ropa en buen estado', 'Artículos de primera necesidad'],
+    supplies: ['water', 'food', 'clothing'],
+    recipientCanton: 'san vicente',
     media: [{ label: 'Convocatoria de la Cámara de Comercio · Instagram', url: 'https://www.instagram.com/p/DglJl5QxCdg/', preview: 'post' }],
     sources: [
       { label: 'Convocatoria de la Cámara de Comercio · Instagram', url: 'https://www.instagram.com/p/DglJl5QxCdg/' },
@@ -112,6 +119,8 @@ export const manabiAidPoints: readonly ManabiAidPoint[] = [
     reportedOn: '2026-12-08',
     detail: 'Punto publicado para la campaña de ayuda a San Vicente. La organización anunció la recepción de colchones. Confirma la aceptación y el horario antes de llevar donaciones voluminosas.',
     acceptedItems: ['Colchones', 'Agua y alimentos no perecibles', 'Insumos de limpieza e higiene', 'Ropa en buen estado', 'Alimento para mascotas'],
+    supplies: ['mattresses', 'water', 'food', 'hygiene', 'clothing', 'animal_aid'],
+    recipientCanton: 'san vicente',
     media: [{ label: 'Reportaje sobre la campaña de The Social Project · Expedientes', url: 'https://expedientes.ec/ciudadanos-familias-y-negocios-de-guayaquil-impulsan-colectas-para-los-damnificados-por-las-inundaciones-en-san-vicente/' }],
     sources: [
       { label: 'Primicias · convocatoria y puntos de The Social Project', url: donationReport },
@@ -128,6 +137,7 @@ export const manabiAidPoints: readonly ManabiAidPoint[] = [
     reportedOn: '2026-12-08',
     detail: 'Punto de acopio anunciado por el núcleo de Manabí para las familias y los animales afectados por las lluvias.',
     acceptedItems: ['Agua embotellada y alimentos no perecibles', 'Artículos de higiene personal y pañales', 'Ropa y cobijas en buen estado', 'Productos de limpieza', 'Alimentos para animales'],
+    supplies: ['water', 'food', 'hygiene', 'clothing', 'animal_aid'],
     media: [{ label: 'Convocatoria de la Casa de la Cultura · Instagram', url: 'https://www.instagram.com/p/DgnaNSCIHVP/', preview: 'post' }],
     sources: [
       { label: 'Convocatoria de la Casa de la Cultura · Instagram', url: 'https://www.instagram.com/p/DgnaNSCIHVP/' },

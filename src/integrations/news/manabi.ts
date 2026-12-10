@@ -1,4 +1,5 @@
 import type { SourceMediaLink } from '@/components/media/SourceMedia'
+import type { AidSupply } from '../official/aidConnections'
 
 export type ManabiNewsCategory = 'rain' | 'bridge' | 'road' | 'flood' | 'overflow' | 'landslide' | 'river' | 'watch' | 'aidGap' | 'service' | 'coast' | 'earthquake' | 'other'
 
@@ -20,6 +21,8 @@ export type ManabiNewsItem = {
   origin?: 'official' | 'community' | 'request'
   media?: readonly SourceMediaLink[]
   needs?: readonly string[]
+  requestedSupplies?: readonly AidSupply[]
+  aidCanton?: string
   sources: Array<{ label: string; url: string }>
 }
 

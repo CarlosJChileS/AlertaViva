@@ -29,7 +29,7 @@ test('default map shows colored monitoring categories and dated sources', async 
   await expect(page.getByRole('checkbox', { name: 'Crecidas, sectores en seguimiento y acceso a ayuda' })).toBeChecked()
   await expect(page.getByRole('checkbox', { name: /Zonas susceptibles a inundaciones/ })).toBeChecked()
   await page.getByText(/Consultar seguimiento y solicitudes de ayuda/).click()
-  await expect(page.getByText('Salinas pidió ayuda tras el aluvión', { exact: true }).first()).toBeVisible()
+  await expect(page.locator('strong').filter({ hasText: /^Salinas pidió ayuda tras el aluvión$/ })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Ver fotos publicadas por El Comercio' })).toHaveAttribute('href', /elcomercio.com/)
 })
 
@@ -88,6 +88,25 @@ test('map renders referenced road geometry from a news link', async ({ page }) =
   await page.goto('/mapa?incidente=canoa-san-vicente-road-works-2026-12-10')
   const region = page.getByRole('region', { name: 'Mapa de reportes ciudadanos' })
   await expect(region.locator('path.news-route--canoa-san-vicente-road-works-2026-12-10')).toBeVisible()
+})
+
+test('map connects needs only to centers that announced the supplies and serve the area', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-10T16:00:00Z'))
+  await page.goto('/mapa')
+  const select = page.getByLabel('Conectar comunidad con centros de acopio')
+  await select.selectOption('salinas-solicita-ayuda-09-dic')
+  const region = page.getByRole('region', { name: 'Centros con insumos coincidentes' })
+  await expect(region.getByText('Colchones, Agua', { exact: true })).toBeVisible()
+  await expect(page.locator('path.aid-connection')).toHaveCount(4)
+  await expect(page.locator('path.aid-connection').first()).toBeVisible()
+  await expect(region.getByText('Unidad Educativa Eloy Alfaro')).toHaveCount(0)
+  await region.getByRole('link', { name: 'The Social Project · Frigo Romero' }).click()
+  await expect(page.locator('.leaflet-popup-content').getByText('Colchones', { exact: true })).toBeVisible()
+
+  await select.selectOption('tosagua-comunidades-necesidades-09-dic')
+  await expect(region.getByRole('link', { name: /Casa de la Cultura/ })).toBeVisible()
+  await expect(region.getByRole('link', { name: /Frigo Romero/ })).toHaveCount(0)
+  await expect(page.locator('path.aid-connection')).toHaveCount(1)
 })
 
 test('aid distinguishes community needs from supplies accepted by donation centers', async ({ page }) => {
