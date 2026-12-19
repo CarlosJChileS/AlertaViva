@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowDownRight, ArrowRight, Crosshair, HandHeart, House, MapPin, Newspaper, PackageOpen, Phone } from 'lucide-react'
+import { ArrowDownRight, ArrowRight, Crosshair, HandHeart, House, MapPin, Newspaper, PackageOpen, Phone, Route, ShieldCheck } from 'lucide-react'
 import { latLng } from 'leaflet'
 import {
   listReports,
@@ -30,6 +30,8 @@ const helpLinks = [
   { title: 'Encontrar refugio', description: 'Ubicación y estado reportado', to: '/ayuda?tipo=shelter#puntos-de-ayuda', Icon: House },
   { title: 'Qué hace falta', description: 'Pedidos abiertos para ofrecer ayuda', to: '/ayuda#solicitudes-de-ayuda', Icon: HandHeart },
   { title: 'Dónde donar', description: 'Insumos, puntos y horarios', to: '/ayuda?tipo=donation#puntos-de-ayuda', Icon: PackageOpen },
+  { title: 'Estado de las vías', description: 'Cierres y restricciones de tránsito', to: '/vias', Icon: Route },
+  { title: 'Guía de prevención', description: 'Prepárate según el riesgo de tu zona', to: '/prevencion', Icon: ShieldCheck },
 ]
 
 export function HomePage() {
@@ -102,7 +104,7 @@ export function HomePage() {
       <section className="home-hero" aria-labelledby="home-brand">
         <div className="home-hero__content">
           <p className="home-hero__location"><MapPin size={16} aria-hidden="true" /> Ecuador</p>
-          <h1 id="home-brand">Inundaciones y emergencias en Ecuador</h1>
+          <h1 id="home-brand">Alertas y emergencias en Ecuador</h1>
           <p>Busca alertas por provincia, ubica refugios y consulta qué ayuda necesita cada comunidad.</p>
           <div className="button-row home-hero__actions">
             <Link className="button home-hero__primary" to="/mapa?provincia=ecuador">Explorar Ecuador <ArrowRight size={17} aria-hidden="true" /></Link>

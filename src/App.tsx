@@ -9,6 +9,8 @@ import '@/styles/app.css'
 const HomePage = lazy(() => import('@/pages/HomePage').then((module) => ({ default: module.HomePage })))
 const MapPage = lazy(() => import('@/pages/MapPage').then((module) => ({ default: module.MapPage })))
 const NewsPage = lazy(() => import('@/pages/NewsPage').then((module) => ({ default: module.NewsPage })))
+const RoadStatusPage = lazy(() => import('@/pages/RoadStatusPage').then((module) => ({ default: module.RoadStatusPage })))
+const PreventionPage = lazy(() => import('@/pages/PreventionPage').then((module) => ({ default: module.PreventionPage })))
 const ReportPage = lazy(() => import('@/pages/ReportPage').then((module) => ({ default: module.ReportPage })))
 const HelpPage = lazy(() => import('@/pages/HelpPage').then((module) => ({ default: module.HelpPage })))
 const ProfilePage = lazy(() => import('@/pages/ProfilePage').then((module) => ({ default: module.ProfilePage })))
@@ -75,6 +77,8 @@ export default function App() {
         <Route index element={<HomePage key={sessionIdentity} />} />
         <Route path="mapa" element={<MapPage key={sessionIdentity} />} />
         <Route path="noticias" element={<NewsPage />} />
+        <Route path="vias" element={<RoadStatusPage />} />
+        <Route path="prevencion" element={<PreventionPage />} />
         <Route path="reportar" element={<ReportPage key={sessionIdentity} />} />
         <Route path="ayuda" element={<HelpPage key={sessionIdentity} />} />
         <Route path="perfil" element={<ProfilePage />} />

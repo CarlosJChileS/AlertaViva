@@ -224,6 +224,7 @@ export function HelpPage() {
       <section className="section page-intro help-page__intro">
         <span className="page-intro__icon"><HandHeart size={24} aria-hidden="true" /></span>
         <h1 className="section__title">Ayuda humanitaria</h1>
+        <Link to="/prevencion">Consultar la guía de prevención</Link>
         <p className="section__subtitle">
           Encuentra dónde llevar donaciones y qué necesitan las comunidades.
         </p>

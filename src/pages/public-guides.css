@@ -1,0 +1,45 @@
+.public-guide {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.public-guide__hero,
+.public-guide__card {
+  border: 1px solid var(--border, #c8d9da);
+  border-radius: 1rem;
+  padding: clamp(1rem, 3vw, 1.7rem);
+  background: var(--surface, Canvas);
+}
+
+.public-guide__hero {
+  border-inline-start: .35rem solid #16857d;
+}
+
+.public-guide h1,
+.public-guide h2,
+.public-guide h3 {
+  margin: 0 0 .45rem;
+}
+
+.public-guide p {
+  margin: .45rem 0 .85rem;
+}
+
+.public-guide__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16.5rem), 1fr));
+  gap: .8rem;
+  padding: 0;
+  list-style: none;
+}
+
+.public-guide__links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .75rem;
+}
+
+.public-guide__note {
+  font-size: .875rem;
+}

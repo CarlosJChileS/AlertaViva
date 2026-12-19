@@ -188,6 +188,7 @@ export function MapPage() {
           <p className="section__subtitle">Explora las 24 provincias. Usa las capas para consultar afectaciones y ayuda documentada.</p>
         </div>
         <div className="button-row map-panel__actions">
+          <Link className="button button--secondary" to="/vias">Estado de las vías</Link>
           <button type="button" className="button button--primary" disabled={locating} onClick={() => locate(() => {
             setParams({})
             scrollToMap()

@@ -1,5 +1,22 @@
 import { expect, test } from '@playwright/test'
 
+test('road guidance distinguishes dated findings and links to the mapped incident', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('link', { name: /Estado de las vías/ }).click()
+  await expect(page.getByRole('heading', { name: 'Estado de las vías' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Consultar vías en ECU 911' }))
+    .toHaveAttribute('href', 'https://www.ecu911.gob.ec/consulta-de-vias/')
+  const manta = page.getByRole('region', { name: 'Nueve avisos viales de Manta' })
+  await expect(manta.getByRole('listitem')).toHaveCount(9)
+  await expect(manta.getByText('Aviso sin corroboración independiente')).toHaveCount(5)
+  await manta.getByRole('link', { name: 'Ver en el mapa' }).click()
+  await expect(page).toHaveURL(/incidente=manta-barbasquillo-socavon-2026-12-18/)
+  await expect(page.getByRole('heading', { name: 'Mapa de alertas' })).toBeVisible()
+  await page.goto('/prevencion')
+  await expect(page.getByRole('heading', { name: 'Prevención y emergencias en Ecuador' })).toBeVisible()
+  await expect(page.getByRole('link', { name: /llamar al 911/ })).toHaveAttribute('href', 'tel:911')
+})
+
 test('public landing page loads and exposes core navigation', async ({ page }) => {
   const pageErrors: string[] = []
   page.on('pageerror', error => pageErrors.push(error.message))
