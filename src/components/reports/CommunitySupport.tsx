@@ -1,14 +1,14 @@
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { HandHeart, MapPin, Phone, Search } from 'lucide-react'
-import { searchText } from '@/integrations/ecuador'
+import { provinces, searchText } from '@/integrations/ecuador'
 import { campaignCategories, manabiCampaigns, type CampaignCategory } from '@/integrations/official/manabiCampaigns'
 import { ecuadorAidServices } from '@/integrations/official/ecuadorAidServices'
 import { AidDirections } from './AidDirections'
 
 const reportDate = new Intl.DateTimeFormat('es-EC', { dateStyle: 'long', timeZone: 'UTC' })
 const campaigns = [...manabiCampaigns, ...ecuadorAidServices]
-const coverage = Array.from(new Set(campaigns.map(campaign => campaign.province ?? 'Manabí'))).sort((left, right) => left.localeCompare(right, 'es'))
+const matchesArea = (area: string, filter: string) => !filter || area === filter || area === 'Ecuador'
 
 export function CommunitySupport() {
   const [params, setParams] = useSearchParams()
@@ -20,14 +20,14 @@ export function CommunitySupport() {
   const results = campaigns.filter(campaign => {
     const area = campaign.province ?? 'Manabí'
     const text = searchText([campaign.name, campaign.location, campaign.details, area, campaignCategories[campaign.category]].join(' '))
-    return (!category || campaign.category === category) && (!province || area === province) && terms.every(term => text.includes(term))
+    return (!category || campaign.category === category) && matchesArea(area, province) && terms.every(term => text.includes(term))
   })
   const updateFilter = (key: 'apoyo' | 'zona', value: string) => {
     const next = new URLSearchParams(params)
     if (value) next.set(key, value)
     else next.delete(key)
     if (key === 'zona' && value && category && !campaigns.some(campaign =>
-      campaign.category === category && (campaign.province ?? 'Manabí') === value,
+      campaign.category === category && matchesArea(campaign.province ?? 'Manabí', value),
     )) next.delete('apoyo')
     setParams(next, { replace: true, preventScrollReset: true })
   }
@@ -48,8 +48,9 @@ export function CommunitySupport() {
       <label className="field">
         <span className="field__label"><MapPin size={16} aria-hidden="true" /> Provincia o cobertura</span>
         <select className="select" value={province} onChange={event => updateFilter('zona', event.target.value)}>
-          <option value="">Todas las zonas con servicios</option>
-          {coverage.map(area => <option value={area} key={area}>{area === 'Ecuador' ? 'Todo el país' : area}</option>)}
+          <option value="">Todas las zonas</option>
+          <option value="Ecuador">Canales de cobertura nacional</option>
+          {provinces.map(({ name }) => <option key={name}>{name}</option>)}
         </select>
       </label>
       <label className="field">

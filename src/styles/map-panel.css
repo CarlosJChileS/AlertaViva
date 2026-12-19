@@ -176,7 +176,8 @@
   border-radius: 50%;
   border: 1px solid white;
 }
-.road-reference-marker span {
+.road-reference-marker span,
+.shelter-reference-marker span {
   display: grid;
   place-items: center;
   height: 100%;
@@ -186,4 +187,8 @@
   border-radius: .5rem;
   font-weight: 700;
   box-shadow: 0 2px 6px #0005;
+}
+
+.shelter-reference-marker span {
+  background: #1e40af;
 }

@@ -121,7 +121,14 @@ export function NewsPage() {
     .sort((left, right) => categoryLabels[left].localeCompare(categoryLabels[right], 'es'))
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState<ManabiNewsCategory | ''>('')
-  const [province, setProvince] = useState('')
+  const requestedProvince = params.get('provincia')
+  const province = provinces.find(({ name }) => name === requestedProvince)?.name ?? ''
+  function setProvince(value: string) {
+    const next = new URLSearchParams(params)
+    if (value) next.set('provincia', value)
+    else next.delete('provincia')
+    setParams(next, { replace: true, preventScrollReset: true })
+  }
   const [recent, setRecent] = useState(false)
   const { position, locating, locationError, locate, removeLocation } = useDeviceLocation()
   const today = isoDate.format(new Date())

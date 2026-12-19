@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { HandHeart, MapPin, Newspaper, PackageOpen, Search, TentTree } from 'lucide-react'
 import {
   createNeed,
@@ -63,6 +63,7 @@ function AmountForm({ action, unit, maximum, disabled, onSubmit }: {
 
 export function HelpPage() {
   const { hash } = useLocation()
+  const [params] = useSearchParams()
   const publishedNews = usePublishedNews()
   const updates = [...documentedNeeds, ...publishedNews.filter(isAidNews)]
     .sort((left, right) => publishedDate(right.publishedAt).getTime() - publishedDate(left.publishedAt).getTime()).slice(0, 3)
@@ -94,7 +95,7 @@ export function HelpPage() {
   const [pickingLocation, setPickingLocation] = useState(false)
   const [city, setCity] = useState('')
   const [region, setRegion] = useState('')
-  const [needsProvince, setNeedsProvince] = useState('')
+  const [needsProvince, setNeedsProvince] = useState<string>(() => provinces.find(({ name }) => name === params.get('zona'))?.name ?? '')
   const [needsSearch, setNeedsSearch] = useState('')
   const terms = searchText(needsSearch).split(/\s+/).filter(Boolean)
   const visibleNeeds = needs.filter(need => (!needsProvince || searchText(need.region ?? '') === searchText(needsProvince)) &&

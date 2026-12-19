@@ -1,5 +1,21 @@
 import { expect, test } from '@playwright/test'
 
+test('province entry links connect national sections and show dated shelter references', async ({ page }) => {
+  await page.goto('/')
+  const selector = page.getByRole('region', { name: 'Consulta por provincia' })
+  await expect(selector.getByRole('option')).toHaveCount(25)
+  await selector.getByLabel('Elige una provincia de Ecuador').selectOption('Galápagos')
+  await expect(selector.getByRole('link', { name: 'Vías', exact: true })).toHaveAttribute('href', '/vias?provincia=Gal%C3%A1pagos')
+  await expect(selector.getByRole('link', { name: 'Noticias', exact: true })).toHaveAttribute('href', '/noticias?provincia=Gal%C3%A1pagos')
+  await expect(selector.getByRole('link', { name: 'Reportar', exact: true })).toHaveAttribute('href', '/reportar?provincia=Gal%C3%A1pagos')
+  await selector.getByRole('link', { name: 'Refugios', exact: true }).click()
+  await expect(page.getByText('Unidad Educativa Miguel Ángel Cazares', { exact: true })).toBeVisible()
+  await expect(page.getByText('3 puntos encontrados', { exact: true })).toBeVisible()
+  await page.getByRole('link', { name: 'Ver referencia provincial' }).first().click()
+  await page.getByTitle('Galápagos · 3 alojamientos documentados').click()
+  await expect(page.locator('.leaflet-popup').getByText(/Confirma la apertura y el cupo/)).toBeVisible()
+})
+
 test('roads map shows located incidents and provincial notices with sources', async ({ page }) => {
   await page.goto('/mapa?capa=vias&provincia=Bol%C3%ADvar')
   await expect(page.getByRole('button', { name: 'Vías y puentes' })).toHaveAttribute('aria-pressed', 'true')

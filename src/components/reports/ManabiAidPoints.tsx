@@ -3,6 +3,7 @@ import { divIcon, type Marker as LeafletMarker } from 'leaflet'
 import { Marker, Popup, useMap } from 'react-leaflet'
 import { Link, useSearchParams } from 'react-router-dom'
 import { manabiAidPoints, manabiAidSourcesReviewedOn } from '@/integrations/official/manabiAid'
+import { nationalShelterCut, nationalShelterReferences, nationalShelterSources, shelterSourceFor } from '@/integrations/official/nationalShelters'
 import { SourceMedia } from '@/components/media/SourceMedia'
 import { MapPin, Search, TentTree } from 'lucide-react'
 import { provinces } from '@/integrations/ecuador'
@@ -98,8 +99,31 @@ function AidMarker({ point, selected }: { point: AidPoint; selected: boolean }) 
 export function ManabiAidLayer({ followLink = false, province }: { followLink?: boolean; province?: string }) {
   const [params] = useSearchParams()
   const pointId = followLink && !params.get('incidente') ? params.get('ayuda') : null
-  return manabiAidPoints.filter(point => !province || (point.province ?? 'Manabí') === province || point.id === pointId)
-    .map(point => <AidMarker key={point.id} point={point} selected={point.id === pointId} />)
+  return <>
+    {manabiAidPoints.filter(point => !province || (point.province ?? 'Manabí') === province || point.id === pointId)
+      .map(point => <AidMarker key={point.id} point={point} selected={point.id === pointId} />)}
+    {followLink && provinces.filter(area => !province || area.name === province).map(area => {
+      const references = nationalShelterReferences.filter(([name]) => name === area.name)
+      if (!references.length) return null
+      const title = `${area.name} · ${references.length} alojamientos documentados`
+      return (
+        <Marker key={area.name} position={[area.latitude, area.longitude]} title={title} alt={title}
+          icon={divIcon({
+            className: 'shelter-reference-marker',
+            html: `<span aria-hidden="true">+ ${references.length}</span>`,
+            iconSize: [46, 28], iconAnchor: [23, 14], popupAnchor: [0, -15],
+          })}>
+          <Popup maxWidth={260} maxHeight={220}>
+            <strong>{title}</strong>
+            <p>Referencia provincial en {area.city}. Los destinos individuales requieren confirmar su ubicación.</p>
+            <p>Corte de Gestión de Riesgos: {nationalShelterCut}. Confirma la apertura y el cupo.</p>
+            <ul>{references.map(([, canton, name]) => <li key={name}>{name} · {canton}</li>)}</ul>
+            <Link to={`/ayuda?${new URLSearchParams({ zona: area.name, tipo: 'shelter' })}#puntos-de-ayuda`}>Ver los refugios de {area.name}</Link>
+          </Popup>
+        </Marker>
+      )
+    })}
+  </>
 }
 
 const normalizeSearch = (value: string) => value.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim()
@@ -109,7 +133,7 @@ export function ManabiAidIndex({ expanded = false }: { expanded?: boolean }) {
   const [params, setParams] = useSearchParams()
   const requestedKind = params.get('tipo')
   const kind = requestedKind === 'shelter' || requestedKind === 'donation' ? requestedKind : ''
-  const [provinceFilter, setProvinceFilter] = useState('')
+  const provinceFilter = params.get('zona') ?? params.get('provincia') ?? ''
   const terms = normalizeSearch(search).split(/\s+/).filter(Boolean)
     .map(term => term === 'viveres' ? 'alimentos' : term)
   const points = manabiAidPoints.filter(point => {
@@ -119,10 +143,13 @@ export function ManabiAidIndex({ expanded = false }: { expanded?: boolean }) {
     const searchable = normalizeSearch([point.name, point.location, province, ...(point.acceptedItems ?? [])].join(' '))
     return terms.every(term => searchable.includes(term))
   })
+  const references = kind === 'donation' ? [] : nationalShelterReferences.filter(([province, canton, name]) =>
+    (!provinceFilter || provinceFilter === province) && terms.every(term => normalizeSearch(`${province} ${canton} ${name}`).includes(term)))
+  const count = points.length + references.length
 
   return (
     <details className="news-index" id="puntos-de-ayuda" open={expanded || undefined}>
-      <summary>Refugios y acopios documentados ({manabiAidPoints.length})</summary>
+      <summary>Refugios y acopios documentados ({manabiAidPoints.length + nationalShelterReferences.length})</summary>
       <div className="aid-directory__filters" role="search" aria-label="Directorio de ayuda">
         <label className="field">
           <span className="field__label"><Search size={16} aria-hidden="true" /> Buscar por insumo o lugar</span>
@@ -144,16 +171,38 @@ export function ManabiAidIndex({ expanded = false }: { expanded?: boolean }) {
         </label>
         <label className="field">
           <span className="field__label"><MapPin size={16} aria-hidden="true" /> Provincia del refugio o acopio</span>
-          <select className="select" value={provinceFilter} onChange={event => setProvinceFilter(event.target.value)}>
+          <select className="select" value={provinceFilter} onChange={event => {
+            const next = new URLSearchParams(params)
+            if (event.target.value) next.set('zona', event.target.value)
+            else if (params.has('provincia')) next.set('zona', '')
+            else next.delete('zona')
+            setParams(next, { replace: true, preventScrollReset: true })
+          }}>
             <option value="">Todas las provincias</option>
             {provinces.map(({ name }) => <option key={name}>{name}</option>)}
           </select>
         </label>
       </div>
       <p className="aid-directory__results field__hint" role="status">
-        {points.length ? `${points.length} ${points.length === 1 ? 'punto encontrado' : 'puntos encontrados'}` : 'No encontramos puntos que coincidan con tu búsqueda.'}
+        {count ? `${count} ${count === 1 ? 'punto encontrado' : 'puntos encontrados'}` : 'No encontramos puntos documentados para esta búsqueda.'}
       </p>
-      <ul>{points.map(point => <li key={point.id}><AidPointDetails point={point} inlineMedia={expanded} showMapLink /></li>)}</ul>
+      {expanded && <p className="field__hint"><a href={nationalShelterSources.contacts} target="_blank" rel="noreferrer">Consultar a Gestión de Riesgos por zona</a>{' · '}<a href="https://www.trabajo.gob.ec/derechos-con-dignidad-2026/" target="_blank" rel="noreferrer">Directorio nacional de centros de acopio</a></p>}
+      <ul>
+        {points.map(point => <li key={point.id}><AidPointDetails point={point} inlineMedia={expanded} showMapLink /></li>)}
+        {references.map(([province, canton, name]) => (
+          <li key={name}>
+            <div className="stack">
+              <strong>{name}</strong>
+              <p>{province} · {canton}</p>
+              <p>Alojamiento registrado como abierto al corte del {nationalShelterCut}. Confirma que siga recibiendo familias, su cupo y su dirección exacta.</p>
+              <div className="button-row">
+                <Link to={`/mapa?${new URLSearchParams({ provincia: province })}`}>Ver referencia provincial</Link>
+                <a href={shelterSourceFor(province)} target="_blank" rel="noreferrer">Informe 153 de Gestión de Riesgos</a>
+              </div>
+            </div>
+          </li>
+        ))}
+      </ul>
       {expanded && kind !== 'donation' && (!provinceFilter || provinceFilter === 'Manabí') && (
         <aside className="aid-directory__verification" aria-labelledby="refugios-en-revision">
           <h3 id="refugios-en-revision">Refugios de Manta por confirmar</h3>

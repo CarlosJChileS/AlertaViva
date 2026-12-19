@@ -23,6 +23,7 @@ import { usePublishedNews } from '@/integrations/news/usePublishedNews'
 import { manabiAidPoints } from '@/integrations/official/manabiAid'
 import { useDeviceLocation } from '@/integrations/useDeviceLocation'
 import { usePendingAid } from '@/components/reports/usePendingAid'
+import { provinces } from '@/integrations/ecuador'
 
 const dateLabel = new Intl.DateTimeFormat('es-EC', { day: 'numeric', month: 'short', timeZone: 'America/Guayaquil' })
 const priorityShelters = manabiAidPoints.filter(point => point.kind === 'shelter' && !point.evacuated).slice(0, 3)
@@ -36,6 +37,8 @@ const helpLinks = [
 
 export function HomePage() {
   const published = usePublishedNews()
+  const [selectedProvince, setSelectedProvince] = useState('')
+  const provinceQuery = encodeURIComponent(selectedProvince)
   const { position, locating, locationError, locate, removeLocation } = useDeviceLocation()
   const pendingAid = usePendingAid()
   const mapItems = useMemo(() => [...manabiCatalog, ...published], [published])
@@ -128,6 +131,26 @@ export function HomePage() {
           </Link>
         ))}
       </nav>
+      <section className="home-province" aria-labelledby="home-province-title">
+        <h2 id="home-province-title" className="section__title">Consulta por provincia</h2>
+        <label className="field">
+          <span className="field__label">Elige una provincia de Ecuador</span>
+          <select className="select" value={selectedProvince} onChange={event => setSelectedProvince(event.target.value)}>
+            <option value="">Todo Ecuador</option>
+            {provinces.map(({ name }) => <option key={name}>{name}</option>)}
+          </select>
+        </label>
+        <div className="button-row">
+          <Link className="button button--secondary" to={`/mapa?provincia=${provinceQuery || 'ecuador'}`}>Mapa</Link>
+          <Link className="button button--secondary" to={`/ayuda?tipo=shelter&zona=${provinceQuery}#puntos-de-ayuda`}>Refugios</Link>
+          <Link className="button button--secondary" to={`/ayuda?tipo=donation&zona=${provinceQuery}#puntos-de-ayuda`}>Acopios</Link>
+          <Link className="button button--secondary" to={`/ayuda?zona=${provinceQuery}#apoyo-comunitario`}>Servicios y apoyo</Link>
+          <Link className="button button--secondary" to={`/ayuda?zona=${provinceQuery}#solicitudes-de-ayuda`}>Solicitudes abiertas</Link>
+          <Link className="button button--secondary" to={`/noticias?provincia=${provinceQuery}`}>Noticias</Link>
+          <Link className="button button--secondary" to={`/vias?provincia=${provinceQuery}`}>Vías</Link>
+          <Link className="button button--secondary" to={`/reportar?provincia=${provinceQuery}`}>Reportar</Link>
+        </div>
+      </section>
 
       <div className="home-monitoring">
         <section className="section home-map" aria-labelledby="home-map-title">

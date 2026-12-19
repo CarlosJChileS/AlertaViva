@@ -30,7 +30,7 @@ export function ReportPage() {
   const [category, setCategory] = useState<ReportCategory>(() => reportCategories.find(value => value === params.get('categoria')) ?? 'flood')
   const [severity, setSeverity] = useState<ReportSeverity>('medium')
   const [description, setDescription] = useState('')
-  const [region, setRegion] = useState('')
+  const [region, setRegion] = useState<string>(() => provinces.find(({ name }) => name === params.get('provincia'))?.name ?? '')
   const [city, setCity] = useState('')
   const [latitude, setLatitude] = useState<number | null>(null)
   const [longitude, setLongitude] = useState<number | null>(null)

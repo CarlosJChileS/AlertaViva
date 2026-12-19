@@ -1,12 +1,13 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { provinces, searchText } from '@/integrations/ecuador'
 import { mantaRoads, nationalRoads, roadSources, roadStatuses } from '@/integrations/nationalRoads'
 import './public-guides.css'
 
 const ecu911 = 'https://www.ecu911.gob.ec/consulta-de-vias/'
 export function RoadStatusPage() {
-  const [province, setProvince] = useState('')
+  const [params, setParams] = useSearchParams()
+  const province = provinces.find(({ name }) => name === params.get('provincia'))?.name ?? ''
   const [status, setStatus] = useState('')
   const [query, setQuery] = useState('')
   const terms = searchText(query).split(/\s+/).filter(Boolean)
@@ -37,7 +38,9 @@ export function RoadStatusPage() {
             <input className="input" type="search" value={query} placeholder="Alóag, E25, Briceño…" onChange={event => setQuery(event.target.value)} />
           </label>
           <label>Provincia
-            <select className="select" value={province} onChange={event => setProvince(event.target.value)}>
+            <select className="select" value={province} onChange={event => {
+              setParams(event.target.value ? { provincia: event.target.value } : {}, { replace: true, preventScrollReset: true })
+            }}>
               <option value="">Todas las provincias</option>
               {provinces.map(({ name }) => <option key={name}>{name}</option>)}
             </select>

@@ -2,6 +2,23 @@ import type { Campaign } from './manabiCampaigns'
 
 export const ecuadorAidServices: Campaign[] = [
   {
+    category: 'services', province: 'Ecuador', name: 'Gestión de Riesgos · contactos por zona',
+    details: 'Consulta qué coordinación atiende tu cantón para confirmar refugios y obtener información de asistencia. Si existe peligro inmediato, llama al 911.',
+    source: { label: 'Gestión de Riesgos · Directorio oficial de contactos', url: 'https://www.gestionderiesgos.gob.ec/contactos/' },
+  },
+  {
+    category: 'services', province: 'Ecuador', name: 'Citas en centros de salud del MSP',
+    details: 'Para atención programada en centros de salud del Ministerio, llama al 171 y elige la opción 1.',
+    publicPhone: '171',
+    source: { label: 'Ministerio de Salud Pública · Agendamiento de citas', url: 'https://www.salud.gob.ec/agendamiento-de-citas-medicas/' },
+  },
+  {
+    category: 'utilities', province: 'Ecuador', name: 'Reclamos eléctricos en zonas atendidas por CNEL EP',
+    details: 'Si tu proveedor es CNEL EP, puedes reportar el problema al centro de contacto. En zonas atendidas por otra empresa, usa el canal que figura en tu planilla.',
+    publicPhone: '1800263537',
+    source: { label: 'CNEL EP · Canales oficiales de atención', url: 'https://www.cnelep.gob.ec/contactenos/' },
+  },
+  {
     category: 'coordination', province: 'Guayas', name: 'Manta nos necesita',
     location: 'Guayaquil · recogida en un punto acordado',
     details: 'El carrusel solicita jabón, cepillos y pasta dental, toallas sanitarias, pañitos húmedos, papel higiénico, gel antibacterial, champú pequeño, pañales infantiles y para adultos y cremas protectoras con óxido de zinc. También pide repelentes, mosquiteros, guantes, bolsas resistentes, linternas y pilas. Para perros y gatos solicita alimento seco y húmedo, mantas, toallas limpias, correas, arneses y comederos. Los insumos veterinarios se coordinan previamente.',
