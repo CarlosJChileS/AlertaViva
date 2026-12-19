@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { ArrowDown, CalendarDays, Droplets, ExternalLink, Filter, MapPin, Newspaper, Search, X } from 'lucide-react'
 import type { ManabiNewsCategory, ManabiNewsItem } from '@/integrations/news/manabi'
 import { manabiCatalog } from '@/integrations/manabiCatalog'
@@ -8,6 +8,7 @@ import { AidSituation } from '@/components/reports/AidSituation'
 import { usePublishedNews } from '@/integrations/news/usePublishedNews'
 import { provinces, searchText } from '@/integrations/ecuador'
 import { provincialBriefs, type ProvincialBrief } from '@/integrations/news/provincialBriefs'
+import { isAidNews } from '@/integrations/news/aidNews'
 
 type NewsEntry = ManabiNewsItem | ProvincialBrief
 const newsBatchSize = 12
@@ -97,11 +98,14 @@ function NewsResults({ items, today }: { items: NewsEntry[]; today: string }) {
 }
 
 export function NewsPage() {
+  const [params, setParams] = useSearchParams()
+  const aidOnly = params.get('tema') === 'ayuda'
   const published = usePublishedNews()
   const items = useMemo(() => [...manabiCatalog, ...published, ...provincialBriefs].sort(
     (left, right) => dateTime(right.publishedAt).getTime() - dateTime(left.publishedAt).getTime(),
   ), [published])
-  const categories = Array.from(new Set(items.map(({ category }) => category)))
+  const scopedItems = aidOnly ? items.filter(isAidNews) : items
+  const categories = Array.from(new Set(scopedItems.map(({ category }) => category)))
     .sort((left, right) => categoryLabels[left].localeCompare(categoryLabels[right], 'es'))
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState<ManabiNewsCategory | ''>('')
@@ -110,7 +114,7 @@ export function NewsPage() {
   const today = isoDate.format(new Date())
   const cutoff = Date.now() - 7 * 24 * 60 * 60 * 1000
   const terms = searchText(search).split(/\s+/).filter(Boolean)
-  const filtered = items.filter(item => (!category || item.category === category) &&
+  const filtered = scopedItems.filter(item => (!category || item.category === category) &&
     (!province || (item.province ?? 'Manabí') === province) &&
     (!recent || dateTime(item.publishedAt).getTime() >= cutoff) &&
     terms.every(term => searchText(`${item.title} ${item.canton} ${item.province ?? 'Manabí'} ${item.summary}`).includes(term)))
@@ -119,9 +123,16 @@ export function NewsPage() {
     <div className="page news-page">
       <section className="section page-intro">
         <span className="page-intro__icon"><Newspaper aria-hidden="true" size={24} /></span>
-        <h1 className="section__title">Noticias de Ecuador</h1>
-        <p className="section__subtitle">Busca publicaciones verificadas, lluvias, cierres viales y necesidades de ayuda.</p>
+        <h1 className="section__title">{aidOnly ? 'Noticias de ayuda' : 'Noticias de Ecuador'}</h1>
+        <p className="section__subtitle">{aidOnly ? 'Sigue las necesidades documentadas y las entregas de asistencia.' : 'Busca publicaciones verificadas, lluvias, cierres viales y necesidades de ayuda.'}</p>
         <div className="button-row">
+          <button type="button" className="button button--secondary" aria-pressed={aidOnly} onClick={() => {
+            const next = new URLSearchParams(params)
+            if (aidOnly) next.delete('tema')
+            else next.set('tema', 'ayuda')
+            setCategory('')
+            setParams(next)
+          }}>{aidOnly ? 'Ver todas las noticias' : 'Noticias de ayuda'}</button>
           <Link className="button button--secondary" to="/mapa?provincia=ecuador"><MapPin aria-hidden="true" size={16} /> Ver mapa nacional</Link>
           <a className="button button--secondary" href="https://www.gestionderiesgos.gob.ec/sitrep-eventos-de-lluvias-por-alerta-roja/" target="_blank" rel="noreferrer"><ExternalLink aria-hidden="true" size={16} /> Informes de Gestión de Riesgos</a>
         </div>
@@ -157,7 +168,7 @@ export function NewsPage() {
           }}><X aria-hidden="true" size={17} /> Limpiar filtros</button>}
         </div>
       </div>
-      <NewsResults key={JSON.stringify([terms, category, province, recent])} items={filtered} today={today} />
+      <NewsResults key={JSON.stringify([aidOnly, terms, category, province, recent])} items={filtered} today={today} />
     </div>
   )
 }

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { HandHeart, MapPin, PackageOpen, Search } from 'lucide-react'
+import { HandHeart, MapPin, Newspaper, PackageOpen, Search, TentTree } from 'lucide-react'
 import {
   createNeed,
   getProfile,
@@ -22,10 +22,14 @@ import { CommunitySupport } from '@/components/reports/CommunitySupport'
 import { ManabiAidIndex } from '@/components/reports/ManabiAidPoints'
 import { ManabiNewsIndex } from '@/components/reports/ManabiNewsLayer'
 import { manabiCatalog } from '@/integrations/manabiCatalog'
+import { isAidNews } from '@/integrations/news/aidNews'
+import { usePublishedNews } from '@/integrations/news/usePublishedNews'
 import { provinces, searchText } from '@/integrations/ecuador'
 import './help-panel.css'
 
-const documentedNeeds = manabiCatalog.filter(item => item.category === 'aidGap' || item.needs?.length || item.aidReceived?.length)
+const documentedNeeds = manabiCatalog.filter(isAidNews)
+const aidNewsDate = new Intl.DateTimeFormat('es-EC', { dateStyle: 'medium', timeZone: 'America/Guayaquil' })
+const publishedDate = (value: string) => new Date(value.length === 10 ? `${value}T00:00:00-05:00` : value)
 
 const needStatusLabels: Record<Need['status'], string> = {
   open: 'Abierta',
@@ -59,6 +63,9 @@ function AmountForm({ action, unit, maximum, disabled, onSubmit }: {
 
 export function HelpPage() {
   const { hash } = useLocation()
+  const publishedNews = usePublishedNews()
+  const updates = [...documentedNeeds, ...publishedNews.filter(isAidNews)]
+    .sort((left, right) => publishedDate(right.publishedAt).getTime() - publishedDate(left.publishedAt).getTime()).slice(0, 3)
   useEffect(() => {
     if (hash === '#puntos-de-ayuda' || hash === '#ayuda-distribucion' || hash === '#apoyo-comunitario') {
       document.getElementById(hash.slice(1))?.scrollIntoView()
@@ -218,12 +225,15 @@ export function HelpPage() {
         <span className="page-intro__icon"><HandHeart size={24} aria-hidden="true" /></span>
         <h1 className="section__title">Ayuda humanitaria</h1>
         <p className="section__subtitle">
-          Publica necesidades urgentes u ofrece recursos a quienes ya reportaron un pedido.
+          Encuentra dónde llevar donaciones y qué necesitan las comunidades.
         </p>
-        <p className="help-page__intro-note">Consulta las fechas y confirma directamente la información logística antes de desplazarte.</p>
+        <nav className="help-page__quick" aria-label="Cómo ayudar">
+          <Link to="/ayuda?tipo=donation#puntos-de-ayuda"><PackageOpen size={23} aria-hidden="true" /><strong>Dónde donar</strong><span>Busca un acopio por lugar o insumo.</span></Link>
+          <a href="#solicitudes-de-ayuda"><HandHeart size={23} aria-hidden="true" /><strong>Quién necesita ayuda</strong><span>Consulta pedidos abiertos por comunidad.</span></a>
+          <a href="#noticias-de-ayuda"><Newspaper size={23} aria-hidden="true" /><strong>Noticias de ayuda</strong><span>Revisa entregas y necesidades documentadas.</span></a>
+        </nav>
         <div className="button-row">
-          <a className="button button--primary" href="#solicitudes-de-ayuda"><Search size={17} aria-hidden="true" /> Buscar pedidos</a>
-          <Link className="button button--secondary" to="/ayuda?tipo=donation#puntos-de-ayuda"><PackageOpen size={17} aria-hidden="true" /> Ver acopios</Link>
+          <Link className="button button--secondary" to="/ayuda?tipo=shelter#puntos-de-ayuda"><TentTree size={17} aria-hidden="true" /> Encontrar refugio</Link>
           <Link className="button button--secondary" to="/reportar?categoria=donation_center"><PackageOpen size={17} aria-hidden="true" /> Proponer un punto de ayuda</Link>
           <a className="button button--secondary" href="#apoyo-comunitario"><HandHeart size={17} aria-hidden="true" /> Apoyo comunitario</a>
         </div>
@@ -231,16 +241,34 @@ export function HelpPage() {
 
       <section className="section help-page__distribution" aria-labelledby="ayuda-distribucion">
         <div className="help-page__section-heading">
-          <h2 className="section__title" id="ayuda-distribucion">Necesidades y centros de acopio</h2>
-          <p className="field__hint">Revisa la fecha de cada necesidad y confirma con el centro qué insumos recibe y en qué horario.</p>
+          <h2 className="section__title" id="ayuda-distribucion">Dónde donar o encontrar refugio</h2>
+          <p className="field__hint">Busca por provincia, lugar o insumo. Confirma el horario y la recepción con el centro antes de salir.</p>
         </div>
         <div className="help-page__directory">
-          <div className="help-page__resource-card help-page__resource-card--needs">
-            <ManabiNewsIndex items={documentedNeeds} heading="Necesidades y accesos afectados documentados" />
-          </div>
           <div className="help-page__resource-card help-page__resource-card--centers">
             <ManabiAidIndex expanded />
           </div>
+          <div className="help-page__resource-card help-page__resource-card--needs">
+            <ManabiNewsIndex items={documentedNeeds} heading="Necesidades y accesos afectados documentados" />
+          </div>
+        </div>
+      </section>
+
+      <section className="section help-page__distribution" id="noticias-de-ayuda" aria-labelledby="help-news-title">
+        <header className="help-page__news-heading">
+          <h2 className="section__title" id="help-news-title">Noticias de ayuda</h2>
+          <Link className="button button--secondary" to="/noticias?tema=ayuda">Ver todas las noticias de ayuda</Link>
+        </header>
+        <div className="help-page__updates">
+          {updates.map(item => <article className="help-page__resource-card stack" key={item.id}>
+            <p className="field__hint">{item.canton} · <time dateTime={item.publishedAt}>{aidNewsDate.format(publishedDate(item.publishedAt))}</time></p>
+            <h3 className="panel__title">{item.title}</h3>
+            <p>{item.aidReceived?.[0]?.detail ?? item.needs?.[0] ?? item.summary}</p>
+            <div className="button-row">
+              <Link to={`/mapa?incidente=${encodeURIComponent(item.id)}`}>Ver en el mapa</Link>
+              {item.sources[0] && <a href={item.sources[0].url} target="_blank" rel="noreferrer">Consultar fuente</a>}
+            </div>
+          </article>)}
         </div>
       </section>
 

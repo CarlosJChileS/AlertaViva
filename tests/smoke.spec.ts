@@ -282,6 +282,23 @@ test('aid directory finds documented supplies and opens the selected point on th
   await expect(popup.getByText('Colchones', { exact: true })).toBeVisible()
 })
 
+test('help offers direct access to donations, requests and assistance news', async ({ page }) => {
+  await page.goto('/ayuda')
+  const actions = page.getByRole('navigation', { name: 'Cómo ayudar' })
+  await actions.getByRole('link', { name: /Dónde donar/ }).click()
+  await expect(page.getByLabel('Tipo de punto')).toHaveValue('donation')
+  await actions.getByRole('link', { name: /Quién necesita ayuda/ }).click()
+  await expect(page).toHaveURL(/#solicitudes-de-ayuda$/)
+  await actions.getByRole('link', { name: /Noticias de ayuda/ }).click()
+  const news = page.getByRole('region', { name: 'Noticias de ayuda' })
+  await expect(news.getByRole('article')).toHaveCount(3)
+  await news.getByRole('link', { name: 'Ver todas las noticias de ayuda' }).click()
+  await expect(page.getByRole('heading', { name: 'Noticias de ayuda', exact: true })).toBeVisible()
+  await expect(page).toHaveURL(/tema=ayuda/)
+  await page.getByRole('button', { name: 'Ver todas las noticias' }).click()
+  await expect(page.getByRole('heading', { name: 'Noticias de Ecuador', exact: true })).toBeVisible()
+})
+
 test('aid locations open the same destination in Google Maps and Apple Maps', async ({ page }) => {
   await page.goto('/ayuda')
   const name = 'Unidad Educativa Réplica Manta'
