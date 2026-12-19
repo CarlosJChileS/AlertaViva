@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { subscribeToRefresh } from './refresh'
 
 type Snapshot<T> = { data: T; checkedAt: number }
@@ -18,6 +18,7 @@ export function usePublicSnapshot<T>(
   const snapshot = stored?.key === storageKey ? stored.value : null
   const [status, setStatus] = useState<'loading' | 'ready' | 'offline' | 'error'>('loading')
   const [request, setRequest] = useState(0)
+  const retry = useCallback(() => setRequest(value => value + 1), [])
 
   useEffect(() => {
     let controller: AbortController | undefined
@@ -67,5 +68,5 @@ export function usePublicSnapshot<T>(
     }
   }, [storageKey, load, intervalMs, request])
 
-  return { snapshot, status, retry: () => setRequest(value => value + 1) }
+  return { snapshot, status, retry }
 }

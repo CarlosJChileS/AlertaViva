@@ -1,12 +1,16 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { CalendarDays, Droplets, ExternalLink, Filter, MapPin, Newspaper, Search, X } from 'lucide-react'
+import { ArrowDown, CalendarDays, Droplets, ExternalLink, Filter, MapPin, Newspaper, Search, X } from 'lucide-react'
 import type { ManabiNewsCategory, ManabiNewsItem } from '@/integrations/news/manabi'
 import { manabiCatalog } from '@/integrations/manabiCatalog'
 import { SourceMedia } from '@/components/media/SourceMedia'
 import { AidSituation } from '@/components/reports/AidSituation'
 import { usePublishedNews } from '@/integrations/news/usePublishedNews'
 import { provinces, searchText } from '@/integrations/ecuador'
+import { provincialBriefs, type ProvincialBrief } from '@/integrations/news/provincialBriefs'
+
+type NewsEntry = ManabiNewsItem | ProvincialBrief
+const newsBatchSize = 12
 
 const categoryLabels: Record<ManabiNewsCategory, string> = {
   rain: 'Lluvias',
@@ -38,23 +42,22 @@ function NewsLinks({ title, links }: { title: string; links: readonly { label: s
   )
 }
 
-function NewsCard({ item, today }: { item: ManabiNewsItem; today: string }) {
+function NewsCard({ item, today }: { item: NewsEntry; today: string }) {
   const { title, canton, eventDate, publishedAt, category, summary, origin, relevanceThrough, sources, media } = item
   const originLabel = origin === 'official' ? 'Fuente oficial' : origin === 'community' ? 'Testimonio comunitario' : 'Cobertura y comunicados'
   return (
     <article className="panel news-feed-card" aria-labelledby={`noticia-${item.id}`}>
       <p className="news-feed-meta" data-category={category}><Droplets size={16} aria-hidden="true" />{categoryLabels[category]} · {originLabel}{item.reviewed && ' · Verificada por AlertaViva'}</p>
-      <h2 className="panel__title" id={`noticia-${item.id}`}>{title}</h2>
-      <p className="field__hint news-feed-place"><MapPin size={14} aria-hidden="true" />{canton} · Publicado el <time dateTime={publishedAt}>{localDate.format(dateTime(publishedAt))}</time></p>
+      <h2 className="panel__title" id={`noticia-${item.id}`} tabIndex={-1}>{title}</h2>
+      <p className="field__hint news-feed-place"><MapPin size={14} aria-hidden="true" />{canton}{item.province && ` · ${item.province}`} · Publicado el <time dateTime={publishedAt}>{localDate.format(dateTime(publishedAt))}</time></p>
       <p className="panel__body">{summary}</p>
-      <AidSituation item={item} />
+      {'latitude' in item && <AidSituation item={item} />}
       {eventDate && <p className="field__hint">Hecho reportado el <time dateTime={eventDate}>{localDate.format(dateTime(eventDate))}</time></p>}
       {relevanceThrough && today > relevanceThrough && <p className="field__hint">Estado actual pendiente de revisión.</p>}
       <div className="button-row">
-        <Link className="button button--secondary" to={`/mapa?incidente=${encodeURIComponent(item.id)}`}
-          aria-label={`Ver en el mapa: ${title}`}>
-          Ver en el mapa
-        </Link>
+        {'latitude' in item ? <Link className="button button--secondary" to={`/mapa?incidente=${encodeURIComponent(item.id)}`}
+          aria-label={`Ver en el mapa: ${title}`}>Ver en el mapa</Link>
+          : <Link className="button button--secondary" to={`/mapa?provincia=${encodeURIComponent(item.province)}`}>Ver mapa de {item.province}</Link>}
         {item.needs?.length || item.aidReceived?.length ? (
           <Link className="button button--secondary" to={`/mapa?red=${encodeURIComponent(item.id)}`}>
             Ver ficha de asistencia
@@ -62,14 +65,40 @@ function NewsCard({ item, today }: { item: ManabiNewsItem; today: string }) {
         ) : null}
       </div>
       <NewsLinks title="Fuentes" links={sources} />
-      {media?.length ? <SourceMedia links={media} inline /> : <p className="field__hint">Material visual pendiente de verificar.</p>}
+      {media?.length ? <SourceMedia links={media} inline /> : null}
     </article>
   )
 }
 
+function NewsResults({ items, today }: { items: NewsEntry[]; today: string }) {
+  const [limit, setLimit] = useState(newsBatchSize)
+  const nextTitle = useRef<string | null>(null)
+  const visible = items.slice(0, limit)
+
+  useEffect(() => {
+    if (nextTitle.current) document.getElementById(nextTitle.current)?.focus()
+    nextTitle.current = null
+  }, [limit])
+
+  return <>
+    <p className="field__hint" role="status">
+      {items.length ? `Mostrando ${visible.length} de ${items.length} publicaciones` : 'No hay noticias que coincidan con la búsqueda.'}
+    </p>
+    <section className="news-feed-grid" aria-label="Publicaciones de Ecuador">
+      {visible.map(item => <NewsCard key={item.id} item={item} today={today} />)}
+    </section>
+    {items.length > limit && <div className="news-feed-more">
+      <button className="button button--secondary" type="button" onClick={() => {
+        nextTitle.current = `noticia-${items[limit].id}`
+        setLimit(limit + newsBatchSize)
+      }}><ArrowDown size={17} aria-hidden="true" /> Ver más noticias</button>
+    </div>}
+  </>
+}
+
 export function NewsPage() {
   const published = usePublishedNews()
-  const items = useMemo(() => [...manabiCatalog, ...published].sort(
+  const items = useMemo(() => [...manabiCatalog, ...published, ...provincialBriefs].sort(
     (left, right) => dateTime(right.publishedAt).getTime() - dateTime(left.publishedAt).getTime(),
   ), [published])
   const categories = Array.from(new Set(items.map(({ category }) => category)))
@@ -128,12 +157,7 @@ export function NewsPage() {
           }}><X aria-hidden="true" size={17} /> Limpiar filtros</button>}
         </div>
       </div>
-      <p className="field__hint" role="status">
-        {filtered.length ? `${filtered.length} ${filtered.length === 1 ? 'publicación' : 'publicaciones'}` : 'No hay noticias que coincidan con la búsqueda.'}
-      </p>
-      <section className="news-feed-grid" aria-label="Publicaciones de Ecuador">
-        {filtered.map(item => <NewsCard key={item.id} item={item} today={today} />)}
-      </section>
+      <NewsResults key={JSON.stringify([terms, category, province, recent])} items={filtered} today={today} />
     </div>
   )
 }

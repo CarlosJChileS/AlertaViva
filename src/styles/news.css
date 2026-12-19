@@ -44,6 +44,8 @@
 .news-feed-meta[data-category='road'] svg,
 .news-feed-meta[data-category='landslide'] svg { color: #9a370d; }
 .news-feed-place { display: flex; align-items: center; gap: .35rem; flex-wrap: wrap; }
+.news-feed-card h2 { scroll-margin-top: 5rem; }
+.news-feed-more { display: flex; justify-content: center; }
 
 .news-feed-links p {
   margin: 0;
