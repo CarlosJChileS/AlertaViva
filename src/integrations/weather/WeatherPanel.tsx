@@ -37,11 +37,13 @@ export function WeatherPanel() {
             <strong>{metric(forecast.current.temperature_2m, ' °C')}</strong>
             <span>Lluvia actual {metric(forecast.current.precipitation, ' mm')}</span>
           </div>
-          <ul className="weather-board__days" aria-label="Precipitación diaria en milímetros">
+          <p className="field__hint weather-board__legend">% de probabilidad máxima de lluvia · mm previstos</p>
+          <ul className="weather-board__days" aria-label="Probabilidad y acumulado diario de lluvia">
             {forecast.days.map(day => (
               <li key={day.date}>
                 <strong>{weekday.format(new Date(`${day.date}T12:00:00Z`))}</strong>
                 <span>{metric(day.low, '°')} / {metric(day.high, '°')}</span>
+                <strong className="weather-board__chance" aria-label={`Probabilidad de lluvia: ${metric(day.chance, '%')}`}>{metric(day.chance, '%')}</strong>
                 <span className="weather-board__bar" aria-hidden="true">
                   <span style={{ width: `${Math.max(0, (Number.isFinite(day.precipitation) ? day.precipitation : 0) / maxRain * 100)}%` }} />
                 </span>

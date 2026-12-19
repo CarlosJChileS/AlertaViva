@@ -83,7 +83,9 @@
 
 .weather-board__current strong { font-size: clamp(1.55rem, 4vw, 2.25rem); line-height: 1; }
 .weather-board__days { display: grid; gap: .35rem; padding: 0; margin: 0; list-style: none; }
-.weather-board__days li { display: grid; grid-template-columns: 2rem 4.5rem minmax(.75rem, 1fr) 3.8rem; align-items: center; gap: .3rem; font-size: .82rem; }
+.weather-board__days li { display: grid; grid-template-columns: 1.8rem 3.6rem 2.3rem minmax(.6rem, 1fr) 3.5rem; align-items: center; gap: .25rem; font-size: .8rem; }
+.weather-board__chance { color: #09685f; text-align: end; }
+.weather-board__legend { margin: 0; }
 .weather-board__days li > :last-child { text-align: end; }
 .weather-board__bar { display: block; height: .55rem; border-radius: 999px; overflow: hidden; background: #e0efef; }
 .weather-board__bar > span { display: block; height: 100%; border-radius: inherit; background: #087b80; }
@@ -107,5 +109,5 @@
 
 @media (max-width: 400px) {
   .header-actions:has(.header-install) .header-news-link { display: none; }
-  .weather-board__days li { grid-template-columns: 1.8rem 4.25rem minmax(.6rem, 1fr) 3.6rem; }
+  .weather-board__days li { grid-template-columns: 1.65rem 3.25rem 2.15rem minmax(.5rem, 1fr) 3.25rem; }
 }
