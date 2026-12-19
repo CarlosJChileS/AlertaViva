@@ -4,6 +4,7 @@ import { CircleMarker, MapContainer, Popup, TileLayer, useMap, useMapEvents, Zoo
 import 'leaflet/dist/leaflet.css'
 import type { Report } from '@/lib/alertaviva'
 import { isAidPoint } from '@/lib/alertaviva'
+import { AidDirections } from './AidDirections'
 import { CategoryLabel } from '@/components/ui/CategoryLabel'
 import { SeverityBadge } from '@/components/ui/SeverityBadge'
 import type { Province } from '@/integrations/ecuador'
@@ -67,6 +68,10 @@ export function ReportMap({ reports, compact, children }: {
               <strong><CategoryLabel category={report.category} /></strong>
               <div className="map-popup__severity"><SeverityBadge severity={report.severity} /></div>
               <p>{report.description}</p>
+              {isAidPoint(report.category) && report.status === 'verified' && <>
+                <p className="field__hint">Ubicación aproximada del reporte comunitario.</p>
+                <AidDirections latitude={report.latitude} longitude={report.longitude} name={report.city ?? 'este punto de ayuda'} />
+              </>}
               {report.is_demo && <span className="demo-badge">Demostración</span>}
             </Popup>
           </CircleMarker>

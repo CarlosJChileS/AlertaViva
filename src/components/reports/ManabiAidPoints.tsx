@@ -6,6 +6,7 @@ import { manabiAidPoints, manabiAidSourcesReviewedOn } from '@/integrations/offi
 import { SourceMedia } from '@/components/media/SourceMedia'
 import { MapPin, Search, TentTree } from 'lucide-react'
 import { provinces } from '@/integrations/ecuador'
+import { AidDirections } from './AidDirections'
 
 const shelterIcon = divIcon({
   className: '',
@@ -47,6 +48,7 @@ function AidPointDetails({ point, inlineMedia = false, showMapLink = false }: { 
       {point.province && <p className="field__hint">{point.province}</p>}
       {showMapLink && <div><Link className="button button--secondary" to={`/mapa?ayuda=${encodeURIComponent(point.id)}`}
         aria-label={`Ver en el mapa: ${point.name}`}>Ver en el mapa</Link></div>}
+      {!point.evacuated && !campaignEnded && <AidDirections latitude={point.latitude} longitude={point.longitude} name={point.name} />}
       <p>Última fecha documentada <time dateTime={point.reportedOn}>{dateFormat.format(new Date(`${point.reportedOn}T12:00:00-05:00`))}</time>. {point.detail}</p>
       <p className="field__hint">Fuentes revisadas el <time dateTime={reviewedOn}>{dateFormat.format(new Date(`${reviewedOn}T12:00:00-05:00`))}</time>.</p>
       {point.kind === 'donation' && (

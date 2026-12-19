@@ -271,6 +271,17 @@ test('aid directory finds documented supplies and opens the selected point on th
   await expect(popup.getByText('Colchones', { exact: true })).toBeVisible()
 })
 
+test('aid locations open the same destination in Google Maps and Apple Maps', async ({ page }) => {
+  await page.goto('/ayuda')
+  const name = 'Unidad Educativa Réplica Manta'
+  const directions = page.getByRole('group', { name: `Cómo llegar a ${name}` })
+  await expect(directions.getByRole('link', { name: 'Google Maps' })).toHaveAttribute('href', 'https://www.google.com/maps/dir/?api=1&destination=-0.98137%2C-80.7195')
+  await expect(directions.getByRole('link', { name: 'Apple Maps' })).toHaveAttribute('href', 'https://maps.apple.com/?daddr=-0.98137%2C-80.7195')
+  await expect(page.getByRole('group', { name: 'Cómo llegar a Mercado Municipal de San Vicente' })).toHaveCount(0)
+  await page.getByRole('link', { name: `Ver en el mapa: ${name}` }).click()
+  await expect(page.locator('.leaflet-popup').getByRole('link', { name: 'Apple Maps' })).toBeVisible()
+})
+
 test('map and report routes render usable page content', async ({ page }) => {
   const routes = [
     ['/mapa', 'Mapa de alertas'],
