@@ -48,6 +48,39 @@ const mantaFoodAid = {
  */
 export const manabiNews: readonly ManabiNewsItem[] = [
   {
+    id: 'manta-rescate-animales-2026-12-18',
+    title: 'Rescate de mascotas tras las inundaciones en Manta y San Vicente',
+    summary: 'Teleamazonas documentó evacuaciones de perros de un albergue de Manta y rescates ciudadanos en sectores inundados. El marcador sitúa Manta como referencia general. El reportaje recoge testimonios de redes y no establece un balance provincial de mascotas afectadas.',
+    category: 'other',
+    canton: 'Manta',
+    latitude: -0.95379,
+    longitude: -80.727,
+    eventDate: '2026-12-18',
+    publishedAt: '2026-12-19T13:03:00-05:00',
+    media: [{ label: 'Fotos y videos del rescate · Teleamazonas', url: 'https://imagenes.teleamazonas.com/actualidad/noticias/ecuador/inundaciones-manabi-rescate-perros-albergue-manta-136404/' }],
+    sources: [
+      { label: 'Teleamazonas · Rescate y evacuación de mascotas', url: 'https://imagenes.teleamazonas.com/actualidad/noticias/ecuador/inundaciones-manabi-rescate-perros-albergue-manta-136404/' },
+      { label: 'Gestión de Riesgos · SitRep 153 sobre las inundaciones', url: december18Report },
+    ],
+  },
+  {
+    id: 'san-vicente-animales-primer-aluvion-2026-12-05',
+    title: 'Fundaciones rescataron perros y gatos tras el aluvión de San Vicente',
+    summary: 'El Perro Feliz y Lucky Bienestar Animal documentaron rescates tras el aluvión del 5 de diciembre. Sus pedidos incluyeron alimento, toallas, cobijas y jaulas transportadoras. Las entregas y necesidades vigentes requieren coordinación. El marcador corresponde a la cabecera cantonal.',
+    category: 'other',
+    canton: 'San Vicente',
+    latitude: -0.58963,
+    longitude: -80.4089,
+    eventDate: '2026-12-05',
+    publishedAt: '2026-12-07',
+    media: [{ label: 'Fotografías del rescate · Vistazo', url: 'https://www.vistazo.com/tendencias/mascotas/2026-12-07-otras-victimas-san-vicente-decenas-mascotas-quedaron-atrapadas-enfermas-solas-sin-comida-manabi-AG11356754' }],
+    sources: [
+      { label: 'Extra · Respuesta de El Perro Feliz', url: 'https://www.extra.ec/noticia/ecuador/inundaciones-san-vicente-animales-tambien-esperan-rescatados-170020.html' },
+      { label: 'Vistazo · Trabajo de Lucky Bienestar Animal', url: 'https://www.vistazo.com/tendencias/mascotas/2026-12-07-otras-victimas-san-vicente-decenas-mascotas-quedaron-atrapadas-enfermas-solas-sin-comida-manabi-AG11356754' },
+      { label: 'Gestión de Riesgos · SitRep 13 de San Vicente', url: 'https://www.gestionderiesgos.gob.ec/wp-content/uploads/2026/12/Informe-de-Situacion-Lluvias-El-Nino-No-13-Canton-San-Vicente-05082026-al-17122026-16h00-.pdf' },
+    ],
+  },
+  {
     id: 'manta-ocho-enero-alimentos-2026-12-19',
     title: 'Alimentos entregados a familias del barrio 8 de Enero',
     summary: 'Gestión de Riesgos informó la distribución de asistencia alimentaria en el barrio tras la inundación. El marcador usa el sector comercial Nuevo Tarqui como referencia cercana al barrio. La publicación no detalla la cobertura por vivienda.',

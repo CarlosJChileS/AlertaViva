@@ -3,10 +3,35 @@ import type { Campaign } from './manabiCampaigns'
 export const ecuadorAidServices: Campaign[] = [
   {
     category: 'coordination', province: 'Guayas', name: 'Manta nos necesita',
-    location: 'Guayaquil · punto de entrega por confirmar',
-    details: 'La portada del afiche anuncia una colecta solidaria desde Guayaquil para las familias de Manta. Queda por confirmar la dirección de entrega, el horario y qué insumos reciben.',
-    schedule: 'La portada indica que la colecta termina el 23 de diciembre.',
+    location: 'Guayaquil · recogida en un punto acordado',
+    details: 'El carrusel solicita jabón, cepillos y pasta dental, toallas sanitarias, pañitos húmedos, papel higiénico, gel antibacterial, champú pequeño, pañales infantiles y para adultos y cremas protectoras con óxido de zinc. También pide repelentes, mosquiteros, guantes, bolsas resistentes, linternas y pilas. Para perros y gatos solicita alimento seco y húmedo, mantas, toallas limpias, correas, arneses y comederos. Los insumos veterinarios se coordinan previamente.',
+    schedule: 'Hasta el 23 de diciembre, según el carrusel. La recogida se coordina dentro de Guayaquil. La organización también ofrece comprar víveres, agua u otros insumos en Manta y compartir los comprobantes.',
     endsAt: '2026-12-24T00:00:00-05:00',
+  },
+  {
+    category: 'coordination', province: 'Pichincha', name: 'Maneki Cat Café · colecta para gatos en Manabí',
+    location: 'Quito · Inglaterra E3-54 y av. de la República',
+    details: 'El afiche señala a Maneki como punto de acopio y prioriza transportadoras y alimento seco o húmedo para gatos. También pide toallas, desinfectante y jabón. La dirección del local está documentada.',
+    schedule: 'Vigencia y horario de recepción pendientes de confirmación con Maneki.',
+    contact: { label: 'Consultar con Maneki en Instagram', url: 'https://www.instagram.com/maneki.ec/' },
+    source: { label: 'Primicias · Ubicación y labor de rescate de Maneki', url: 'https://www.primicias.ec/noticias/entretenimiento/gastronomia/maneki-cafeteria-quito-gatos-acariciar-adoptar-rescatar/' },
+  },
+  {
+    category: 'coordination', province: 'Manabí', name: 'Fundación El Perro Feliz · rescate en San Vicente',
+    location: 'San Vicente y Bahía de Caráquez',
+    details: 'El 6 de diciembre se documentaron rescates de perros y gatos. La fundación solicitó alimento seco y húmedo, toallas y materiales para ampliar su capacidad de acogida, como mallas, cemento y ripio.',
+    schedule: 'Confirma con la fundación qué insumos siguen haciendo falta y dónde recibirlos.',
+    reportedOn: '2026-12-06',
+    contact: { label: 'Consultar con El Perro Feliz en Instagram', url: 'https://www.instagram.com/elperrofelizorg/' },
+    source: { label: 'Extra · Rescates y necesidades de la fundación', url: 'https://www.extra.ec/noticia/ecuador/inundaciones-san-vicente-animales-tambien-esperan-rescatados-170020.html' },
+  },
+  {
+    category: 'coordination', province: 'Manabí', name: 'Lucky Bienestar Animal · rescate en San Vicente',
+    location: 'San Vicente · entrega por coordinar',
+    details: 'Vistazo documentó rescates y pedidos de alimento para perros y gatos, cobijas y jaulas transportadoras. Coordina cualquier donación veterinaria con la organización.',
+    schedule: 'Consulta en el reportaje el canal de coordinación y confirma la vigencia.',
+    reportedOn: '2026-12-07',
+    source: { label: 'Vistazo · Rescates y necesidades de Lucky Bienestar Animal', url: 'https://www.vistazo.com/tendencias/mascotas/2026-12-07-otras-victimas-san-vicente-decenas-mascotas-quedaron-atrapadas-enfermas-solas-sin-comida-manabi-AG11356754' },
   },
   {
     category: 'donations', province: 'Guayas', name: 'Feria Cow Girl · colecta para Manabí',

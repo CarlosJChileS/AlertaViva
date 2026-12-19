@@ -483,14 +483,23 @@ test('Guayaquil shows the Manta fundraiser separately from documented donation c
   await page.goto('/ayuda?zona=Guayas#apoyo-comunitario')
   const directory = page.getByRole('region', { name: 'Servicios y apoyo en Ecuador' })
   const fundraiser = directory.getByRole('heading', { name: 'Manta nos necesita', exact: true }).locator('..')
-  await expect(fundraiser.getByText('Guayaquil · punto de entrega por confirmar')).toBeVisible()
+  await expect(fundraiser.getByText('Guayaquil · recogida en un punto acordado')).toBeVisible()
   await expect(fundraiser.getByText(/23 de diciembre/)).toBeVisible()
+  await expect(fundraiser.getByText(/alimento seco y húmedo/)).toBeVisible()
   await expect(fundraiser.getByRole('link', { name: 'Google Maps' })).toHaveCount(0)
   await directory.getByRole('combobox', { name: 'Tipo de apoyo comunitario' }).selectOption('donations')
   await expect(fundraiser).toHaveCount(0)
   await expect(directory.getByText(/José Mascote, entre Julián Coronel y Piedrahita/)).toBeVisible()
   const warehouse = directory.getByRole('heading', { name: 'Bodegas de donaciones de la Junta de Beneficencia' }).locator('..')
   await expect(warehouse.getByRole('link', { name: 'Google Maps' })).toHaveAttribute('href', /destination=Jos%C3%A9%20Mascote/)
+})
+
+test('Quito lists the Maneki drive as coordination pending', async ({ page }) => {
+  await page.goto('/ayuda?zona=Pichincha#apoyo-comunitario')
+  const campaign = page.getByRole('heading', { name: /Maneki Cat Café/ }).locator('..')
+  await expect(campaign.getByText(/transportadoras y alimento/)).toBeVisible()
+  await expect(campaign.getByText(/horario de recepción pendientes/)).toBeVisible()
+  await expect(campaign.getByRole('link', { name: 'Google Maps' })).toHaveCount(0)
 })
 
 test('the documented airport donation point opens the public terminal in both map apps', async ({ page }) => {
