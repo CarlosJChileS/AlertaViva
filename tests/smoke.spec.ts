@@ -9,7 +9,7 @@ test('road guidance distinguishes dated findings and links to the mapped inciden
   const manta = page.getByRole('region', { name: 'Nueve avisos viales de Manta' })
   await expect(manta.getByRole('listitem')).toHaveCount(9)
   await expect(manta.getByText('Aviso sin corroboración independiente')).toHaveCount(5)
-  await manta.getByRole('link', { name: 'Ver en el mapa' }).click()
+  await manta.getByRole('listitem').filter({ hasText: 'Vía Barbasquillo' }).getByRole('link', { name: 'Ver en el mapa' }).click()
   await expect(page).toHaveURL(/incidente=manta-barbasquillo-socavon-2026-12-18/)
   await expect(page.getByRole('heading', { name: 'Mapa de alertas' })).toBeVisible()
   await page.goto('/prevencion')

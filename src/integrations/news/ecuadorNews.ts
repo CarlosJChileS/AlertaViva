@@ -4,6 +4,23 @@ const nationalReport = 'https://www.gestionderiesgos.gob.ec/wp-content/uploads/2
 
 export const ecuadorNews: readonly ManabiNewsItem[] = [
   {
+    id: 'manta-piedra-larga-deslizamiento-2026-12-18',
+    title: 'Deslizamiento en la E15 Manta–San Mateo, sector Piedra Larga',
+    summary: 'El Ministerio de Infraestructura documentó un cierre por deslizamiento el 18 de diciembre y mencionó Manta–Colisa como alternativa en ese corte. El punto indica el sector aproximado. Verifica el estado actual de ambos tramos en ECU 911.',
+    category: 'road',
+    canton: 'Manta',
+    province: 'Manabí',
+    latitude: -0.95972,
+    longitude: -80.71722,
+    eventDate: '2026-12-18',
+    publishedAt: '2026-12-18',
+    relevanceThrough: '2026-12-18',
+    sources: [
+      { label: 'Ministerio de Infraestructura · Boletín 918', url: 'https://www.mit.gob.ec/gobierno-nacional-despliega-acciones-en-territorio-ante-las-emergencias-por-las-lluvias/' },
+      { label: 'Universidad Laica Eloy Alfaro · Ubicación de referencia del sector', url: 'https://repositorio.uleam.edu.ec/bitstream/123456789/3391/1/ULEAM-ARQ-0093.pdf#page=60' },
+    ],
+  },
+  {
     id: 'guayaquil-anegaciones-2026-12-18',
     title: 'Guayaquil reportó acumulación de agua en 44 sectores',
     summary: 'Tras las lluvias del 18 de diciembre, Segura EP reportó acumulación de agua en 44 sectores. El punto sitúa Guayaquil como referencia general. Para novedades de drenaje o limpieza de tu sector, consulta el canal municipal 181.',
