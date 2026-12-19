@@ -1,14 +1,17 @@
+import type { Province } from '../ecuador'
+
 export const campaignCategories = {
   meals: 'Comida solidaria',
   donations: 'Centros de acopio',
   coordination: 'Campañas por coordinar',
   health: 'Salud y brigadas',
   services: 'Servicios sin costo',
+  utilities: 'Agua y alcantarillado',
 } as const
 
 export type CampaignCategory = keyof typeof campaignCategories
 
-type Campaign = {
+export type Campaign = {
   category: CampaignCategory
   name: string
   location?: string
@@ -19,6 +22,7 @@ type Campaign = {
   source?: { label: string; url: string }
   reportedOn?: string
   publicPhone?: string
+  province?: Province['name'] | 'Ecuador'
 }
 
 // Community notices supplied for the December 2026 response, pending confirmation by organizers.
@@ -61,12 +65,12 @@ export const manabiCampaigns: Campaign[] = [
   { category: 'services', name: 'Clínica Veterinaria PelucaPets', location: 'Calle 25 y avenida Flavio Reyes', details: 'Anuncian atención gratuita para mascotas afectadas.', schedule: 'Jornada anunciada para el 19 de diciembre.', endsAt: '2026-12-20T00:00:00-05:00' },
   { category: 'services', name: 'Playeritos', location: 'Calle 12 y avenida 25, antiguo colegio TOHALI', details: 'Anuncian quiromasajes, rehabilitación y revisión física sin costo.', schedule: '22 al 25 de diciembre, 10:00 a 14:00.', endsAt: '2026-12-25T14:00:00-05:00' },
   {
-    category: 'services', name: 'Agendamiento de citas en centros de salud del MSP', location: 'Ecuador · atención telefónica',
+    category: 'services', province: 'Ecuador', name: 'Agendamiento de citas en centros de salud del MSP', location: 'Atención telefónica nacional',
     details: 'Llama al 171 y elige la opción 1 para agendar una cita en un centro de salud del Ministerio de Salud Pública.',
     publicPhone: '171', source: { label: 'MSP · Agendamiento de citas médicas', url: 'https://www.salud.gob.ec/agendamiento-de-citas-medicas/' },
   },
   {
-    category: 'services', name: 'Apoyo psicológico telefónico del MSP', location: 'Ecuador · atención telefónica',
+    category: 'services', province: 'Ecuador', name: 'Apoyo psicológico telefónico del MSP', location: 'Atención telefónica nacional',
     details: 'Llama al 171 y elige la opción 6 para recibir apoyo psicológico en una crisis. La llamada y la atención son gratuitas.',
     publicPhone: '171', source: { label: 'MSP · Atención por la línea 171', url: 'https://www.salud.gob.ec/en-el-marco-del-25n-el-msp-activa-243-salas-con-servicio-de-primera-atencion-24-7-y-15-salas-de-primera-acogida-frente-a-la-violencia-de-genero/' },
   },

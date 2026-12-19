@@ -122,6 +122,12 @@
   align-items: start;
 }
 
+.help-page__service-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: .75rem;
+}
+
 .help-page__resource-card {
   min-width: 0;
   padding: clamp(0.85rem, 2.2vw, 1.15rem);
