@@ -27,7 +27,7 @@ type MapCanvasProps = {
   bounds?: LatLngBoundsLiteral
 }
 
-function MapCanvas({ label, children, center = ecuadorCenter, zoom = 6, compact, bounds }: MapCanvasProps) {
+export function MapCanvas({ label, children, center = ecuadorCenter, zoom = 6, compact, bounds }: MapCanvasProps) {
   return (
     <div className={`map-frame${compact ? ' map-frame--compact' : ''}`} role="region" aria-label={label}>
       <MapContainer

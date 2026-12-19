@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { ArrowDown, CalendarDays, Droplets, ExternalLink, Filter, MapPin, Newspaper, Search, X } from 'lucide-react'
+import { latLng, type LatLngTuple } from 'leaflet'
+import { ArrowDown, CalendarDays, Crosshair, Droplets, ExternalLink, Filter, MapPin, Newspaper, Search, X } from 'lucide-react'
 import type { ManabiNewsCategory, ManabiNewsItem } from '@/integrations/news/manabi'
 import { manabiCatalog } from '@/integrations/manabiCatalog'
 import { SourceMedia } from '@/components/media/SourceMedia'
@@ -9,9 +10,13 @@ import { usePublishedNews } from '@/integrations/news/usePublishedNews'
 import { provinces, searchText } from '@/integrations/ecuador'
 import { provincialBriefs, type ProvincialBrief } from '@/integrations/news/provincialBriefs'
 import { isAidNews } from '@/integrations/news/aidNews'
+import { NearbyNewsMap } from '@/components/reports/NearbyNewsMap'
 
 type NewsEntry = ManabiNewsItem | ProvincialBrief
+type NewsResult = { item: NewsEntry; distance?: number }
 const newsBatchSize = 12
+const distanceFormat = new Intl.NumberFormat('es-EC', { maximumFractionDigits: 1 })
+const nearbyRadius = 50
 
 const categoryLabels: Record<ManabiNewsCategory, string> = {
   rain: 'Lluvias',
@@ -43,7 +48,7 @@ function NewsLinks({ title, links }: { title: string; links: readonly { label: s
   )
 }
 
-function NewsCard({ item, today }: { item: NewsEntry; today: string }) {
+function NewsCard({ item, today, distance }: { item: NewsEntry; today: string; distance?: number }) {
   const { title, canton, eventDate, publishedAt, category, summary, origin, relevanceThrough, sources, media } = item
   const originLabel = origin === 'official' ? 'Fuente oficial' : origin === 'community' ? 'Testimonio comunitario' : 'Cobertura y comunicados'
   return (
@@ -51,6 +56,7 @@ function NewsCard({ item, today }: { item: NewsEntry; today: string }) {
       <p className="news-feed-meta" data-category={category}><Droplets size={16} aria-hidden="true" />{categoryLabels[category]} · {originLabel}{item.reviewed && ' · Verificada por AlertaViva'}</p>
       <h2 className="panel__title" id={`noticia-${item.id}`} tabIndex={-1}>{title}</h2>
       <p className="field__hint news-feed-place"><MapPin size={14} aria-hidden="true" />{canton}{item.province && ` · ${item.province}`} · Publicado el <time dateTime={publishedAt}>{localDate.format(dateTime(publishedAt))}</time></p>
+      {distance !== undefined && <p className="news-feed-distance">{distance < 0.1 ? 'A menos de 100 m' : `A ${distanceFormat.format(distance)} km en línea recta`}</p>}
       <p className="panel__body">{summary}</p>
       {'latitude' in item && <AidSituation item={item} />}
       {eventDate && <p className="field__hint">Hecho reportado el <time dateTime={eventDate}>{localDate.format(dateTime(eventDate))}</time></p>}
@@ -71,7 +77,7 @@ function NewsCard({ item, today }: { item: NewsEntry; today: string }) {
   )
 }
 
-function NewsResults({ items, today }: { items: NewsEntry[]; today: string }) {
+function NewsResults({ items, today }: { items: NewsResult[]; today: string }) {
   const [limit, setLimit] = useState(newsBatchSize)
   const nextTitle = useRef<string | null>(null)
   const visible = items.slice(0, limit)
@@ -86,11 +92,11 @@ function NewsResults({ items, today }: { items: NewsEntry[]; today: string }) {
       {items.length ? `Mostrando ${visible.length} de ${items.length} publicaciones` : 'No hay noticias que coincidan con la búsqueda.'}
     </p>
     <section className="news-feed-grid" aria-label="Publicaciones de Ecuador">
-      {visible.map(item => <NewsCard key={item.id} item={item} today={today} />)}
+      {visible.map(({ item, distance }) => <NewsCard key={item.id} item={item} today={today} distance={distance} />)}
     </section>
     {items.length > limit && <div className="news-feed-more">
       <button className="button button--secondary" type="button" onClick={() => {
-        nextTitle.current = `noticia-${items[limit].id}`
+        nextTitle.current = `noticia-${items[limit].item.id}`
         setLimit(limit + newsBatchSize)
       }}><ArrowDown size={17} aria-hidden="true" /> Ver más noticias</button>
     </div>}
@@ -111,6 +117,9 @@ export function NewsPage() {
   const [category, setCategory] = useState<ManabiNewsCategory | ''>('')
   const [province, setProvince] = useState('')
   const [recent, setRecent] = useState(false)
+  const [position, setPosition] = useState<LatLngTuple | null>(null)
+  const [locating, setLocating] = useState(false)
+  const [locationError, setLocationError] = useState('')
   const today = isoDate.format(new Date())
   const cutoff = Date.now() - 7 * 24 * 60 * 60 * 1000
   const terms = searchText(search).split(/\s+/).filter(Boolean)
@@ -118,6 +127,31 @@ export function NewsPage() {
     (!province || (item.province ?? 'Manabí') === province) &&
     (!recent || dateTime(item.publishedAt).getTime() >= cutoff) &&
     terms.every(term => searchText(`${item.title} ${item.canton} ${item.province ?? 'Manabí'} ${item.summary}`).includes(term)))
+  const results = filtered.map((item): NewsResult => ({
+    item,
+    distance: position && 'latitude' in item
+      ? latLng(position).distanceTo([item.latitude, item.longitude]) / 1000
+      : undefined,
+  })).sort((left, right) => (left.distance ?? Infinity) - (right.distance ?? Infinity))
+  const nearby = results.flatMap(({ item, distance }) => distance !== undefined && distance <= nearbyRadius && 'latitude' in item ? [item] : [])
+
+  function locate() {
+    setLocationError('')
+    if (!navigator.geolocation) {
+      setLocationError('Este navegador no ofrece ubicación. Puedes elegir una provincia.')
+      return
+    }
+    setLocating(true)
+    navigator.geolocation.getCurrentPosition(({ coords }) => {
+      setPosition([coords.latitude, coords.longitude])
+      setLocating(false)
+    }, error => {
+      setLocating(false)
+      setLocationError(error.code === 1
+        ? 'El navegador no dio permiso para usar tu ubicación. Puedes elegir una provincia.'
+        : 'No pudimos obtener tu ubicación. Intenta de nuevo o elige una provincia.')
+    }, { timeout: 10_000, maximumAge: 60_000 })
+  }
 
   return (
     <div className="page news-page">
@@ -136,6 +170,27 @@ export function NewsPage() {
           <Link className="button button--secondary" to="/mapa?provincia=ecuador"><MapPin aria-hidden="true" size={16} /> Ver mapa nacional</Link>
           <a className="button button--secondary" href="https://www.gestionderiesgos.gob.ec/sitrep-eventos-de-lluvias-por-alerta-roja/" target="_blank" rel="noreferrer"><ExternalLink aria-hidden="true" size={16} /> Informes de Gestión de Riesgos</a>
         </div>
+      </section>
+      <section className="panel news-location" aria-labelledby="news-location-title">
+        <h2 className="panel__title" id="news-location-title"><Crosshair size={20} aria-hidden="true" /> Noticias cerca de ti</h2>
+        {!position && <p className="field__hint">Usa tu ubicación para ver primero las noticias más cercanas. La ubicación se usa en esta vista.</p>}
+        <div className="button-row">
+          <button type="button" className="button button--primary" disabled={locating} onClick={locate}>
+            <Crosshair size={17} aria-hidden="true" /> {locating ? 'Buscando tu ubicación…' : position ? 'Actualizar ubicación' : 'Usar mi ubicación'}
+          </button>
+          {position && <button type="button" className="button button--secondary" disabled={locating} onClick={() => {
+            setPosition(null)
+            setLocationError('')
+          }}>Quitar mi ubicación</button>}
+        </div>
+        {locationError && <p className="field__hint" role="status">{locationError}</p>}
+        {position && <>
+          <p className="field__hint" role="status">{nearby.length > 0
+            ? `${nearby.length} ${nearby.length === 1 ? 'noticia' : 'noticias'} a 50 km o menos con los filtros actuales.`
+            : 'No encontramos noticias a 50 km o menos con los filtros actuales. La lista sigue ordenada por distancia.'}</p>
+          <NearbyNewsMap key={position.join(',')} position={position} news={nearby.slice(0, 8)} />
+          <p className="field__hint">Azul: tu ubicación. Naranja: hasta ocho noticias cercanas. Los puntos de las noticias son aproximados.</p>
+        </>}
       </section>
       <div className="map-toolbar" role="search" aria-label="Filtros de noticias">
         <label className="field">
@@ -168,7 +223,7 @@ export function NewsPage() {
           }}><X aria-hidden="true" size={17} /> Limpiar filtros</button>}
         </div>
       </div>
-      <NewsResults key={JSON.stringify([aidOnly, terms, category, province, recent])} items={filtered} today={today} />
+      <NewsResults key={JSON.stringify([aidOnly, terms, category, province, recent, position])} items={results} today={today} />
     </div>
   )
 }

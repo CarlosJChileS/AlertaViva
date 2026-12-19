@@ -452,6 +452,22 @@ test('visitors can find community donation campaigns by supplies and category', 
   await expect(directory.getByRole('heading', { name: 'Octopus Multiservices S.A.S.' })).toHaveCount(0)
 })
 
+test('news can prioritize nearby articles and show the visitor location on the map', async ({ page, context }) => {
+  await context.grantPermissions(['geolocation'])
+  await context.setGeolocation({ latitude: -0.56971, longitude: -80.1776 })
+  await page.goto('/noticias')
+  await page.getByRole('searchbox', { name: 'Buscar noticias' }).fill('danda')
+  await page.getByRole('button', { name: 'Usar mi ubicación' }).click()
+  const map = page.getByRole('region', { name: 'Mi ubicación y noticias cercanas' })
+  await expect(map.getByTitle('Tu ubicación aproximada')).toBeVisible()
+  const feed = page.getByRole('region', { name: 'Publicaciones de Ecuador' })
+  await expect(feed.getByRole('article').first().getByRole('heading')).toHaveText('Desbordamiento del río Danda en la parroquia Boyacá')
+  await expect(feed.getByText('A menos de 100 m')).toBeVisible()
+  await page.getByRole('button', { name: 'Quitar mi ubicación' }).click()
+  await expect(map).toHaveCount(0)
+  await expect(page.getByRole('searchbox', { name: 'Buscar noticias' })).toHaveValue('danda')
+})
+
 test('visitors can read more news and find the sourced provincial animal figures', async ({ page }) => {
   await page.goto('/noticias')
   const feed = page.getByRole('region', { name: 'Publicaciones de Ecuador' })
