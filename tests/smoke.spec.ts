@@ -144,6 +144,8 @@ test('public weather refreshes after one hour and keeps a dated snapshot offline
   await page.goto('/')
   const weather = page.getByRole('region', { name: 'Pronóstico meteorológico' })
   await expect(weather.getByText('22 °C')).toBeVisible()
+  await expect(weather.getByText('90%', { exact: true })).toBeVisible()
+  await expect(weather.getByText('7 mm', { exact: true })).toBeVisible()
   await page.clock.fastForward(60 * 60_000)
   await expect(weather.getByText('23 °C')).toBeVisible()
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller))
@@ -351,5 +353,54 @@ test('Manabí map opens with the sourced bridge layer and supports zoom', async 
   await news.uncheck()
   await expect(region.getByTitle(/Prensa: Puente destruido/)).toHaveCount(0)
   await page.getByRole('checkbox', { name: /Zonas susceptibles a inundaciones/ }).check()
-  await expect(page.getByRole('link', { name: 'Gestión de Riesgos de Ecuador' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Fuente MAG' })).toBeVisible()
+})
+
+test('national map shows official flood susceptibility and refreshes the rainfall observations', async ({ page }) => {
+  let calls = 0
+  await page.clock.install()
+  await page.route('**/api/cz4-rainfall', async route => {
+    calls += 1
+    await route.fulfill({ json: {
+      kind: 'stations', checkedAt: Date.now(), partial: true,
+      points: [{ code: 'M0162', canton: 'Chone', province: 'Manabí',
+        latitude: -0.6308, longitude: -80.03651, date: '2026-12-18', millimeters: calls === 1 ? 7 : 8 }],
+    } })
+  })
+  await page.goto('/mapa?provincia=ecuador')
+  await expect(page.getByRole('link', { name: 'Fuente MAG' })).toBeVisible()
+  await expect(page.locator('img.flood-mag-overview')).toHaveJSProperty('naturalWidth', 768)
+  const monitoring = page.getByRole('region', { name: 'Monitoreo de lluvias CZ4' })
+  await expect(monitoring.getByText('CZ4 sin respuesta.')).toBeVisible()
+  const rainfall = page.locator('.cz4-observation')
+  await expect(rainfall).toHaveCount(1)
+  await page.clock.fastForward(60 * 60_000)
+  await expect.poll(() => calls).toBe(2)
+  await rainfall.click({ force: true })
+  await expect(page.getByText('8 mm de lluvia diaria medida')).toBeVisible()
+  await page.getByRole('checkbox', { name: 'Monitoreo de lluvias CZ4 e INAMHI' }).uncheck()
+  await expect(rainfall).toHaveCount(0)
+})
+
+test('visitors can find community donation campaigns by supplies and category', async ({ page }) => {
+  await page.goto('/ayuda')
+  const directory = page.getByRole('region', { name: 'Apoyo comunitario en Manta y Montecristi' })
+  await directory.getByRole('searchbox').fill('colchones')
+  await expect(directory.getByRole('heading', { name: 'Club Rotario de Manta' })).toBeVisible()
+  await expect(directory.getByRole('heading', { name: 'Octopus Multiservices S.A.S.' })).toBeVisible()
+  await directory.getByRole('combobox').selectOption('donations')
+  await expect(directory.getByRole('heading', { name: 'Octopus Multiservices S.A.S.' })).toHaveCount(0)
+})
+
+test('visitors can read more news and find the sourced provincial animal figures', async ({ page }) => {
+  await page.goto('/noticias')
+  const feed = page.getByRole('region', { name: 'Publicaciones de Ecuador' })
+  await expect(feed.getByRole('article')).toHaveCount(12)
+  await page.getByRole('button', { name: 'Ver más noticias' }).click()
+  await expect(feed.getByRole('article')).toHaveCount(24)
+  await expect(feed.getByRole('heading').nth(12)).toBeFocused()
+  await page.getByRole('searchbox', { name: 'Buscar noticias' }).fill('impacto pecuario')
+  const report = feed.getByRole('article', { name: 'Balance oficial de animales afectados por las lluvias en Manabí' })
+  await expect(report.getByText(/705 animales afectados y 1.857 animales muertos/)).toBeVisible()
+  await expect(report.getByRole('link', { name: /Informe de situación 153/ })).toHaveAttribute('href', /\.pdf#page=4$/)
 })
