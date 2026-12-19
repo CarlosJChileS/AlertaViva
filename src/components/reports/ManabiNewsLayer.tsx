@@ -196,8 +196,12 @@ export function ManabiNewsLayer({ items, focusRequest, selectedId }: {
   focusRequest: number
   selectedId?: string | null
 }) {
-  const map = useMapEvents({ zoomend: () => setZoom(map.getZoom()) })
+  const map = useMapEvents({ zoomend: () => {
+    setZoom(map.getZoom())
+    setExpandedGroup(null)
+  } })
   const [zoom, setZoom] = useState(() => map.getZoom())
+  const [expandedGroup, setExpandedGroup] = useState<string | null>(null)
   const appliedFocus = useRef(0)
   useEffect(() => {
     if (!focusRequest) {
@@ -249,12 +253,35 @@ export function ManabiNewsLayer({ items, focusRequest, selectedId }: {
         }
 
         const group = [first, ...neighbors]
+        const groupId = group.map((member) => member.item.id).join(',')
+        if (expandedGroup === groupId) {
+          const radius = Math.max(40, group.length * 6)
+          return (
+            <FeatureGroup key={groupId}>
+              {group.map(({ item: entry, position: original }, index) => {
+                const angle = 2 * Math.PI * index / group.length - Math.PI / 2
+                const display = map.unproject(first.pixel.add(L.point(radius * Math.cos(angle), radius * Math.sin(angle))), zoom)
+                const label = `${newsCategoryLabels[entry.category]}: ${entry.title}`
+                return (
+                  <FeatureGroup key={entry.id}>
+                    <Polyline positions={[original, display]} interactive={false} pathOptions={{ color: '#475569', weight: 1, opacity: .8 }} />
+                    <Marker position={display} icon={icon(entry.category, isArchive(entry))} title={label} alt={label} zIndexOffset={350}>
+                      <Popup maxHeight={175} maxWidth={230}><NewsDetails item={entry} onShowGeometry={showGeometry(entry)} /></Popup>
+                    </Marker>
+                  </FeatureGroup>
+                )
+              })}
+              <Marker position={position} icon={groupIcon(group.map(member => member.item))} title="Volver a agrupar íconos"
+                eventHandlers={{ click: () => setExpandedGroup(null) }} />
+            </FeatureGroup>
+          )
+        }
         const bounds = L.latLngBounds(group.map((member) => member.position))
         const canZoom = zoom < 18 && !bounds.getSouthWest().equals(bounds.getNorthEast())
         const title = `${group.length} registros del mapa`
         return (
           <Marker
-            key={group.map((member) => member.item.id).join(',')}
+            key={groupId}
             position={position}
             icon={groupIcon(group.map((member) => member.item))}
             title={title}
@@ -263,6 +290,10 @@ export function ManabiNewsLayer({ items, focusRequest, selectedId }: {
             <Popup maxHeight={175} maxWidth={230}>
               <div className="news-details news-group">
                 <p className="news-source-tag">{title}</p>
+                <button type="button" className="button button--secondary" onClick={() => {
+                  map.closePopup()
+                  setExpandedGroup(groupId)
+                }}>Separar íconos</button>
                 {canZoom && <button type="button" className="button button--secondary" onClick={() => {
                   map.closePopup()
                   map.fitBounds(bounds, { padding: [44, 44], maxZoom: 18, animate: false })

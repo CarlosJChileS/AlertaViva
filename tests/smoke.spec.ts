@@ -1,5 +1,29 @@
 import { expect, test } from '@playwright/test'
 
+test('roads map shows located incidents and provincial notices with sources', async ({ page }) => {
+  await page.goto('/mapa?capa=vias&provincia=Bol%C3%ADvar')
+  await expect(page.getByRole('button', { name: 'Vías y puentes' })).toHaveAttribute('aria-pressed', 'true')
+  await page.getByTitle('Bolívar · 4 avisos viales por ubicar').click()
+  const popup = page.locator('.leaflet-popup')
+  await expect(popup.getByText('Guaranda es una referencia geográfica', { exact: false })).toBeVisible()
+  await popup.getByText('Balsapamba – Chimbo por El Torneado', { exact: false }).click()
+  await expect(popup.getByText(/E491 Chimbo/)).toBeVisible()
+  await page.goto('/mapa?capa=vias&provincia=Santa+Elena&incidente=montanita-e15-cierre-2026-12-18')
+  await page.getByTitle(/Cierre reportado de la E15 en Montañita/).click()
+  await expect(popup.getByText(/creciente del río Chicharrón/)).toBeVisible()
+})
+
+test('map clusters let visitors separate and regroup overlapping icons', async ({ page }) => {
+  await page.goto('/mapa?provincia=Manab%C3%AD')
+  const groups = page.locator('.news-marker--group')
+  await expect(groups.first()).toBeVisible()
+  await groups.first().click()
+  await page.getByRole('button', { name: 'Separar íconos' }).click()
+  await expect(page.getByTitle('Volver a agrupar íconos')).toBeVisible()
+  await page.getByTitle('Volver a agrupar íconos').click()
+  await expect(page.getByTitle('Volver a agrupar íconos')).toHaveCount(0)
+})
+
 test('road guidance distinguishes dated findings and links to the mapped incident', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('link', { name: /Estado de las vías/ }).click()

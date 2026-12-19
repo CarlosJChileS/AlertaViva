@@ -1,8 +1,26 @@
 import type { ManabiNewsItem } from './manabi'
+import { roadSources } from '../nationalRoads'
 
 const nationalReport = 'https://www.gestionderiesgos.gob.ec/wp-content/uploads/2026/12/SitRep_No_153_Lluvias_29082026_al_18122026_16h00.pdf'
 
 export const ecuadorNews: readonly ManabiNewsItem[] = [
+  {
+    id: 'montanita-e15-cierre-2026-12-18',
+    title: 'Cierre reportado de la E15 en Montañita',
+    summary: 'El Ministerio informó de un cierre tras la creciente del río Chicharrón el 18 de diciembre. El punto corresponde a la localidad de Montañita como referencia. Consulta el estado vigente con ECU 911.',
+    category: 'road',
+    canton: 'Santa Elena',
+    province: 'Santa Elena',
+    latitude: -1.82736,
+    longitude: -80.75293,
+    eventDate: '2026-12-18',
+    publishedAt: '2026-12-18',
+    relevanceThrough: '2026-12-18',
+    sources: [
+      { label: roadSources.mit.name, url: roadSources.mit.url },
+      { label: 'Ubicación de referencia de Montañita · GeoNames', url: 'https://www.geonames.org/3654059/montanita.html' },
+    ],
+  },
   {
     id: 'manta-piedra-larga-deslizamiento-2026-12-18',
     title: 'Deslizamiento en la E15 Manta–San Mateo, sector Piedra Larga',
