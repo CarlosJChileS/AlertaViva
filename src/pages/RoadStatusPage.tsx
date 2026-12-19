@@ -32,7 +32,10 @@ export function RoadStatusPage() {
       <section aria-labelledby="national-roads">
         <h2 id="national-roads">Reporte nacional</h2>
         <p>El corte del 19 de diciembre de 2026 a las 09:39 recoge novedades en 13 provincias. En Manabí incluye la interrupción del tramo Canoa–San Vicente a la altura de Briceño.</p>
-        <a href={nationalReport} target="_blank" rel="noreferrer">Leer el reporte completo por provincia · Metro Ecuador</a>
+        <div className="public-guide__links">
+          <a href={nationalReport} target="_blank" rel="noreferrer">Leer el reporte completo por provincia · Metro Ecuador</a>
+          <Link to="/mapa?provincia=Manab%C3%AD&incidente=canoa-san-vicente-briceno-cierre-2026-12-19">Ver la referencia de Canoa en el mapa</Link>
+        </div>
       </section>
       <section aria-labelledby="manta-roads">
         <h2 id="manta-roads">Nueve avisos viales de Manta</h2>

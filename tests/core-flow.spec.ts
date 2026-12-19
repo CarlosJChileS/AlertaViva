@@ -69,7 +69,7 @@ test('separate demo users create, observe, confirm, and moderate a report', asyn
     await author.page.goto('/reportar')
     await author.page.getByLabel('Descripción').fill(description)
     await author.page.getByLabel('Ciudad o parroquia').fill('Quito - demo')
-    await author.page.getByLabel('Provincia / región').fill('Pichincha')
+    await author.page.getByLabel('Provincia / región').selectOption({ label: 'Pichincha' })
     await author.page.getByLabel('Latitud').fill('-0.18')
     await author.page.getByLabel('Longitud').fill('-78.47')
     await author.page.getByRole('button', { name: 'Publicar reporte' }).click()
