@@ -18,6 +18,7 @@ import {
 import { categoryLabel } from '@/components/ui/CategoryLabel'
 import { StatePanel } from '@/components/ui/StatePanel'
 import { LocationPicker } from '@/components/reports/ReportMap'
+import { CommunitySupport } from '@/components/reports/CommunitySupport'
 import { ManabiAidIndex } from '@/components/reports/ManabiAidPoints'
 import { ManabiNewsIndex } from '@/components/reports/ManabiNewsLayer'
 import { manabiCatalog } from '@/integrations/manabiCatalog'
@@ -59,7 +60,7 @@ function AmountForm({ action, unit, maximum, disabled, onSubmit }: {
 export function HelpPage() {
   const { hash } = useLocation()
   useEffect(() => {
-    if (hash === '#puntos-de-ayuda' || hash === '#ayuda-distribucion') {
+    if (hash === '#puntos-de-ayuda' || hash === '#ayuda-distribucion' || hash === '#apoyo-comunitario') {
       document.getElementById(hash.slice(1))?.scrollIntoView()
     }
   }, [hash])
@@ -223,6 +224,7 @@ export function HelpPage() {
         <div className="button-row">
           <a className="button button--secondary" href="#solicitudes-de-ayuda"><Search size={17} aria-hidden="true" /> Buscar pedidos</a>
           <Link className="button button--secondary" to="/ayuda?tipo=donation#puntos-de-ayuda"><PackageOpen size={17} aria-hidden="true" /> Ver acopios</Link>
+          <a className="button button--secondary" href="#apoyo-comunitario"><HandHeart size={17} aria-hidden="true" /> Apoyo comunitario</a>
         </div>
       </section>
 
@@ -241,6 +243,8 @@ export function HelpPage() {
           </div>
         </div>
       </section>
+
+      <CommunitySupport />
 
       {!loading && !userId ? (
         <StatePanel

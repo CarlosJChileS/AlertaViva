@@ -1,0 +1,57 @@
+export const campaignCategories = {
+  meals: 'Comida solidaria',
+  donations: 'Centros de acopio',
+  coordination: 'Campañas por coordinar',
+  health: 'Salud y brigadas',
+  services: 'Servicios sin costo',
+} as const
+
+export type CampaignCategory = keyof typeof campaignCategories
+
+type Campaign = {
+  category: CampaignCategory
+  name: string
+  location?: string
+  details: string
+  schedule?: string
+  endsAt?: string
+}
+
+// Community notices supplied for the December 2026 response, pending confirmation by organizers.
+export const manabiCampaigns: Campaign[] = [
+  { category: 'meals', name: 'Almuerzos Solidarios · Manta Solidaria', location: 'Las Acacias, calle 17 entre avenidas 30 y 35', details: 'Solicitan agua, alimentos no perecibles, desechables, carpas y voluntariado.' },
+  { category: 'meals', name: 'Hotel Marina Breeze', location: 'Sector Mediterráneo, vía a San Mateo, calle 3', details: 'Solicitan atún, arroz, verduras y desechables. Meta anunciada de 200 platos.' },
+  { category: 'meals', name: 'VIGACEN (matriz)', location: 'Eloy Alfaro, avenida 213 n.º 506', details: 'Punto comunitario de preparación de comida caliente.' },
+  { category: 'meals', name: 'Club Rotaract de Manta', details: 'Solicitan pollo, arroz, verduras, aceite, desechables y aportes para cocinar. Coordina antes de entregar.' },
+  { category: 'meals', name: 'Acopio Solidario Manta', details: 'Cocinan para los refugios. Solicitan alimentos no perecibles y agua. Coordina antes de entregar.' },
+
+  { category: 'donations', name: 'Centro Pastoral La Merced', location: 'Centro de Manta, calle 13 y avenida 7, portón naranja', details: 'Punto de recepción de donaciones.', schedule: 'Desde el 19 de diciembre, 10:00 a 12:00 y 15:00 a 17:00.' },
+  { category: 'donations', name: 'Patronato Municipal', location: 'Avenida de la Cultura', details: 'Solicitan alimentos no perecibles, ropa, calzado, agua y artículos de higiene.', schedule: 'De lunes a viernes, 08:00 a 17:00.' },
+  { category: 'donations', name: 'ULEAM (puertas 1 y 3)', location: 'Avenida Circunvalación, El Faro', details: 'Solicitan víveres, ropa limpia, cobijas, agua y pañales.' },
+  { category: 'donations', name: 'Mall del Pacífico', location: 'Avenida Malecón', details: 'Solicitan alimentos no perecibles y artículos de higiene.', schedule: 'Horario anunciado de 10:00 a 21:00 todos los días.' },
+  { category: 'donations', name: 'Fundación Río Manta', location: 'Miraflores, junto a la U. E. Luis Espinoza Martínez', details: 'Solicitan víveres e insumos. Horario por confirmar.' },
+  { category: 'donations', name: 'Punto Costa Azul', location: 'Las Marías 1', details: 'Solicitan arroz, enlatados, granos, aceite, ropa y cobijas.' },
+  { category: 'donations', name: 'U. E. Stella Maris', location: 'Avenida 6 y calle 14, puerta 8', details: 'Solicitan agua y material de limpieza.', schedule: 'Apertura anunciada desde las 10:00.' },
+  { category: 'donations', name: 'Club Rotario de Manta', location: 'Calle 15 y avenida 18', details: 'Solicitan ropa, alimentos, sábanas, colchones, kits de limpieza y medicinas para albergues.' },
+  { category: 'donations', name: 'Unidad Educativa Israel', details: 'Solicitan clasificar los aportes por edades. Dirección por confirmar.', schedule: '19 de diciembre, 12:00 a 16:00. 20 de diciembre, 08:00 a 14:00.', endsAt: '2026-12-20T14:00:00-05:00' },
+
+  { category: 'coordination', name: 'JCI Manta', details: 'Coordina el punto de entrega y los aportes con la organización.' },
+  { category: 'coordination', name: 'Colecta de ropa y fondos de San Pedro', location: 'San Pedro', details: 'Solicitan ropa infantil y de adultos, y aportes para preparar comida.' },
+  { category: 'coordination', name: 'San Eloy Existe y MGTL Manabí', location: 'San Eloy, Montecristi', details: 'Solicitan agua, no perecibles, ropa limpia, artículos de aseo, pañales, medicinas básicas y alimento para mascotas.' },
+  { category: 'coordination', name: 'Todos por Manta', details: 'Solicitan víveres y artículos de aseo.', schedule: 'Recogida y distribución anunciada para el 20 de diciembre.', endsAt: '2026-12-21T00:00:00-05:00' },
+  { category: 'coordination', name: 'Recolecta de ayuda', details: 'Solicitan víveres, alimento para mascotas, ropa y aportes.' },
+  { category: 'coordination', name: 'Recolecta por las inundaciones', details: 'Solicitan toallitas, ropa, medicamentos y alimentos no perecibles.' },
+
+  { category: 'health', name: 'Clínica Los Esteros · Misión Fuente de Salvación', location: 'Calle 15 y avenida 16', details: 'Jornada anunciada con pediatría, ginecología, psicología y medicina general gratuitas.', schedule: '19 de diciembre, 15:00 a 18:00.', endsAt: '2026-12-19T18:00:00-05:00' },
+  { category: 'health', name: 'Brigada · Centro Ecográfico Santa Marta', location: 'Salida en bus desde calle 14 entre avenidas 31 y 32', details: 'Jornada anunciada con atención general y ecografías.', schedule: 'Salida anunciada el 20 de diciembre a las 08:00.', endsAt: '2026-12-20T08:00:00-05:00' },
+  { category: 'health', name: 'Consultorio Médico San Miguel', location: 'Calle 309 y avenida 226', details: 'Anuncian triaje y atención básica. Solicitan medicinas y artículos de higiene.', schedule: '19 y 20 de diciembre, 08:00 a 16:00.', endsAt: '2026-12-20T16:00:00-05:00' },
+  { category: 'health', name: 'ESSOF', details: 'Anuncian atención médica gratuita para familias afectadas. Requiere coordinación previa.' },
+  { category: 'health', name: 'Acopio de medicinas · vía Interbarrial', location: 'Entrada a Almesa, frente al taller AC Frío', details: 'Solicitan medicamentos, insumos médicos, aportes y vehículos para transportar la ayuda.' },
+  { category: 'health', name: 'Acopio de medicinas · Eloy Alfaro', location: 'Sector Tía de Cuba, Eloy Alfaro', details: 'Solicitan medicamentos, insumos médicos, aportes y vehículos para transportar la ayuda.' },
+
+  { category: 'services', name: 'Gasolinera La Pochita', details: 'Anuncian baños y duchas gratis para personas afectadas por el lodo. Dirección por confirmar.' },
+  { category: 'services', name: 'Octopus Multiservices S.A.S.', details: 'Anuncian lavado gratuito de colchones. Requiere coordinación previa.' },
+  { category: 'services', name: 'Serinsa SA y NavaCool', details: 'Anuncian reparaciones gratuitas de línea blanca. Buscan técnicos y empresas de climatización que se sumen.' },
+  { category: 'services', name: 'Clínica Veterinaria PelucaPets', location: 'Calle 25 y avenida Flavio Reyes', details: 'Anuncian atención gratuita para mascotas afectadas.', schedule: 'Jornada anunciada para el 19 de diciembre.', endsAt: '2026-12-20T00:00:00-05:00' },
+  { category: 'services', name: 'Playeritos', location: 'Calle 12 y avenida 25, antiguo colegio TOHALI', details: 'Anuncian quiromasajes, rehabilitación y revisión física sin costo.', schedule: '22 al 25 de diciembre, 10:00 a 14:00.', endsAt: '2026-12-25T14:00:00-05:00' },
+]
