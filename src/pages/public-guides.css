@@ -43,3 +43,29 @@
 .public-guide__note {
   font-size: .875rem;
 }
+
+.public-guide__filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: .75rem;
+  margin-block: 1rem;
+}
+
+.public-guide__filters label {
+  display: grid;
+  gap: .35rem;
+  min-width: 0;
+}
+
+.public-guide__road-state {
+  display: inline-block;
+  padding: .2rem .55rem;
+  border-radius: .5rem;
+  background: #fff1c9;
+  color: #684900;
+}
+
+.public-guide__road-state--closed {
+  background: #fce3e1;
+  color: #8c211a;
+}

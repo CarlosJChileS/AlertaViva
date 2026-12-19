@@ -1,10 +1,12 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { provinces, searchText } from '@/integrations/ecuador'
+import { nationalRoads, roadSources, roadStatuses } from '@/integrations/nationalRoads'
 import './public-guides.css'
 
 const ecu911 = 'https://www.ecu911.gob.ec/consulta-de-vias/'
 const ecuavisa = 'https://www.ecuavisa.com/ecuador/lluvias-en-manta-desbordan-dos-rios-y-abren-un-socavon-en-barbasquillo-20261218-0020.html'
 const riskReport = 'https://www.gestionderiesgos.gob.ec/wp-content/uploads/2026/12/SitRep_No_153_Lluvias_29082026_al_18122026_16h00.pdf#page=14'
-const nationalReport = 'https://www.metroecuador.com.ec/noticias/2026/12/19/estado-de-las-vias-en-ecuador-este-19-de-diciembre-cierres-y-restricciones-por-las-lluvias-asociadas-a-el-nino/'
 
 const roads = [
   { name: 'Av. de la Cultura', status: 'Cierre indicado', detail: 'El aviso indica calzada inundada tras el desborde del río Burro. Ecuavisa documentó tierra sobre la avenida el 18 de diciembre.', source: ecuavisa, confidence: 'Afectación de la avenida corroborada' },
@@ -19,6 +21,14 @@ const roads = [
 ]
 
 export function RoadStatusPage() {
+  const [province, setProvince] = useState('')
+  const [status, setStatus] = useState('')
+  const [query, setQuery] = useState('')
+  const terms = searchText(query).split(/\s+/).filter(Boolean)
+  const matches = nationalRoads.filter(([area, name, state, detail, , alternate]) =>
+    (!province || province === area) && (!status || status === state) &&
+    terms.every(term => searchText([area, name, detail, alternate].join(' ')).includes(term)))
+
   return (
     <div className="public-guide">
       <header className="public-guide__hero">
@@ -30,12 +40,46 @@ export function RoadStatusPage() {
         </div>
       </header>
       <section aria-labelledby="national-roads">
-        <h2 id="national-roads">Reporte nacional</h2>
-        <p>El corte del 19 de diciembre de 2026 a las 09:39 recoge novedades en 13 provincias. En Manabí incluye la interrupción del tramo Canoa–San Vicente a la altura de Briceño.</p>
+        <h2 id="national-roads">Buscar novedades viales en Ecuador</h2>
+        <p>Reportes del 17 al 19 de diciembre de 2026. Si un tramo no aparece, su estado puede ser desconocido. Consulta ECU 911 antes de salir.</p>
         <div className="public-guide__links">
-          <a href={nationalReport} target="_blank" rel="noreferrer">Leer el reporte completo por provincia · Metro Ecuador</a>
-          <Link to="/mapa?provincia=Manab%C3%AD&incidente=canoa-san-vicente-briceno-cierre-2026-12-19">Ver la referencia de Canoa en el mapa</Link>
+          <a href="https://www.mit.gob.ec/wp-content/uploads/downloads/2026/12/RVE_VIE18DIC.pdf" target="_blank" rel="noreferrer">Informe de la Red Vial Estatal · 18 de diciembre</a>
+          <a href={roadSources.metro.url} target="_blank" rel="noreferrer">Reporte nacional · 19 de diciembre</a>
+          <a href="#manta-roads">Avisos locales de Manta</a>
         </div>
+        <div className="public-guide__filters">
+          <label>Tramo, sector o carretera
+            <input className="input" type="search" value={query} placeholder="Alóag, E25, Briceño…" onChange={event => setQuery(event.target.value)} />
+          </label>
+          <label>Provincia
+            <select className="select" value={province} onChange={event => setProvince(event.target.value)}>
+              <option value="">Todas las provincias</option>
+              {provinces.map(({ name }) => <option key={name}>{name}</option>)}
+            </select>
+          </label>
+          <label>Estado reportado
+            <select className="select" value={status} onChange={event => setStatus(event.target.value)}>
+              <option value="">Todos los estados</option>
+              {Object.entries(roadStatuses).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+            </select>
+          </label>
+        </div>
+        <p role="status">{matches.length ? `${matches.length} tramos documentados` : 'Sin reportes para esta búsqueda. Consulta ECU 911 para verificar el tramo.'}</p>
+        <ul className="public-guide__grid">
+          {matches.map(([area, name, state, detail, source, alternate, incident]) => (
+            <li key={name} className="public-guide__card">
+              <span className="public-guide__note">{area}</span>
+              <h3>{name}</h3>
+              <strong className={`public-guide__road-state public-guide__road-state--${state}`}>{roadStatuses[state]}</strong>
+              <p>{detail}</p>
+              {alternate && <p><strong>Alternativa indicada en el reporte</strong> · {alternate}</p>}
+              <div className="public-guide__links">
+                <a href={roadSources[source].url} target="_blank" rel="noreferrer">{roadSources[source].name}</a>
+                <Link to={`/mapa?${new URLSearchParams({ provincia: area, ...(incident ? { incidente: incident } : {}) })}`}>{incident ? 'Ver tramo en el mapa' : 'Ver provincia en el mapa'}</Link>
+              </div>
+            </li>
+          ))}
+        </ul>
       </section>
       <section aria-labelledby="manta-roads">
         <h2 id="manta-roads">Nueve avisos viales de Manta</h2>
