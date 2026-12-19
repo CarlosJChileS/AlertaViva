@@ -35,12 +35,20 @@ export function ReportPage() {
   const [latitude, setLatitude] = useState<number | null>(null)
   const [longitude, setLongitude] = useState<number | null>(null)
   const [photo, setPhoto] = useState<File | null>(null)
+  const [photoPreview, setPhotoPreview] = useState<string | null>(null)
   const photoInput = useRef<HTMLInputElement>(null)
   const [locating, setLocating] = useState(false)
   const [pickingLocation, setPickingLocation] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState<string | null>(null)
+
+  useEffect(() => {
+    const url = photo && ['image/jpeg', 'image/png', 'image/webp'].includes(photo.type) && photo.size <= 15 * 1024 * 1024
+      ? URL.createObjectURL(photo) : null
+    setPhotoPreview(url)
+    return () => { if (url) URL.revokeObjectURL(url) }
+  }, [photo])
 
   useEffect(() => {
     const syncOnline = () => setOffline(!navigator.onLine)
@@ -368,6 +376,13 @@ export function ReportPage() {
             disabled={busy}
           />
           <p className="field__hint">JPEG, PNG o WebP hasta 15 MB. Se comprime antes de subir.</p>
+          {photoPreview && <>
+            <img className="report-photo-preview" src={photoPreview} alt="Vista previa de la foto seleccionada" />
+            <button className="button button--secondary" type="button" disabled={busy} onClick={() => {
+              if (photoInput.current) photoInput.current.value = ''
+              setPhoto(null)
+            }}>Quitar foto</button>
+          </>}
         </div>
 
         <button className="button button--primary" type="submit" disabled={busy || offline}>

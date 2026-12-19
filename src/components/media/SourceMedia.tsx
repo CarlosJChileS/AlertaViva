@@ -6,6 +6,7 @@ export type SourceMediaLink = {
   label: string
   url: string
   preview?: 'video' | 'post'
+  imageUrl?: string
 }
 
 function previewFor(media: SourceMediaLink) {
@@ -26,7 +27,9 @@ function previewFor(media: SourceMediaLink) {
 
 function MediaItem({ media, inline }: { media: SourceMediaLink; inline: boolean }) {
   const [open, setOpen] = useState(false)
+  const [imageFailed, setImageFailed] = useState(false)
   const preview = inline ? previewFor(media) : null
+  const image = inline && media.imageUrl && URL.parse(media.imageUrl)?.protocol === 'https:' ? media.imageUrl : undefined
   const Icon = preview?.kind === 'video' ? Film : Camera
 
   return (
@@ -35,6 +38,14 @@ function MediaItem({ media, inline }: { media: SourceMediaLink; inline: boolean 
         <Icon aria-hidden="true" size={17} />
         <a href={media.url} target="_blank" rel="noreferrer">{media.label}<ArrowUpRight aria-hidden="true" size={14} /></a>
       </div>
+      {image && <>
+        <button className="button button--secondary source-media__toggle" type="button" aria-expanded={open} onClick={() => setOpen(!open)}>
+          {open ? 'Ocultar foto' : 'Ver foto aquí'}
+        </button>
+        {open && (imageFailed
+          ? <p className="field__hint" role="status">La fuente no permite cargar la foto en este momento. Puedes abrir el reportaje original.</p>
+          : <img className="source-media__image" src={image} alt={media.label} referrerPolicy="no-referrer" onError={() => setImageFailed(true)} />)}
+      </>}
       {preview && (
         <>
           <button className="button button--secondary source-media__toggle" type="button" aria-expanded={open} onClick={() => setOpen(!open)}>

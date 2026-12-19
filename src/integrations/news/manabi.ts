@@ -59,7 +59,8 @@ export const manabiNews: readonly ManabiNewsItem[] = [
     eventDate: '2026-12-18',
     publishedAt: '2026-12-19T06:39:00-05:00',
     aidReceived: [{ date: '2026-12-18', detail: 'Distribución de asistencia alimentaria a familias afectadas.', source: mantaFoodAid }],
-    media: [{ label: 'Foto de la entrega · El Universo', url: mantaFoodAid.url }],
+    media: [{ label: 'Foto de la entrega · El Universo', url: mantaFoodAid.url,
+      imageUrl: 'https://www.eluniverso.com/resizer/v2/YOSXBIV3XZFQTOESNJFQENTNRA.jpg?auth=7888f7049092111d7ebbceb700871dbc395be6a44dc9818e8313e626b998b146&width=1118&height=670&quality=75&smart=true' }],
     sources: [
       mantaFoodAid,
       { label: 'Ubicación del barrio respecto a Nuevo Tarqui · Revista de Manabí', url: 'https://revistademanabi.com/2019/11/23/construyen-obras-que-aliviaran-ciertas-penurias-de-un-barrio/' },
@@ -132,7 +133,8 @@ export const manabiNews: readonly ManabiNewsItem[] = [
     eventDate: '2026-12-18',
     publishedAt: '2026-12-19T12:00:00-05:00',
     relevanceThrough: '2026-12-25',
-    media: [{ label: 'Fotos y cobertura de San Vicente · Primicias', url: 'https://www.primicias.ec/sociedad/sanvicente-manabi-desatre-coe-emergencia-lluvias-elnino-139848/' }],
+    media: [{ label: 'Foto y cobertura de San Vicente · Primicias', url: 'https://www.primicias.ec/sociedad/sanvicente-manabi-desatre-coe-emergencia-lluvias-elnino-139848/',
+      imageUrl: 'https://imagenes.primicias.ec/files/og_thumbnail/uploads/2026/12/18/6b25c80004d2b.jpeg' }],
     sources: [
       { label: 'SNGR · informe del 18 de diciembre', url: `${december18Report}#page=5` },
       { label: 'Associated Press · búsqueda del 19 de diciembre', url: 'https://apnews.com/article/f1d18667e016db512d30bfd39027476e' },

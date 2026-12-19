@@ -14,3 +14,11 @@
 .source-media__frame { display: block; width: 100%; min-height: 320px; border: 0; border-radius: .35rem; }
 .source-media__frame--video { min-height: 200px; aspect-ratio: 16 / 9; }
 .source-media__frame--post { min-height: 420px; }
+.source-media__image, .report-photo-preview {
+  display: block;
+  width: 100%;
+  max-height: 32rem;
+  object-fit: contain;
+  border-radius: .5rem;
+  background: var(--color-sand);
+}
