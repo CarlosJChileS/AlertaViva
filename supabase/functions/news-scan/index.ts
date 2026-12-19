@@ -2,7 +2,7 @@ import { XMLParser } from 'npm:fast-xml-parser@5.12.1'
 
 const feeds = [
   { source: 'prefectura-manabi', url: 'https://www.manabi.gob.ec/index.php/feed/', domain: 'manabi.gob.ec' },
-  { source: 'sngr', url: 'https://www.gestionderiesgos.gob.ec/category/noticias/feed/', domain: 'gestionderiesgos.gob.ec' },
+  { source: 'sngr', url: 'https://www.gestionderiesgos.gob.ec/category/noticias/feed/', fallback: 'https://alertaviva.vercel.app/api/sngr-feed', domain: 'gestionderiesgos.gob.ec' },
   { source: 'el-diario', url: 'https://www.eldiario.ec/rss/global.xml', domain: 'eldiario.ec' },
   { source: 'manabi-noticias', url: 'https://manabinoticias.com/feed/', domain: 'manabinoticias.com' },
 ] as const
@@ -14,6 +14,7 @@ type FeedItem = { title?: unknown; link?: unknown; pubDate?: unknown; descriptio
 class FeedReadError extends Error {}
 
 const localPlace = /\b(manabi|portoviejo|manta|chone|pedernales|santa ana|montecristi|san vicente|carrizal|coaque|cojimies|el carmen|el tillal|flavio alfaro|jaramijo|jipijapa|junin|olmedo|pajan|puerto lopez|rocafuerte|san isidro|tosagua|bahia de caraquez|jama|bolivar de manabi|canton bolivar|canton sucre|canton pichincha|24 de mayo)\b/
+const nationalPlace = /\b(ecuador|azuay|cuenca|bolivar|guaranda|canar|azogues|carchi|tulcan|chimborazo|riobamba|cotopaxi|latacunga|el oro|machala|esmeraldas|galapagos|guayas|guayaquil|imbabura|ibarra|loja|los rios|babahoyo|morona santiago|macas|napo|tena|orellana|pastaza|puyo|pichincha|quito|santa elena|santo domingo|sucumbios|nueva loja|tungurahua|ambato|zamora chinchipe)\b/
 const relevantImpact = /\b(lluvia\w*|aguacero\w*|precipitacion\w*|inund\w*|desbord\w*|deslave\w*|deslizamiento\w*|aluvion\w*|socav\w*|invierno|fenomeno de el nino|oleaje|aguaje|sismos?|temblores?|vendaval\w*|incendio forestal|vias? (cerrada\w*|bloqueada\w*)|cierres? viales?|albergue\w*|acopio|asistencia humanitaria|cortes? (de )?(agua|luz|electricidad))\b/
 const maxFeedBytes = 1024 * 1024
 const encoder = new TextEncoder()
@@ -60,13 +61,20 @@ async function readFeed(response: Response): Promise<string> {
   return xml + decoder.decode()
 }
 
-async function scanFeed(feed: Feed, now: number): Promise<Candidate[]> {
-  const response = await fetch(feed.url, {
+async function fetchFeed(url: string, timeout: number): Promise<string> {
+  const response = await fetch(url, {
     redirect: 'error',
-    signal: AbortSignal.timeout(10000),
+    signal: AbortSignal.timeout(timeout),
     headers: { accept: 'application/rss+xml, application/xml, text/xml' },
   })
-  const xml = await readFeed(response)
+  return readFeed(response)
+}
+
+async function scanFeed(feed: Feed, now: number): Promise<Candidate[]> {
+  const xml = await fetchFeed(feed.url, 9000).catch(error => {
+    if (feed.source === 'sngr') return fetchFeed(feed.fallback, 11_000)
+    throw error
+  })
   if (/<!DOCTYPE/i.test(xml)) throw new FeedReadError('unsupported feed format')
   const channel = parser.parse(xml)?.rss?.channel
   if (!channel || typeof channel !== 'object') throw new FeedReadError('invalid RSS channel')
@@ -82,7 +90,7 @@ async function scanFeed(feed: Feed, now: number): Promise<Candidate[]> {
     if (!url || !title) continue
     const text = `${title} ${plainText(item.description).slice(0, 1800)} ${plainText(item.category)}`
       .normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
-    if (localPlace.test(text) && relevantImpact.test(text)) {
+    if ((localPlace.test(text) || nationalPlace.test(text)) && relevantImpact.test(text)) {
       candidates.push({ source: feed.source, title, canonical_url: url, published_at: new Date(date).toISOString() })
     }
   }

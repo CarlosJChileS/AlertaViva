@@ -2,6 +2,8 @@
 
 Trabajar exclusivamente en `main`. Codex mantiene el repositorio completo. `CURSOR_HANDOFF.md` conserva la entrega inicial.
 
+Noticias revisadas: `published_news.province` es generada por la base de datos. El RPC existente acepta `p_canton` con formato `cantón · provincia` para publicaciones nacionales. Las publicaciones históricas sin separador se atribuyen a Manabí.
+
 La entrada prevista es `src/main.tsx` con el componente por defecto de `./App` y `BrowserRouter` (si App ya incluye router, avisar). Rutas sugeridas: `/`, `/mapa`, `/reportar`, `/ayuda`, `/perfil`, `/gestion`.
 
 `src/lib/alertaviva.ts` es la interfaz para React. Todas las operaciones async devuelven datos o lanzan un Error. La interfaz debe mostrar errores y habilitar feedback exitoso solo tras resolver la operación.
