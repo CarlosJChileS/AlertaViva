@@ -40,6 +40,7 @@ export function CommunitySupport() {
           <p>{campaign.details}</p>
           {campaign.location && <p className="field__hint"><MapPin size={14} aria-hidden="true" /> {campaign.location}</p>}
           {campaign.schedule && <p className="field__hint">{campaign.schedule}</p>}
+          {campaign.contact && <a href={campaign.contact.url} target="_blank" rel="noreferrer">{campaign.contact.label}</a>}
           <strong className="field__hint">{expired ? 'Horario anunciado finalizado' : 'Vigencia por confirmar'}</strong>
         </article>
       })}

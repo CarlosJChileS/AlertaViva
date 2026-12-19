@@ -15,6 +15,7 @@ type Campaign = {
   details: string
   schedule?: string
   endsAt?: string
+  contact?: { label: string; url: string }
 }
 
 // Community notices supplied for the December 2026 response, pending confirmation by organizers.
@@ -27,8 +28,10 @@ export const manabiCampaigns: Campaign[] = [
 
   { category: 'donations', name: 'Centro Pastoral La Merced', location: 'Centro de Manta, calle 13 y avenida 7, portón naranja', details: 'Punto de recepción de donaciones.', schedule: 'Desde el 19 de diciembre, 10:00 a 12:00 y 15:00 a 17:00.' },
   { category: 'donations', name: 'Patronato Municipal', location: 'Avenida de la Cultura', details: 'Solicitan alimentos no perecibles, ropa, calzado, agua y artículos de higiene.', schedule: 'De lunes a viernes, 08:00 a 17:00.' },
-  { category: 'donations', name: 'ULEAM (puertas 1 y 3)', location: 'Avenida Circunvalación, El Faro', details: 'Solicitan víveres, ropa limpia, cobijas, agua y pañales.' },
-  { category: 'donations', name: 'Mall del Pacífico', location: 'Avenida Malecón', details: 'Solicitan alimentos no perecibles y artículos de higiene.', schedule: 'Horario anunciado de 10:00 a 21:00 todos los días.' },
+  { category: 'donations', name: 'ULEAM (puertas 1 y 3)', location: 'Avenida Circunvalación, El Faro', details: 'Solicitan víveres, ropa limpia, cobijas, agua y pañales.',
+    contact: { label: 'Directorio ULEAM · central 05 262 0288', url: 'https://www.uleam.edu.ec/wp-content/uploads/2017/08/guia-telefonica-uleam-2017.pdf#page=1' } },
+  { category: 'donations', name: 'Mall del Pacífico', location: 'Avenida Malecón', details: 'Solicitan alimentos no perecibles y artículos de higiene.', schedule: 'El afiche indica de 10:00 a 21:00. Confirma la recepción antes de ir.',
+    contact: { label: 'Contacto oficial de Mall del Pacífico', url: 'https://malldelpacifico.com.ec/contactos/' } },
   { category: 'donations', name: 'Fundación Río Manta', location: 'Miraflores, junto a la U. E. Luis Espinoza Martínez', details: 'Solicitan víveres e insumos. Horario por confirmar.' },
   { category: 'donations', name: 'Punto Costa Azul', location: 'Las Marías 1', details: 'Solicitan arroz, enlatados, granos, aceite, ropa y cobijas.' },
   { category: 'donations', name: 'U. E. Stella Maris', location: 'Avenida 6 y calle 14, puerta 8', details: 'Solicitan agua y material de limpieza.', schedule: 'Apertura anunciada desde las 10:00.' },
