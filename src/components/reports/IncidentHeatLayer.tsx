@@ -5,7 +5,12 @@ import type { ManabiNewsItem } from '@/integrations/news/manabi'
 import type { Report } from '@/lib/alertaviva'
 
 const paneName = 'incident-heat'
-const radius = 42
+const radius = 34
+const heatScale = [
+  { label: 'Pocos reportes', rgb: [242, 198, 45] },
+  { label: 'Concentración media', rgb: [238, 110, 29] },
+  { label: 'Muchos reportes', rgb: [190, 42, 40] },
+] as const
 const catalogCategories = new Set(['rain', 'flood', 'overflow', 'landslide', 'river', 'bridge', 'road'])
 const citizenCategories = new Set(['flood', 'flooded_street', 'river_overflow', 'blocked_road', 'affected_home', 'landslide'])
 
@@ -81,10 +86,14 @@ export function IncidentHeatLayer({ items, reports }: {
           const alpha = image.data[index + 3]
           if (!alpha) continue
           const density = alpha / 255
-          image.data[index] = 109 + 108 * density
-          image.data[index + 1] = 75 - 46 * density
-          image.data[index + 2] = 206 - 92 * density
-          image.data[index + 3] = alpha * 0.76
+          const band = density < 0.5 ? 0 : 1
+          const blend = density * 2 - band
+          const from = heatScale[band].rgb
+          const to = heatScale[band + 1].rgb
+          image.data[index] = from[0] + (to[0] - from[0]) * blend
+          image.data[index + 1] = from[1] + (to[1] - from[1]) * blend
+          image.data[index + 2] = from[2] + (to[2] - from[2]) * blend
+          image.data[index + 3] = alpha * 0.57
         }
         context.putImageData(image, 0, 0)
       })
@@ -100,4 +109,12 @@ export function IncidentHeatLayer({ items, reports }: {
   }, [map, points])
 
   return null
+}
+
+export function IncidentHeatLegend() {
+  return <ul className="heat-scale" aria-label="Concentración de reportes">
+    {heatScale.map(({ label, rgb }) => <li key={label}>
+      <span aria-hidden="true" style={{ backgroundColor: `rgb(${rgb.join(', ')})` }} />{label}
+    </li>)}
+  </ul>
 }

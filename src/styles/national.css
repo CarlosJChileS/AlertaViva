@@ -119,3 +119,20 @@
   .header-actions:has(.header-install) .header-news-link { display: none; }
   .weather-board__days li { grid-template-columns: 1.65rem 3.25rem 2.15rem minmax(.5rem, 1fr) 3.25rem; }
 }
+.heat-scale {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem .75rem;
+  padding: .4rem 0;
+  margin: 0;
+  list-style: none;
+  font-size: .8125rem;
+  color: var(--color-ink-muted);
+}
+.heat-scale li { display: inline-flex; align-items: center; gap: .35rem; }
+.heat-scale li > span {
+  width: .72rem;
+  height: .72rem;
+  border: 1px solid #0f172a33;
+  border-radius: 50%;
+}

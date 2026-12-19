@@ -11,7 +11,7 @@ import { OfficialAlerts } from '@/integrations/official/OfficialAlerts'
 import { RainfallStatus } from '@/integrations/official/RainfallStatus'
 import { ReportList } from '@/components/reports/ReportList'
 import { ReportMap } from '@/components/reports/ReportMap'
-import { IncidentHeatLayer } from '@/components/reports/IncidentHeatLayer'
+import { IncidentHeatLayer, IncidentHeatLegend } from '@/components/reports/IncidentHeatLayer'
 import { ManabiCategoryLegend, ManabiNewsLayer } from '@/components/reports/ManabiNewsLayer'
 import { ManabiAidLayer } from '@/components/reports/ManabiAidPoints'
 import { StatePanel } from '@/components/ui/StatePanel'
@@ -125,9 +125,7 @@ export function HomePage() {
                 aria-describedby={showHeat ? 'home-heat-description' : undefined} />
               Mapa de calor de reportes
             </label>
-            {showHeat && <div className="home-heat-scale" aria-label="Escala de concentración">
-              <span>Menor</span><span aria-hidden="true" className="home-heat-scale__gradient" /><span>Mayor</span>
-            </div>}
+            {showHeat && <IncidentHeatLegend />}
           </div>
           <ReportMap reports={reports}>
             {showHeat && <IncidentHeatLayer items={mapItems} reports={reports} />}

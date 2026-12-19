@@ -19,7 +19,7 @@ import { ProvinceMapFocus, ReportMap } from '@/components/reports/ReportMap'
 import { MapIncidentFocus } from '@/components/reports/MapIncidentFocus'
 import { AidConnectionsLayer } from '@/components/reports/AidConnectionsLayer'
 import { AidSituation } from '@/components/reports/AidSituation'
-import { IncidentHeatLayer } from '@/components/reports/IncidentHeatLayer'
+import { IncidentHeatLayer, IncidentHeatLegend } from '@/components/reports/IncidentHeatLayer'
 import { usePendingAid } from '@/components/reports/usePendingAid'
 import { ManabiAidIndex, ManabiAidLayer } from '@/components/reports/ManabiAidPoints'
 import { ManabiCategoryLegend, ManabiNewsIndex, ManabiNewsLayer, newsCategoryLabels } from '@/components/reports/ManabiNewsLayer'
@@ -351,7 +351,10 @@ export function MapPage() {
               Solicitudes comunitarias abiertas
             </label>
           </fieldset>
-          {showHeat && <p className="map-panel__source field__hint" id="map-heat-description">El color muestra concentración de reportes publicados. Las zonas con más reportes aparecen en tonos más cálidos.</p>}
+          {showHeat && <div>
+            <IncidentHeatLegend />
+            <p className="map-panel__source field__hint" id="map-heat-description">Los colores muestran dónde se concentran los reportes publicados.</p>
+          </div>}
           {showZones && <p className="map-panel__source field__hint" role="status">
             {zoneMessages[zoneStatus]} Susceptibilidad del terreno, con cartografía de 2024. <a href={floodZonesUrl} target="_blank" rel="noreferrer">Fuente MAG</a>.
           </p>}

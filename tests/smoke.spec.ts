@@ -130,6 +130,17 @@ test('national news and map can be filtered by province outside Manabí', async 
   await expect(page.getByTitle(/Desbordamientos e inundaciones en Atacames/)).toHaveCount(0)
 })
 
+test('both maps use the same three report-density labels', async ({ page }) => {
+  await page.goto('/')
+  const legend = page.getByRole('list', { name: 'Concentración de reportes' })
+  await expect(legend.getByRole('listitem')).toHaveText(['Pocos reportes', 'Concentración media', 'Muchos reportes'])
+  await expect(page.locator('.incident-heat-canvas')).toHaveCount(1)
+  await page.goto('/mapa')
+  await page.getByRole('checkbox', { name: 'Mapa de calor de reportes' }).check()
+  await expect(legend.getByRole('listitem')).toHaveText(['Pocos reportes', 'Concentración media', 'Muchos reportes'])
+  await expect(page.locator('.incident-heat-canvas')).toHaveCount(1)
+})
+
 test('public weather refreshes after one hour and keeps a dated snapshot offline', async ({ page, context }) => {
   let calls = 0
   await page.clock.install()

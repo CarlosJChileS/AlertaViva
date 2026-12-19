@@ -131,8 +131,7 @@
   background: var(--color-surface);
 }
 
-.home-heat-controls label,
-.home-heat-scale {
+.home-heat-controls label {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
@@ -141,13 +140,6 @@
 
 .home-heat-controls label { min-height: 2.75rem; font-weight: 650; cursor: pointer; }
 .home-heat-controls input { margin: 0; accent-color: var(--color-water); }
-.home-heat-scale { padding-block: 0.4rem; color: var(--color-ink-muted); }
-.home-heat-scale__gradient {
-  width: 3.5rem;
-  height: 0.6rem;
-  border-radius: 999px;
-  background: linear-gradient(90deg, #906ecb, #d91d72);
-}
 
 @media (max-width: 649px) {
   .home-quick-links { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.4rem; }
