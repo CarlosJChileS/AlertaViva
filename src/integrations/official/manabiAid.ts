@@ -1,7 +1,8 @@
 import type { SourceMediaLink } from '@/components/media/SourceMedia'
 import type { AidSupply } from './aidConnections'
 
-const nationalReport = 'https://www.gestionderiesgos.gob.ec/wp-content/uploads/2026/12/SitRep_No_135_Lluvias_29082026_al_09122026_17h00-rv.pdf'
+const nationalReport = 'https://www.gestionderiesgos.gob.ec/wp-content/uploads/2026/12/SitRep_No_153_Lluvias_29082026_al_18122026_16h00.pdf'
+const mantaShelterReport = 'https://www.eluniverso.com/comunidad/ecuador/manta-habilita-un-segundo-albergue-para-damnificados-tras-devastadora-jornada-de-inundaciones-nota/'
 const donationReport = 'https://www.primicias.ec/sociedad/san-vicente-manabi-centros-acopio-donativos-afectados-damnificados-inundaciones-fenomeno-elnino-138808/'
 
 export const manabiAidSourcesReviewedOn = '2026-12-10'
@@ -14,6 +15,8 @@ type ManabiAidPoint = {
   latitude: number
   longitude: number
   reportedOn: string
+  reviewedOn?: string
+  evacuated?: boolean
   detail: string
   acceptedItems?: readonly string[]
   supplies?: readonly AidSupply[]
@@ -25,17 +28,67 @@ type ManabiAidPoint = {
 
 export const manabiAidPoints: readonly ManabiAidPoint[] = [
   {
+    id: 'manta-replica',
+    kind: 'shelter',
+    name: 'Unidad Educativa Réplica Manta',
+    location: 'Manta · Urbirríos, vía Circunvalación',
+    latitude: -0.98137,
+    longitude: -80.71950,
+    reportedOn: '2026-12-19',
+    reviewedOn: '2026-12-19',
+    detail: 'Gestión de Riesgos informó la habilitación del alojamiento. El marcador señala el plantel como referencia.',
+    media: [{ label: 'Foto y reportaje sobre los albergues de Manta · El Universo', url: mantaShelterReport }],
+    sources: [
+      { label: 'Declaraciones de Gestión de Riesgos · El Universo', url: mantaShelterReport },
+      { label: 'Ubicación del plantel · OpenStreetMap/Mapcarta', url: 'https://mapcarta.com/es/W427131500' },
+    ],
+  },
+  {
+    id: 'manta-geriatrico-urbirrios',
+    kind: 'shelter',
+    name: 'Centro Geriátrico de Urbirríos',
+    location: 'Manta · vía Circunvalación, frente al Colegio Réplica',
+    latitude: -0.9822202,
+    longitude: -80.7198274,
+    reportedOn: '2026-12-19',
+    reviewedOn: '2026-12-19',
+    detail: 'Gestión de Riesgos informó que la primera fase del albergue estaba habilitada. El marcador usa el Colegio Réplica como referencia. El centro está frente al plantel.',
+    sources: [
+      { label: 'Estado del albergue · El Universo', url: mantaShelterReport },
+      { label: 'Dirección del centro · Municipio de Manta', url: 'https://manta.gob.ec/db/municipio/transparencia/lotaip/2022/mayo-2022/LOTAIP%20MES%20DE%20ABRIL%202022%20DIR.%20DE%20PART.%20CIUDADANA%20literal%20f1.-Formularios%20o%20formatos%20de%20solicitudes.pdf#page=10' },
+      { label: 'Referencia del plantel · Escuelas Ecuador', url: 'https://escuelasecuador.com/manabi/manta/unidad-educativa-replica-manta-13H04537' },
+    ],
+  },
+  {
+    id: 'manta-casa-mujer',
+    kind: 'shelter',
+    name: 'Casa de la Mujer',
+    location: 'Manta · Los Esteros',
+    latitude: -0.97854,
+    longitude: -80.68677,
+    reportedOn: '2026-12-18',
+    reviewedOn: '2026-12-19',
+    detail: 'El informe nacional de las 16:00 registró familias alojadas en este refugio. La recepción de nuevas familias sigue por confirmar.',
+    sources: [
+      { label: 'SNGR · alojamientos y refugios temporales', url: `${nationalReport}#page=7` },
+      { label: 'Referencia de ubicación · El Mercurio de Manta', url: 'https://mercuriomanta.com/lugar/casa-de-la-mujer-manta' },
+    ],
+  },
+  {
     id: 'san-vicente-market',
     kind: 'shelter',
     name: 'Mercado Municipal de San Vicente',
     location: 'San Vicente',
     latitude: -0.5911,
     longitude: -80.4094,
-    reportedOn: '2026-12-09',
-    detail: 'La SNGR informó que el mercado funcionaba como alojamiento temporal. La Prefectura también reportó atención médica, social y humanitaria en el recinto. El punto es una referencia aproximada, no una entrada verificada.',
+    reportedOn: '2026-12-18',
+    reviewedOn: '2026-12-19',
+    evacuated: true,
+    detail: 'El mercado se usó como alojamiento temporal. Gestión de Riesgos informó que evacuó a personas de este punto el 18 de diciembre. El marcador es una referencia aproximada.',
     media: [{ label: 'Foto del Mercado Municipal · El Universo, Francisco Verni Peralta', url: 'https://www.eluniverso.com/comunidad/ecuador/mas-de-690-personas-permanecen-en-alojamientos-temporales-de-guayas-y-manabi-por-las-lluvias-nota/' }],
     sources: [
-      { label: 'Informe de situación de la SNGR', url: nationalReport },
+      { label: 'Declaraciones de Gestión de Riesgos sobre la evacuación · RTS', url: 'https://www.rts.com.ec/noticia/san-vicente-de-manabi-es-declarado-zona-de-desastre-tras-tres-emergencias-en-menos-de-un-mes/' },
+      { label: 'SNGR · registro de alojamientos al corte de las 16:00', url: `${nationalReport}#page=7` },
       { label: 'Prefectura de Manabí', url: 'https://www.manabi.gob.ec/index.php/coe-provincial-activa-respuesta-interinstitucional-ante-la-emergencia-en-san-vicente/' },
       { label: 'Ubicación del mercado · CoST Ecuador', url: 'https://costecuador.org/project-single/125501/OCDS' },
     ],
@@ -47,10 +100,13 @@ export const manabiAidPoints: readonly ManabiAidPoint[] = [
     location: 'Sucre · km 8 de la vía a Tosagua',
     latitude: -0.65583,
     longitude: -80.39528,
-    reportedOn: '2026-12-09',
-    detail: 'Se informó la habilitación de alojamiento temporal para familias afectadas en San Vicente. El marcador es una referencia aproximada del campus.',
+    reportedOn: '2026-12-18',
+    reviewedOn: '2026-12-19',
+    detail: 'La SNGR documentó el uso previo del campus como albergue. El 18 de diciembre se anunció un traslado preventivo hacia Bahía de Caráquez. La asignación de familias a este campus y la recepción actual requieren confirmación.',
     media: [{ label: 'Foto del albergue habilitado · SNGR vía Metro Ecuador', url: 'https://www.metroecuador.com.ec/noticias/2026/12/09/habilitan-segundo-albergue-para-120-familias-afectadas-por-las-inundaciones-en-san-vicente/' }],
     sources: [
+      { label: 'Traslado anunciado hacia Bahía · El Universo', url: 'https://www.eluniverso.com/comunidad/ecuador/vicepresidenta-anuncia-evacuacion-preventiva-de-120-familias-de-san-vicente-hacia-albergue-en-bahia-de-caraquez-nota/' },
+      { label: 'SNGR · habilitación previa del albergue PUCE', url: `${nationalReport}#page=15` },
       { label: 'El Universo · habilitación del albergue', url: 'https://www.eluniverso.com/comunidad/ecuador/san-vicente-habilitan-albergue-para-120-familias-afectadas-nota/' },
       { label: 'Dirección del campus · PUCE', url: 'https://www.puce.edu.ec/intranet/documentos/Guia-Telefonica-PUCE.pdf#page=39' },
       { label: 'Referencia geográfica del campus · EPN', url: 'https://bibdigital.epn.edu.ec/bitstream/15000/6704/1/CD-5098.pdf#page=55' },
@@ -63,12 +119,31 @@ export const manabiAidPoints: readonly ManabiAidPoint[] = [
     location: 'Montecristi · Leónidas Proaño',
     latitude: -0.99923,
     longitude: -80.69668,
-    reportedOn: '2026-12-09',
-    detail: 'La SNGR registró el alojamiento temporal. El marcador señala la iglesia asociada como referencia para la sala.',
+    reportedOn: '2026-12-18',
+    reviewedOn: '2026-12-19',
+    detail: 'La SNGR registró familias alojadas al corte de las 16:00. El marcador señala la iglesia asociada como referencia para la sala.',
     media: [{ label: 'Reportaje sobre las familias alojadas en Montecristi · El Universo', url: 'https://www.eluniverso.com/comunidad/ecuador/isabel-garcia-vota-desde-un-albergue-en-montecristi-nota/' }],
     sources: [
-      { label: 'Informe de situación de la SNGR', url: nationalReport },
+      { label: 'SNGR · alojamientos y refugios temporales', url: `${nationalReport}#page=7` },
       { label: 'Ubicación de la iglesia · OpenStreetMap', url: 'https://www.openstreetmap.org/node/8665935771' },
+    ],
+  },
+  {
+    id: 'manta-esteros-acopio-ministerio',
+    kind: 'donation',
+    name: 'Espacio Integral Familiar · acopio del Ministerio',
+    location: 'Manta · Los Esteros, barrio San Agustín y calle Oliva Miranda',
+    latitude: -0.96529,
+    longitude: -80.69942,
+    reportedOn: '2026-12-16',
+    reviewedOn: '2026-12-19',
+    detail: 'El Ministerio incluyó este punto en la campaña de donaciones para familias afectadas por El Niño. Horario publicado de lunes a viernes, de 08:00 a 16:45.',
+    acceptedItems: ['Agua', 'Alimentos no perecibles', 'Enseres para el hogar', 'Artículos de aseo', 'Pañales'],
+    supplies: ['water', 'food', 'hygiene', 'diapers'],
+    recipientCanton: 'manta',
+    sources: [
+      { label: 'Ministerio de Desarrollo Humano · convocatoria y donaciones', url: 'https://www.desarrollohumano.gob.ec/el-gobierno-nacional-habilita-53-centros-de-acopio-para-apoyar-a-las-familias-y-prevenir-la-mendicidad-y-el-trabajo-infantil/' },
+      { label: 'Listado oficial · dirección y horario en Manta', url: 'https://www.desarrollohumano.gob.ec/wp-content/uploads/2026/11/Puntos_de_Donacion_2026_CORREGIDO_FINAL-1.pdf#page=5' },
     ],
   },
   {

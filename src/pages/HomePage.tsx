@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { ArrowDownRight, ArrowRight, CloudRain, HandHeart, House, MapPin, PackageOpen, Phone } from 'lucide-react'
 import {
   listReports,
   subscribeReports,
@@ -17,10 +18,23 @@ import { StatePanel } from '@/components/ui/StatePanel'
 import '@/styles/home.css'
 import { manabiCatalog } from '@/integrations/manabiCatalog'
 import { usePublishedNews } from '@/integrations/news/usePublishedNews'
+import { manabiAidPoints } from '@/integrations/official/manabiAid'
+
+const dateLabel = new Intl.DateTimeFormat('es-EC', { day: 'numeric', month: 'short', timeZone: 'America/Guayaquil' })
+const priorityShelters = manabiAidPoints.filter(point => point.kind === 'shelter' && !point.evacuated).slice(0, 3)
+const helpLinks = [
+  { title: 'Encontrar refugio', description: 'Ubicación y estado reportado', to: '/ayuda?tipo=shelter#puntos-de-ayuda', Icon: House },
+  { title: 'Qué hace falta', description: 'Pedidos y ayuda entregada', to: '/ayuda#ayuda-distribucion', Icon: HandHeart },
+  { title: 'Dónde donar', description: 'Insumos, puntos y horarios', to: '/ayuda?tipo=donation#puntos-de-ayuda', Icon: PackageOpen },
+]
 
 export function HomePage() {
   const published = usePublishedNews()
   const mapItems = useMemo(() => [...manabiCatalog, ...published], [published])
+  const recentUpdates = mapItems
+    .filter(item => ['flood', 'overflow', 'road', 'landslide'].includes(item.category) || item.aidReceived?.length)
+    .sort((left, right) => Date.parse(right.publishedAt) - Date.parse(left.publishedAt))
+    .slice(0, 5)
   const [reports, setReports] = useState<Report[]>([])
   const [loading, setLoading] = useState(true)
   const [showHeat, setShowHeat] = useState(true)
@@ -71,40 +85,33 @@ export function HomePage() {
   }, [])
 
   return (
-    <div className="page">
-      <section className="page-hero home-hero" aria-labelledby="home-brand">
-        <h1 id="home-brand" className="page-hero__brand">
-          AlertaViva
-        </h1>
-        <p className="page-hero__lead">
-          Daños, vías, crecidas y ayuda en un solo mapa de Manabí.
-        </p>
-        <div className="button-row home-hero__actions">
-          <Link className="button button--secondary" to="/mapa">
-            Explorar mapa
-          </Link>
-          <Link className="button button--primary" to="/reportar">
-            Reportar ahora
-          </Link>
-          <Link className="button button--secondary" to="/ayuda">
-            Seguir la ayuda
-          </Link>
+    <div className="page home-page">
+      <section className="home-hero" aria-labelledby="home-brand">
+        <div className="home-hero__content">
+          <p className="home-hero__location"><MapPin size={16} aria-hidden="true" /> Manabí, Ecuador</p>
+          <h1 id="home-brand">Inundaciones en Manabí</h1>
+          <p>Ubica refugios, revisa vías afectadas y encuentra cómo ayudar a las comunidades.</p>
+          <div className="button-row home-hero__actions">
+            <Link className="button home-hero__primary" to="/mapa">Explorar el mapa <ArrowRight size={17} aria-hidden="true" /></Link>
+            <Link className="button button--secondary" to="/reportar">Reportar una afectación</Link>
+          </div>
         </div>
-        <dl className="home-hero__details" aria-label="Qué puedes verificar en AlertaViva">
-          <div>
-            <dt>Fuentes y fechas</dt>
-            <dd>Quién informó cada afectación y con qué fecha de corte.</dd>
-          </div>
-          <div>
-            <dt>Afectaciones viales</dt>
-            <dd>Puntos reportados y trazados de referencia. Confirma el estado actual antes de circular.</dd>
-          </div>
-          <div>
-            <dt>Seguimiento de ayuda</dt>
-            <dd>Solicitudes, recursos comprometidos y entregas registradas.</dd>
-          </div>
-        </dl>
+        <a className="home-hero__emergency" href="tel:911">
+          <Phone size={19} aria-hidden="true" />
+          <span><span>Emergencias</span><strong>911</strong></span>
+          <ArrowDownRight size={19} aria-hidden="true" />
+        </a>
       </section>
+
+      <nav className="home-quick-links" aria-label="Encontrar ayuda">
+        {helpLinks.map(({ title, description, to, Icon }) => (
+          <Link key={to} to={to}>
+            <span className="home-quick-links__icon"><Icon size={22} aria-hidden="true" /></span>
+            <span><strong>{title}</strong><span>{description}</span></span>
+            <ArrowRight size={18} aria-hidden="true" />
+          </Link>
+        ))}
+      </nav>
 
       <div className="home-monitoring">
         <section className="section home-map" aria-labelledby="home-map-title">
@@ -138,12 +145,46 @@ export function HomePage() {
             })}</time>.
           </p>}
         </section>
+        <div className="home-monitoring__aside">
+          <section className="home-card" aria-labelledby="home-shelters-title">
+            <h2 id="home-shelters-title"><House size={20} aria-hidden="true" /> Refugios en Manta</h2>
+            <p>Confirma recepción y cupo antes de salir.</p>
+            <ul className="home-card__list">
+              {priorityShelters.map(point => (
+                <li key={point.id}>
+                  <Link to={`/mapa?ayuda=${point.id}`}>
+                    <span><strong>{point.name}</strong><small>{point.location}</small></span>
+                    <ArrowRight size={17} aria-hidden="true" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <Link className="home-card__detail" to="/ayuda?tipo=shelter#puntos-de-ayuda">Consultar todos los refugios <ArrowRight size={16} aria-hidden="true" /></Link>
+          </section>
+          <section className="home-card" aria-labelledby="home-updates-title">
+            <h2 id="home-updates-title"><CloudRain size={20} aria-hidden="true" /> Últimas actualizaciones</h2>
+            <ul className="home-card__list">
+              {recentUpdates.map(item => (
+                <li key={item.id}>
+                  <Link to={`/mapa?incidente=${encodeURIComponent(item.id)}`}>
+                    <span><small>{item.canton} · <time dateTime={item.publishedAt}>{dateLabel.format(new Date(`${item.publishedAt.slice(0, 10)}T12:00:00-05:00`))}</time></small><strong>{item.title}</strong></span>
+                    <ArrowRight size={17} aria-hidden="true" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </div>
+      </div>
+
+      <section className="section" aria-labelledby="home-weather-title">
+        <h2 id="home-weather-title" className="section__title">Alertas y pronóstico</h2>
         <div className="home-monitoring__sources">
           <OfficialAlerts />
           <WeatherPanel />
           <RainfallStatus />
         </div>
-      </div>
+      </section>
 
       <section className="section" aria-labelledby="home-reports-title">
         <div className="stack">

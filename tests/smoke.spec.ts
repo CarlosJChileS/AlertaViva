@@ -67,6 +67,25 @@ test('PWA offers Noticias in mobile navigation and opens the cached news page of
   await expect(page.getByRole('heading', { name: 'Noticias de Manabí' })).toBeVisible()
 })
 
+test('December flood coverage opens the affected area and flags the evacuated shelter', async ({ page }) => {
+  await page.goto('/noticias')
+  await page.getByRole('searchbox', { name: 'Buscar noticias' }).fill('Nuevo aluvión y evacuaciones')
+  const article = page.getByRole('article', { name: 'Nuevo aluvión y evacuaciones en San Vicente' })
+  await article.getByRole('link', { name: /Ver en el mapa/ }).click()
+  await expect(page).toHaveURL(/\/mapa\?incidente=san-vicente-aluvion-2026-12-18$/)
+  await expect(page.getByTitle(/Nuevo aluvión y evacuaciones en San Vicente/)).toBeVisible({ timeout: 15_000 })
+
+  await page.goto('/mapa?ayuda=san-vicente-market')
+  const popup = page.locator('.leaflet-popup-content')
+  await expect(popup.getByText('Evacuación reportada · reapertura sin confirmar')).toBeVisible()
+
+  await page.goto('/ayuda')
+  await page.getByLabel('Tipo de punto').selectOption('shelter')
+  await page.getByRole('searchbox', { name: 'Buscar por insumo o lugar' }).fill('Réplica Manta')
+  await page.getByRole('link', { name: 'Ver en el mapa: Unidad Educativa Réplica Manta' }).click()
+  await expect(popup.getByText('Unidad Educativa Réplica Manta', { exact: true })).toBeVisible()
+})
+
 test('published editorial news is visible in Noticias and links to the mapped incident', async ({ page }) => {
   await page.route('**/rest/v1/published_news?**', route => route.fulfill({ json: [{
     canonical_url: 'https://www.manabi.gob.ec/index.php/prueba-editorial', source: 'prefectura-manabi',

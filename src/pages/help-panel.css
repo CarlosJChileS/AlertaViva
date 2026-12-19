@@ -242,3 +242,13 @@
     gap: 0.25rem;
   }
 }
+.aid-directory__verification {
+  margin-top: 1rem;
+  padding: 0.85rem;
+  border-inline-start: 0.25rem solid #a55c14;
+  border-radius: var(--radius-md);
+  color: #65360e;
+  background: #fffaee;
+}
+
+.aid-directory__verification h3 { margin: 0 0 0.35rem; }

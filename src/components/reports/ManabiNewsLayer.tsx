@@ -62,14 +62,15 @@ const markerSpacing = 33
 
 type ProjectedNews = { item: ManabiNewsItem; position: LatLngTuple; pixel: Point }
 
-function groupNearbyNews(items: readonly ManabiNewsItem[], map: LeafletMap, zoom: number) {
+function groupNearbyNews(items: readonly ManabiNewsItem[], map: LeafletMap, zoom: number, selectedId?: string | null) {
   const groups: ProjectedNews[][] = []
   for (const item of items) {
     const position: LatLngTuple = [item.latitude, item.longitude]
     const pixel = map.project(position, zoom)
     const projected = { item, position, pixel }
     // Compare against the visible anchor so a chain cannot merge distant subjects.
-    const group = groups.find(([anchor]) => anchor.pixel.distanceTo(pixel) < markerSpacing)
+    const group = item.id === selectedId ? undefined : groups.find(([anchor]) =>
+      anchor.item.id !== selectedId && anchor.pixel.distanceTo(pixel) < markerSpacing)
     if (group) group.push(projected)
     else groups.push([projected])
   }
@@ -175,9 +176,10 @@ export function ManabiCategoryLegend({ items, showAid = false }: { items: readon
   </div>
 }
 
-export function ManabiNewsLayer({ items, focusRequest }: {
+export function ManabiNewsLayer({ items, focusRequest, selectedId }: {
   items: readonly ManabiNewsItem[]
   focusRequest: number
+  selectedId?: string | null
 }) {
   const map = useMapEvents({ zoomend: () => setZoom(map.getZoom()) })
   const [zoom, setZoom] = useState(() => map.getZoom())
@@ -219,13 +221,13 @@ export function ManabiNewsLayer({ items, focusRequest }: {
           </FeatureGroup>
         )
       })}
-      {groupNearbyNews(items, map, zoom).map(([first, ...neighbors]) => {
+      {groupNearbyNews(items, map, zoom, selectedId).map(([first, ...neighbors]) => {
         const { item, position } = first
         const prefix = item.origin ? newsCategoryLabels[item.category] : 'Prensa'
         if (neighbors.length === 0) {
           return (
             <Marker key={item.id} position={position} icon={icon(item.category, isArchive(item))}
-              title={`${prefix}: ${item.title}`} alt={`${prefix}: ${item.title}`} zIndexOffset={100}>
+              title={`${prefix}: ${item.title}`} alt={`${prefix}: ${item.title}`} zIndexOffset={item.id === selectedId ? 200 : 100}>
               <Popup maxHeight={175} maxWidth={230}><NewsDetails item={item} onShowGeometry={showGeometry(item)} /></Popup>
             </Marker>
           )

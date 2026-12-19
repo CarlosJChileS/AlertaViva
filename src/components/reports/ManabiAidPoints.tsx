@@ -21,21 +21,31 @@ const donationIcon = divIcon({
   popupAnchor: [17, -24],
 })
 
+const evacuatedIcon = divIcon({
+  className: '',
+  html: '<span class="aid-map-marker aid-map-marker--evacuated" aria-hidden="true">!</span>',
+  iconSize: [24, 24],
+  iconAnchor: [-8, 24],
+  popupAnchor: [17, -24],
+})
+
 type AidPoint = typeof manabiAidPoints[number]
 const dateFormat = new Intl.DateTimeFormat('es-EC', { dateStyle: 'long', timeZone: 'America/Guayaquil' })
 const localCalendar = new Intl.DateTimeFormat('sv-SE', { dateStyle: 'short', timeZone: 'America/Guayaquil' })
 
 function AidPointDetails({ point, inlineMedia = false, showMapLink = false }: { point: AidPoint; inlineMedia?: boolean; showMapLink?: boolean }) {
   const campaignEnded = point.receptionThrough && localCalendar.format(new Date()) > point.receptionThrough
+  const reviewedOn = point.reviewedOn ?? manabiAidSourcesReviewedOn
   return (
     <div className="stack">
       <strong>{point.name}</strong>
       <p>{point.kind === 'shelter' ? 'Alojamiento temporal reportado' : 'Centro de acopio para donaciones'}</p>
+      {point.evacuated && <p><strong>Evacuación reportada · reapertura sin confirmar</strong></p>}
       <p>{point.location}</p>
       {showMapLink && <div><Link className="button button--secondary" to={`/mapa?ayuda=${encodeURIComponent(point.id)}`}
         aria-label={`Ver en el mapa: ${point.name}`}>Ver en el mapa</Link></div>}
       <p>Última fecha documentada <time dateTime={point.reportedOn}>{dateFormat.format(new Date(`${point.reportedOn}T12:00:00-05:00`))}</time>. {point.detail}</p>
-      <p className="field__hint">Fuentes revisadas el <time dateTime={manabiAidSourcesReviewedOn}>{dateFormat.format(new Date(`${manabiAidSourcesReviewedOn}T12:00:00-05:00`))}</time>.</p>
+      <p className="field__hint">Fuentes revisadas el <time dateTime={reviewedOn}>{dateFormat.format(new Date(`${reviewedOn}T12:00:00-05:00`))}</time>.</p>
       {point.kind === 'donation' && (
         <p><strong>Recepción</strong>{' · '}{campaignEnded ? 'El período anunciado terminó' : point.receptionThrough ? 'Período anunciado en curso, confirma el horario' : 'Vigencia por confirmar'}</p>
       )}
@@ -71,7 +81,7 @@ function AidMarker({ point, selected }: { point: AidPoint; selected: boolean }) 
     <Marker
       ref={marker}
       position={[latitude, longitude]}
-      icon={point.kind === 'donation' ? donationIcon : shelterIcon}
+      icon={point.evacuated ? evacuatedIcon : point.kind === 'donation' ? donationIcon : shelterIcon}
       title={`Punto de ayuda: ${point.name}`}
       alt={`Punto de ayuda: ${point.name}`}
     >
@@ -90,7 +100,9 @@ const normalizeSearch = (value: string) => value.normalize('NFD').replace(/\p{Di
 
 export function ManabiAidIndex({ expanded = false }: { expanded?: boolean }) {
   const [search, setSearch] = useState('')
-  const [kind, setKind] = useState<AidPoint['kind'] | ''>('')
+  const [params, setParams] = useSearchParams()
+  const requestedKind = params.get('tipo')
+  const kind = requestedKind === 'shelter' || requestedKind === 'donation' ? requestedKind : ''
   const terms = normalizeSearch(search).split(/\s+/).filter(Boolean)
     .map(term => term === 'viveres' ? 'alimentos' : term)
   const points = manabiAidPoints.filter(point => {
@@ -100,7 +112,7 @@ export function ManabiAidIndex({ expanded = false }: { expanded?: boolean }) {
   })
 
   return (
-    <details className="news-index" open={expanded || undefined}>
+    <details className="news-index" id="puntos-de-ayuda" open={expanded || undefined}>
       <summary>Puntos de ayuda reportados en Manabí ({manabiAidPoints.length})</summary>
       <div className="aid-directory__filters" role="search" aria-label="Directorio de ayuda">
         <label className="field">
@@ -110,7 +122,12 @@ export function ManabiAidIndex({ expanded = false }: { expanded?: boolean }) {
         </label>
         <label className="field">
           <span className="field__label">Tipo de punto</span>
-          <select className="select" value={kind} onChange={event => setKind(event.target.value as AidPoint['kind'] | '')}>
+          <select className="select" value={kind} onChange={event => {
+            const next = new URLSearchParams(params)
+            if (event.target.value) next.set('tipo', event.target.value)
+            else next.delete('tipo')
+            setParams(next, { replace: true, preventScrollReset: true })
+          }}>
             <option value="">Todos los puntos</option>
             <option value="donation">Centros de acopio</option>
             <option value="shelter">Alojamientos temporales</option>
@@ -121,6 +138,17 @@ export function ManabiAidIndex({ expanded = false }: { expanded?: boolean }) {
         {points.length ? `${points.length} ${points.length === 1 ? 'punto encontrado' : 'puntos encontrados'}` : 'No encontramos puntos que coincidan con tu búsqueda.'}
       </p>
       <ul>{points.map(point => <li key={point.id}><AidPointDetails point={point} inlineMedia={expanded} showMapLink /></li>)}</ul>
+      {expanded && kind !== 'donation' && (
+        <aside className="aid-directory__verification" aria-labelledby="refugios-en-revision">
+          <h3 id="refugios-en-revision">Refugios de Manta por confirmar</h3>
+          <p>Figuran en un reporte comunitario del 18 de diciembre. Confirma con la organización o el Municipio si reciben familias antes de desplazarte.</p>
+          <ul>
+            <li><a href="https://www.misionfuentedesalvacion.com/" target="_blank" rel="noreferrer">Misión Fuente de Salvación</a> · calle 15 y avenida 16.</li>
+            <li><a href="https://www.avivamientodelespirtusanto.com/" target="_blank" rel="noreferrer">Iglesia Bethel Avivamiento del Espíritu Santo</a> · El Aromo, La Sierrita.</li>
+            <li>Iglesia La Unión 3 · dirección y recepción pendientes de confirmar.</li>
+          </ul>
+        </aside>
+      )}
     </details>
   )
 }

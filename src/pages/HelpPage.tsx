@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import {
   createNeed,
   getProfile,
@@ -19,8 +19,10 @@ import { StatePanel } from '@/components/ui/StatePanel'
 import { LocationPicker } from '@/components/reports/ReportMap'
 import { ManabiAidIndex } from '@/components/reports/ManabiAidPoints'
 import { ManabiNewsIndex } from '@/components/reports/ManabiNewsLayer'
-import { manabiContext } from '@/integrations/manabiCatalog'
+import { manabiCatalog } from '@/integrations/manabiCatalog'
 import './help-panel.css'
+
+const documentedNeeds = manabiCatalog.filter(item => item.category === 'aidGap' || item.needs?.length || item.aidReceived?.length)
 
 const needStatusLabels: Record<Need['status'], string> = {
   open: 'Abierta',
@@ -53,6 +55,12 @@ function AmountForm({ action, unit, maximum, disabled, onSubmit }: {
 }
 
 export function HelpPage() {
+  const { hash } = useLocation()
+  useEffect(() => {
+    if (hash === '#puntos-de-ayuda' || hash === '#ayuda-distribucion') {
+      document.getElementById(hash.slice(1))?.scrollIntoView()
+    }
+  }, [hash])
   const [needs, setNeeds] = useState<Need[]>([])
   const [offers, setOffers] = useState<Offer[]>([])
   const [loading, setLoading] = useState(true)
@@ -215,7 +223,7 @@ export function HelpPage() {
         </div>
         <div className="help-page__resource-grid">
           <div className="help-page__resource-card help-page__resource-card--needs">
-            <ManabiNewsIndex items={manabiContext.filter(item => item.category === 'aidGap' || item.needs?.length || item.aidReceived?.length)} heading="Necesidades y accesos afectados documentados" />
+            <ManabiNewsIndex items={documentedNeeds} heading="Necesidades y accesos afectados documentados" />
           </div>
           <div className="help-page__resource-card help-page__resource-card--centers">
             <ManabiAidIndex expanded />

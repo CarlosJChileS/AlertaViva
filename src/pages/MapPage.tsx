@@ -188,7 +188,7 @@ export function MapPage() {
             <ReportMap reports={filtered}>
               {showZones && <FloodZonesLayer onStatus={setZoneStatus} />}
               {showHeat && <IncidentHeatLayer items={mapItems} reports={filtered} />}
-              <ManabiNewsLayer items={mapItems} focusRequest={manabiFocusRequest} />
+              <ManabiNewsLayer items={mapItems} focusRequest={manabiFocusRequest} selectedId={params.get('incidente')} />
               <MapIncidentFocus items={mapItems} />
               {showAid && <ManabiAidLayer followLink />}
               {showAid && focusedNeed && <AidConnectionsLayer need={focusedNeed} connections={connections} focus={!params.has('ayuda')} />}
