@@ -141,12 +141,13 @@ export function ManabiAidIndex({ expanded = false }: { expanded?: boolean }) {
       {expanded && kind !== 'donation' && (
         <aside className="aid-directory__verification" aria-labelledby="refugios-en-revision">
           <h3 id="refugios-en-revision">Refugios de Manta por confirmar</h3>
-          <p>Figuran en un reporte comunitario del 18 de diciembre. Confirma con la organización o el Municipio si reciben familias antes de desplazarte.</p>
+          <p>Revisión de fuentes públicas del <time dateTime="2026-12-19">19 de diciembre de 2026</time>. La recepción de familias y los insumos que necesita cada iglesia siguen por confirmar.</p>
           <ul>
-            <li><a href="https://www.misionfuentedesalvacion.com/" target="_blank" rel="noreferrer">Misión Fuente de Salvación</a> · calle 15 y avenida 16.</li>
-            <li><a href="https://www.avivamientodelespirtusanto.com/" target="_blank" rel="noreferrer">Iglesia Bethel Avivamiento del Espíritu Santo</a> · El Aromo, La Sierrita.</li>
-            <li>Iglesia La Unión 3 · dirección y recepción pendientes de confirmar.</li>
+            <li><strong>Misión Fuente de Salvación</strong> · calle 15 y avenida 16. <a href="https://misionfuentedesalvacion.com/eventos" target="_blank" rel="noreferrer">Dirección publicada por la iglesia</a>.</li>
+            <li><strong>Iglesia Bethel Avivamiento del Espíritu Santo</strong> · El Aromo, La Sierrita, vía a la Refinería. <a href="https://www.avivamientodelespirtusanto.com/" target="_blank" rel="noreferrer">Dirección publicada por la iglesia</a>.</li>
+            <li><strong>Iglesia La Unión 3</strong> · dirección pendiente de verificación.</li>
           </ul>
+          <p>Si buscas alojamiento, confirma el cupo con el Municipio antes de desplazarte. El mapa incluye el <Link to="/mapa?ayuda=manta-geriatrico-urbirrios">Centro Geriátrico de Urbirríos</Link> y la <Link to="/mapa?ayuda=manta-replica">Unidad Educativa Réplica Manta</Link>. <a href="https://www.eluniverso.com/comunidad/ecuador/manta-habilita-un-segundo-albergue-para-damnificados-tras-devastadora-jornada-de-inundaciones-nota/" target="_blank" rel="noreferrer">Reporte de habilitación del 19 de diciembre</a>.</p>
         </aside>
       )}
     </details>

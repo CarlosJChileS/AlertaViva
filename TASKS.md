@@ -6,6 +6,7 @@
 - **Directorio de ayuda:** búsqueda por insumo o lugar, filtro de acopios y alojamientos, y enlace directo al punto en el mapa.
 - **Inundaciones del 18–19 de diciembre:** noticias y marcadores con fuentes, actualización de alojamientos de Manta, San Vicente, Sucre y Montecristi, y acopio documentado en Los Esteros.
 - **Inicio de emergencias:** mapa de Manabí, accesos directos a refugios, necesidades y acopios, y últimas actualizaciones. El directorio distingue refugios documentados de los avisos comunitarios por confirmar.
+- **Iglesias de Manta:** revisión pública del 19 de diciembre. Recepción e insumos de las tres iglesias pendientes de confirmar. El directorio enlaza los albergues documentados de Urbirríos y Réplica Manta.
 - **Coordinación en el mapa:** las solicitudes con insumos identificados muestran centros de acopio compatibles según su convocatoria y cobertura territorial, con enlaces a las fichas de cada centro.
 - **Seguimiento territorial:** fichas por comunidad con necesidades y asistencia documentada, y capa de concentración de reportes en Inicio y Mapa.
 - **Accesos difíciles:** el selector prioriza sectores con aislamiento o acceso difícil reportado, con fuentes por comunidad y coincidencias de acopio por insumo.
