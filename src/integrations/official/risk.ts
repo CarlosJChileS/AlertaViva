@@ -9,7 +9,7 @@ type Location = { code: string; province: string; latitude: number; longitude: n
 type RainfallMetadata = { checkedAt: number; partial: boolean }
 export type Rainfall = RainfallMetadata & (
   | { kind: 'cz4'; points: Array<Location & { count: number }> }
-  | { kind: 'stations'; saved?: boolean; points: Array<Location & { millimeters: number; canton: string }> }
+  | { kind: 'stations'; saved?: boolean; points: Array<Location & { millimeters: number; canton: string; history?: Array<{ date: string; millimeters: number }> }> }
 )
 
 export async function fetchRegionalRainfall(signal: AbortSignal): Promise<Rainfall> {

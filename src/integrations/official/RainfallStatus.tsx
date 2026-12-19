@@ -9,6 +9,7 @@ const observationDay = new Intl.DateTimeFormat('es-EC', {
   day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC',
 })
 const rainAmount = new Intl.NumberFormat('es-EC', { maximumFractionDigits: 2 })
+const localDay = new Intl.DateTimeFormat('sv-SE', { dateStyle: 'short', timeZone: 'America/Guayaquil' })
 const rainfallIcons = {
   cz4: divIcon({ className: 'cz4-observation cz4-observation--reports', iconSize: [22, 22] }),
   stations: divIcon({ className: 'cz4-observation cz4-observation--stations', iconSize: [22, 22] }),
@@ -22,9 +23,11 @@ export function RainfallSummary({ state, province }: { state: ReturnType<typeof 
   const { snapshot, status, retry } = state
   const data = snapshot?.data
   const points = data?.points.filter(point => !province || province === point.province) ?? []
+  const lastCompleteDay = data ? Date.parse(localDay.format(data.checkedAt)) - 86_400_000 : 0
+  const days = Array.from({ length: 7 }, (_, index) => new Date(lastCompleteDay - index * 86_400_000))
 
-  return <section className="panel stack" aria-label="Monitoreo de lluvias CZ4">
-    <h2 className="panel__title"><CloudRainWind size={22} aria-hidden="true" /> Monitoreo de lluvias CZ4</h2>
+  return <section className="panel stack rainfall-board" aria-label="Monitoreo de lluvias CZ4">
+    <h2 className="panel__title"><CloudRainWind size={22} aria-hidden="true" /> Lluvia observada</h2>
     <p className="field__hint">Cobertura regional de Manabí y Santo Domingo de los Tsáchilas.</p>
     {data?.kind === 'stations' && <p><strong>CZ4 sin respuesta.</strong> Los círculos azules muestran lluvia diaria medida en estaciones del INAMHI.</p>}
     {data?.kind === 'stations' && data.saved && <p className="field__hint" role="status">Las fuentes no respondieron. Se muestran mediciones guardadas del INAMHI.</p>}
@@ -32,12 +35,22 @@ export function RainfallSummary({ state, province }: { state: ReturnType<typeof 
     {data && <p className="field__hint">{points.length} ubicaciones con datos{province ? ` en ${province}` : ''}.{data.partial ? ' La fuente devolvió datos parciales.' : ''}</p>}
     {points.length > 0 && <details>
       <summary>Ver lecturas por ubicación</summary>
-      <ul>
+      <ul className="rainfall-board__locations">
         {points.map(point => <li key={point.code}>
           {'millimeters' in point
             ? `${point.canton} (${point.code}) · ${rainAmount.format(point.millimeters)} mm`
             : `${point.province} (${point.code}) · ${point.count} registros`}
           {' · '}{observationDay.format(new Date(point.date))}
+          {'millimeters' in point && <details>
+            <summary>Últimos 7 días · {point.canton}</summary>
+            <dl className="rainfall-board__week">
+              {days.map(date => {
+                const key = date.toISOString().slice(0, 10)
+                const value = (point.history ?? [point]).find(reading => reading.date === key)?.millimeters
+                return <div key={key}><dt>{observationDay.format(date)}</dt><dd>{value === undefined ? 'Sin dato' : `${rainAmount.format(value)} mm`}</dd></div>
+              })}
+            </dl>
+          </details>}
         </li>)}
       </ul>
     </details>}
@@ -45,6 +58,7 @@ export function RainfallSummary({ state, province }: { state: ReturnType<typeof 
     <a className="field__hint" href={data?.kind === 'stations' ? stationSource : rainfallUrl} target="_blank" rel="noreferrer">
       {data?.kind === 'stations' ? 'Visor de estaciones del INAMHI' : 'Fuente Gestión de Riesgos de Ecuador'}
     </a>
+    <a className="field__hint" href="https://gpm.nasa.gov/data/visualization" target="_blank" rel="noreferrer">NASA IMERG · estimación satelital de lluvia</a>
     {status === 'error' && <a className="inline-action" href="https://www.gestionderiesgos.gob.ec/sitrep-eventos-de-lluvias-por-alerta-roja/" target="_blank" rel="noreferrer">Consultar los informes nacionales de lluvias</a>}
   </section>
 }

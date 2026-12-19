@@ -71,6 +71,14 @@
 .official-alert-card details p { white-space: pre-line; }
 
 .weather-board { align-content: start; }
+.rainfall-board { align-content: start; }
+.rainfall-board p, .rainfall-board dl { margin-block: 0; }
+.rainfall-board__locations { padding-inline-start: 1.15rem; }
+.rainfall-board__locations > li + li { margin-block-start: .65rem; }
+.rainfall-board__week > div { display: flex; justify-content: space-between; gap: .75rem; padding-block: .2rem; }
+.rainfall-board__week dd { margin: 0; white-space: nowrap; }
+.weather-board__day { display: grid; line-height: 1.1; }
+.weather-board__day > span { font-size: .65rem; }
 .weather-board__city { display: flex; align-items: center; gap: .4rem; margin: 0; color: var(--color-ink-muted); }
 .weather-board__current {
   display: grid;

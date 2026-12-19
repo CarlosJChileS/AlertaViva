@@ -66,13 +66,14 @@ async function readStation({ id, ...station }, start, end) {
   if (!response.ok) return null
   const result = await response.json()
   if (!Array.isArray(result?.[0]?.data)) return null
-  let latest
+  const readings = new Map()
   for (const measurement of result[0].data) {
     const date = typeof measurement.fecha_toma_dato === 'string' ? measurement.fecha_toma_dato.slice(0, 10) : ''
     if (date < start || date > end || !Number.isFinite(measurement.valor) || measurement.valor < 0) continue
-    if (!latest || date > latest.date) latest = { date, millimeters: measurement.valor }
+    readings.set(date, { date, millimeters: measurement.valor })
   }
-  return latest ? { ...station, ...latest } : null
+  const history = [...readings.values()].sort((left, right) => right.date.localeCompare(left.date))
+  return history.length ? { ...station, ...history[0], history } : null
 }
 
 async function readStations(now) {

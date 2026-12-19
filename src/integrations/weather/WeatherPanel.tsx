@@ -7,6 +7,7 @@ import { fetchForecast } from './forecast'
 
 const number = new Intl.NumberFormat('es-EC', { maximumFractionDigits: 1 })
 const weekday = new Intl.DateTimeFormat('es-EC', { weekday: 'short', timeZone: 'UTC' })
+const shortDate = new Intl.DateTimeFormat('es-EC', { day: 'numeric', month: 'short', timeZone: 'UTC' })
 const metric = (value: number, unit: string) => Number.isFinite(value) ? `${number.format(value)}${unit}` : 'Sin dato'
 
 export function WeatherPanel() {
@@ -41,7 +42,7 @@ export function WeatherPanel() {
           <ul className="weather-board__days" aria-label="Probabilidad y acumulado diario de lluvia">
             {forecast.days.map(day => (
               <li key={day.date}>
-                <strong>{weekday.format(new Date(`${day.date}T12:00:00Z`))}</strong>
+                <time className="weather-board__day" dateTime={day.date}><strong>{weekday.format(new Date(day.date))}</strong><span>{shortDate.format(new Date(day.date))}</span></time>
                 <span>{metric(day.low, '°')} / {metric(day.high, '°')}</span>
                 <strong className="weather-board__chance" aria-label={`Probabilidad de lluvia: ${metric(day.chance, '%')}`}>{metric(day.chance, '%')}</strong>
                 <span className="weather-board__bar" aria-hidden="true">
