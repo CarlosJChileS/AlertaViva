@@ -478,6 +478,20 @@ test('free services include the poster and public assistance channels', async ({
   await expect(directory.getByRole('link', { name: 'Llamar al +59343716200' })).toHaveAttribute('href', 'tel:+59343716200')
 })
 
+test('the main map can center on the visitor and remove the location marker', async ({ page, context }) => {
+  await context.grantPermissions(['geolocation'])
+  await context.setGeolocation({ latitude: -2.17099, longitude: -79.92236 })
+  await page.goto('/mapa?provincia=Manab%C3%AD')
+  await page.getByRole('button', { name: 'Usar mi ubicación' }).click()
+  const map = page.getByRole('region', { name: 'Mapa de reportes ciudadanos' })
+  const marker = map.getByTitle('Tu ubicación aproximada')
+  await expect(marker).toBeVisible()
+  await expect(page.getByRole('combobox', { name: 'Provincia', exact: true })).toHaveValue('')
+  await expect(map.locator('img.leaflet-tile[src*="/13/"]').first()).toBeAttached()
+  await page.getByRole('button', { name: 'Quitar mi ubicación' }).click()
+  await expect(marker).toHaveCount(0)
+})
+
 test('news can prioritize nearby articles and show the visitor location on the map', async ({ page, context }) => {
   await context.grantPermissions(['geolocation'])
   await context.setGeolocation({ latitude: -0.56971, longitude: -80.1776 })

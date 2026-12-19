@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { latLng, type LatLngTuple } from 'leaflet'
+import { latLng } from 'leaflet'
 import { ArrowDown, CalendarDays, Crosshair, Droplets, ExternalLink, Filter, MapPin, Newspaper, Search, X } from 'lucide-react'
 import type { ManabiNewsCategory, ManabiNewsItem } from '@/integrations/news/manabi'
 import { manabiCatalog } from '@/integrations/manabiCatalog'
@@ -11,6 +11,7 @@ import { provinces, searchText } from '@/integrations/ecuador'
 import { provincialBriefs, type ProvincialBrief } from '@/integrations/news/provincialBriefs'
 import { isAidNews } from '@/integrations/news/aidNews'
 import { NearbyNewsMap } from '@/components/reports/NearbyNewsMap'
+import { useDeviceLocation } from '@/integrations/useDeviceLocation'
 
 type NewsEntry = ManabiNewsItem | ProvincialBrief
 type NewsResult = { item: NewsEntry; distance?: number }
@@ -117,9 +118,7 @@ export function NewsPage() {
   const [category, setCategory] = useState<ManabiNewsCategory | ''>('')
   const [province, setProvince] = useState('')
   const [recent, setRecent] = useState(false)
-  const [position, setPosition] = useState<LatLngTuple | null>(null)
-  const [locating, setLocating] = useState(false)
-  const [locationError, setLocationError] = useState('')
+  const { position, locating, locationError, locate, removeLocation } = useDeviceLocation()
   const today = isoDate.format(new Date())
   const cutoff = Date.now() - 7 * 24 * 60 * 60 * 1000
   const terms = searchText(search).split(/\s+/).filter(Boolean)
@@ -134,24 +133,6 @@ export function NewsPage() {
       : undefined,
   })).sort((left, right) => (left.distance ?? Infinity) - (right.distance ?? Infinity))
   const nearby = results.flatMap(({ item, distance }) => distance !== undefined && distance <= nearbyRadius && 'latitude' in item ? [item] : [])
-
-  function locate() {
-    setLocationError('')
-    if (!navigator.geolocation) {
-      setLocationError('Este navegador no ofrece ubicación. Puedes elegir una provincia.')
-      return
-    }
-    setLocating(true)
-    navigator.geolocation.getCurrentPosition(({ coords }) => {
-      setPosition([coords.latitude, coords.longitude])
-      setLocating(false)
-    }, error => {
-      setLocating(false)
-      setLocationError(error.code === 1
-        ? 'El navegador no dio permiso para usar tu ubicación. Puedes elegir una provincia.'
-        : 'No pudimos obtener tu ubicación. Intenta de nuevo o elige una provincia.')
-    }, { timeout: 10_000, maximumAge: 60_000 })
-  }
 
   return (
     <div className="page news-page">
@@ -175,13 +156,10 @@ export function NewsPage() {
         <h2 className="panel__title" id="news-location-title"><Crosshair size={20} aria-hidden="true" /> Noticias cerca de ti</h2>
         {!position && <p className="field__hint">Usa tu ubicación para ver primero las noticias más cercanas. La ubicación se usa en esta vista.</p>}
         <div className="button-row">
-          <button type="button" className="button button--primary" disabled={locating} onClick={locate}>
+          <button type="button" className="button button--primary" disabled={locating} onClick={() => locate()}>
             <Crosshair size={17} aria-hidden="true" /> {locating ? 'Buscando tu ubicación…' : position ? 'Actualizar ubicación' : 'Usar mi ubicación'}
           </button>
-          {position && <button type="button" className="button button--secondary" disabled={locating} onClick={() => {
-            setPosition(null)
-            setLocationError('')
-          }}>Quitar mi ubicación</button>}
+          {position && <button type="button" className="button button--secondary" disabled={locating} onClick={removeLocation}>Quitar mi ubicación</button>}
         </div>
         {locationError && <p className="field__hint" role="status">{locationError}</p>}
         {position && <>

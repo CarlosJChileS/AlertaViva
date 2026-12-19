@@ -14,7 +14,10 @@
 }
 
 .map-panel__header .section__subtitle { max-width: 52ch; }
-.map-panel__actions > .button { background: var(--color-surface); padding-inline: 0.7rem; font-size: 0.875rem; }
+.map-panel__actions > .button { padding-inline: 0.7rem; font-size: 0.875rem; }
+.map-panel__actions > .button--secondary { background: var(--color-surface); }
+.map-panel__location-status { margin-block: 0; }
+.map-panel__location-status p { margin: 0; }
 
 .map-panel__quick {
   display: grid;

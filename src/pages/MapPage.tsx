@@ -16,6 +16,7 @@ import {
 } from '@/lib/alertaviva'
 import { ReportList } from '@/components/reports/ReportList'
 import { ProvinceMapFocus, ReportMap } from '@/components/reports/ReportMap'
+import { DeviceLocationMarker } from '@/components/reports/DeviceLocationMarker'
 import { MapIncidentFocus } from '@/components/reports/MapIncidentFocus'
 import { AidConnectionsLayer } from '@/components/reports/AidConnectionsLayer'
 import { AidSituation } from '@/components/reports/AidSituation'
@@ -33,6 +34,7 @@ import { manabiContext, manabiPress } from '@/integrations/manabiCatalog'
 import { usePublishedNews } from '@/integrations/news/usePublishedNews'
 import { aidSupplyLabels, findAidConnections } from '@/integrations/official/aidConnections'
 import { provinces, searchText } from '@/integrations/ecuador'
+import { useDeviceLocation } from '@/integrations/useDeviceLocation'
 import '@/styles/map-panel.css'
 
 const zoneMessages: Record<ZoneStatus, string> = {
@@ -44,6 +46,7 @@ const zoneMessages: Record<ZoneStatus, string> = {
 
 export function MapPage() {
   const published = usePublishedNews()
+  const { position, locating, locationError, locate, removeLocation } = useDeviceLocation()
   const [params, setParams] = useSearchParams()
   const regionFilter = params.get('provincia') ?? ''
   const province = provinces.find(({ name }) => name === regionFilter)
@@ -185,6 +188,12 @@ export function MapPage() {
           <p className="section__subtitle">Explora las 24 provincias. Usa las capas para consultar afectaciones y ayuda documentada.</p>
         </div>
         <div className="button-row map-panel__actions">
+          <button type="button" className="button button--primary" disabled={locating} onClick={() => locate(() => {
+            setParams({})
+            scrollToMap()
+          })}>
+            <Crosshair size={17} aria-hidden="true" /> {locating ? 'Buscando ubicación…' : position ? 'Centrar en mi ubicación' : 'Usar mi ubicación'}
+          </button>
           <button type="button" className="button button--secondary" disabled={mapItems.length === 0} onClick={centerOnManabi}>
             <Crosshair size={17} aria-hidden="true" /> Centrar en Manabí
           </button>
@@ -192,6 +201,11 @@ export function MapPage() {
         </div>
       </header>
 
+      {locationError && <p className="field__hint" role="status">{locationError}</p>}
+      {position && <div className="button-row map-panel__location-status">
+        <p className="field__hint" role="status">El punto azul muestra tu ubicación en esta vista.</p>
+        <button type="button" className="button button--secondary" disabled={locating} onClick={removeLocation}>Quitar mi ubicación</button>
+      </div>}
       {offline && <p className="field__hint" role="status">Sin conexión. Las imágenes del mapa pueden estar incompletas.</p>}
       <div className="map-toolbar" role="search" aria-label="Buscar en el mapa">
         <label className="field">
@@ -248,6 +262,7 @@ export function MapPage() {
               ? showAid && report.status === 'verified'
               : view !== 'aid' && view !== 'rain')}>
               <ProvinceMapFocus province={provinceFocus} />
+              {position && <DeviceLocationMarker position={position} center />}
               {showZones && <FloodZonesLayer onStatus={setZoneStatus} />}
               {showRainfall && rainfall.snapshot && <RainfallLayer data={rainfall.snapshot.data} province={province?.name} />}
               {showHeat && <IncidentHeatLayer items={mapItems} reports={filtered} />}
