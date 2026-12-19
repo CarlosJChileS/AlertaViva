@@ -27,6 +27,7 @@ export function RainfallSummary({ state, province }: { state: ReturnType<typeof 
     <h2 className="panel__title"><CloudRainWind size={22} aria-hidden="true" /> Monitoreo de lluvias CZ4</h2>
     <p className="field__hint">Cobertura regional de Manabí y Santo Domingo de los Tsáchilas.</p>
     {data?.kind === 'stations' && <p><strong>CZ4 sin respuesta.</strong> Los círculos azules muestran lluvia diaria medida en estaciones del INAMHI.</p>}
+    {data?.kind === 'stations' && data.saved && <p className="field__hint" role="status">Las fuentes no respondieron. Se muestran mediciones guardadas del INAMHI.</p>}
     {data?.kind === 'cz4' && <p>Los círculos morados agrupan registros de CZ4 de los últimos siete días.</p>}
     {data && <p className="field__hint">{points.length} ubicaciones con datos{province ? ` en ${province}` : ''}.{data.partial ? ' La fuente devolvió datos parciales.' : ''}</p>}
     <SourceStatus status={status} checkedAt={data?.checkedAt} retry={retry} />

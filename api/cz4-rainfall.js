@@ -1,3 +1,5 @@
+import savedObservations from '../src/integrations/official/inamhi-cz4-snapshot.json' with { type: 'json' }
+
 const dashboard = 'https://sgrportal.gestionderiesgos.gob.ec/server/rest/services/Hosted/LLUVIAS_CZ4_DASHBOARD/FeatureServer/0/query'
 const daily = 'https://inamhi.gob.ec/api_rest/station_data_daily/data'
 const dayMs = 86_400_000
@@ -59,7 +61,7 @@ async function readStation({ id, ...station }, start, end) {
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ id_estacion: id, table_names: ['017140801d'], start_date: start, end_date: end }),
     redirect: 'error',
-    signal: AbortSignal.timeout(4500),
+    signal: AbortSignal.timeout(9500),
   })
   if (!response.ok) return null
   const result = await response.json()
@@ -90,6 +92,9 @@ export async function GET() {
       headers: { 'cache-control': 'public, max-age=0, s-maxage=600' },
     })
   } catch {
-    return Response.json({ error: 'No hay una fuente de lluvia disponible.' }, { status: 502 })
+    // Keep displaying the dated station measurements when both providers fail.
+    return Response.json(savedObservations, {
+      headers: { 'cache-control': 'public, max-age=0, s-maxage=60' },
+    })
   }
 }

@@ -9,11 +9,11 @@ type Location = { code: string; province: string; latitude: number; longitude: n
 type RainfallMetadata = { checkedAt: number; partial: boolean }
 export type Rainfall = RainfallMetadata & (
   | { kind: 'cz4'; points: Array<Location & { count: number }> }
-  | { kind: 'stations'; points: Array<Location & { millimeters: number; canton: string }> }
+  | { kind: 'stations'; saved?: boolean; points: Array<Location & { millimeters: number; canton: string }> }
 )
 
 export async function fetchRegionalRainfall(signal: AbortSignal): Promise<Rainfall> {
-  const data = await requestWithTimeout('/api/cz4-rainfall', signal, 12_000, async response => {
+  const data = await requestWithTimeout('/api/cz4-rainfall', signal, 18_000, async response => {
     if (!response.ok) throw new Error('No se pudo consultar el monitoreo de lluvias.')
     return await response.json() as Rainfall
   })

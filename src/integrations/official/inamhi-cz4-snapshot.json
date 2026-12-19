@@ -1,0 +1,12 @@
+{
+  "kind": "stations",
+  "saved": true,
+  "partial": false,
+  "checkedAt": 1797717465590,
+  "points": [
+    { "code": "M0162", "canton": "Chone", "province": "Manabí", "latitude": -0.6308, "longitude": -80.03651, "date": "2026-12-18", "millimeters": 7.08 },
+    { "code": "M1217", "canton": "Sucre", "province": "Manabí", "latitude": -0.659378, "longitude": -80.397467, "date": "2026-12-17", "millimeters": 11.07 },
+    { "code": "M1233", "canton": "Jipijapa", "province": "Manabí", "latitude": -1.28688, "longitude": -80.729, "date": "2026-12-18", "millimeters": 48.71 },
+    { "code": "M0026", "canton": "Santo Domingo", "province": "Santo Domingo de los Tsáchilas", "latitude": -0.4928, "longitude": -79.3489, "date": "2026-12-18", "millimeters": 81.26 }
+  ]
+}
