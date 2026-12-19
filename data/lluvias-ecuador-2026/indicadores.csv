@@ -1,0 +1,39 @@
+fuente_id,pagina,fecha_inicio,fecha_fin_periodo,corte_publicacion,alcance,provincia,canton,indicador,valor,unidad,calificador
+SNGR153,4,2026-08-29,2026-12-18,2026-12-18T16:00:00-05:00,nacional,,,eventos,3286,eventos,
+SNGR153,3,2026-08-29,2026-12-18,2026-12-18T16:00:00-05:00,nacional,,,fallecidos,74,personas,
+SNGR153,3,2026-08-29,2026-12-18,2026-12-18T16:00:00-05:00,nacional,,,heridos,83,personas,
+SNGR153,3,2026-08-29,2026-12-18,2026-12-18T16:00:00-05:00,nacional,,,extraviados,17,personas,
+SNGR153,4,2026-08-29,2026-12-18,2026-12-18T16:00:00-05:00,nacional,,,impactados,265039,personas,
+SNGR153,3,2026-08-29,2026-12-18,2026-12-18T16:00:00-05:00,nacional,,,afectados,123152,personas,
+SNGR153,3,2026-08-29,2026-12-18,2026-12-18T16:00:00-05:00,nacional,,,damnificados,141887,personas,
+SNGR153,3,2026-08-29,2026-12-18,2026-12-18T16:00:00-05:00,nacional,,,damnificados,75468,familias,
+SNGR153,3,2026-08-29,2026-12-18,2026-12-18T16:00:00-05:00,nacional,,,afectadas,70745,viviendas,
+SNGR153,3,2026-08-29,2026-12-18,2026-12-18T16:00:00-05:00,nacional,,,destruidas,307,viviendas,
+SNGR153,3,2026-08-29,2026-12-18,2026-12-18T16:00:00-05:00,nacional,,,afectados,82,puentes,
+SNGR153,3,2026-08-29,2026-12-18,2026-12-18T16:00:00-05:00,nacional,,,destruidos,19,puentes,
+SNGR153,3,2026-08-29,2026-12-18,2026-12-18T16:00:00-05:00,nacional,,,vias_afectadas,97.01,km,
+SNGR153,3,2026-08-29,2026-12-18,2026-12-18T16:00:00-05:00,nacional,,,afectados,142,centros_de_salud,
+SNGR153,3,2026-08-29,2026-12-18,2026-12-18T16:00:00-05:00,nacional,,,infraestructura_afectada,176,instituciones_educativas,
+SNGR153,3,2026-08-29,2026-12-18,2026-12-18T16:00:00-05:00,nacional,,,servicio_afectado,2863,instituciones_educativas,
+SNGR153,3,2026-08-29,2026-12-18,2026-12-18T16:00:00-05:00,nacional,,,cultivos_afectados,14939.51,ha,
+SNGR153,3,2026-08-29,2026-12-18,2026-12-18T16:00:00-05:00,nacional,,,afectados,1082,animales,pecuario
+SNGR153,3,2026-08-29,2026-12-18,2026-12-18T16:00:00-05:00,nacional,,,muertos,3637,animales,pecuario
+SNGR153,6,2026-08-29,2026-12-18,2026-12-18T16:00:00-05:00,nacional,,,alojamientos_activados,28,alojamientos,historico_al_corte
+SNGR153,7,2026-08-29,2026-12-18,2026-12-18T16:00:00-05:00,nacional,,,alojadas,1498,personas,al_corte
+SNGR153,7,2026-08-29,2026-12-18,2026-12-18T16:00:00-05:00,nacional,,,alojadas,428,familias,al_corte
+SNGR153,4,2026-08-29,2026-12-18,2026-12-18T16:00:00-05:00,provincial,Manabí,,fallecidos,22,personas,
+SNGR153,4,2026-08-29,2026-12-18,2026-12-18T16:00:00-05:00,provincial,Manabí,,heridos,49,personas,
+SNGR153,4,2026-08-29,2026-12-18,2026-12-18T16:00:00-05:00,provincial,Manabí,,afectados,14861,personas,
+SNGR153,4,2026-08-29,2026-12-18,2026-12-18T16:00:00-05:00,provincial,Manabí,,damnificados,20873,personas,
+SNGR153,4,2026-08-29,2026-12-18,2026-12-18T16:00:00-05:00,provincial,Manabí,,afectadas,14930,viviendas,
+SNGR153,4,2026-08-29,2026-12-18,2026-12-18T16:00:00-05:00,provincial,Manabí,,destruidas,142,viviendas,
+SNGR153,4,2026-08-29,2026-12-18,2026-12-18T16:00:00-05:00,provincial,Manabí,,vias_afectadas,19.01,km,
+SNGR153,4,2026-08-29,2026-12-18,2026-12-18T16:00:00-05:00,provincial,Manabí,,afectados,705,animales,pecuario
+SNGR153,4,2026-08-29,2026-12-18,2026-12-18T16:00:00-05:00,provincial,Manabí,,muertos,1857,animales,pecuario
+SNGR153,3,2026-12-05,2026-12-05,2026-12-18T16:00:00-05:00,evento,Manabí,San Vicente,extraviados,2,personas,
+SNGR153,3,2026-12-18,2026-12-18,2026-12-18T16:00:00-05:00,evento,Manabí,San Vicente,extraviados,14,personas,
+SNGR153,3,2026-12-18,2026-12-18,2026-12-18T16:00:00-05:00,evento,Guayas,Guayaquil,extraviados,1,personas,
+PRIM1912,,2026-12-18,2026-12-18,2026-12-19,evento,Manabí,San Vicente,fallecidos,9,personas,Bomberos_citado
+PRIM1912,,2026-12-18,2026-12-18,2026-12-19,evento,Manabí,San Vicente,extraviados,12,personas,Bomberos_citado
+AP1912,,2026-12-18,2026-12-18,2026-12-19T17:00:37Z,evento,Manabí,San Vicente,fallecidos,9,personas,minimo
+AP1912,,2026-12-18,2026-12-18,2026-12-19T17:00:37Z,evento,Manabí,Manta,fallecidos,3,personas,

@@ -133,8 +133,12 @@ export const manabiNews: readonly ManabiNewsItem[] = [
     eventDate: '2026-12-18',
     publishedAt: '2026-12-19T12:00:00-05:00',
     relevanceThrough: '2026-12-25',
-    media: [{ label: 'Foto y cobertura de San Vicente · Primicias', url: 'https://www.primicias.ec/sociedad/sanvicente-manabi-desatre-coe-emergencia-lluvias-elnino-139848/',
-      imageUrl: 'https://imagenes.primicias.ec/files/og_thumbnail/uploads/2026/12/18/6b25c80004d2b.jpeg' }],
+    media: [
+      { label: 'Foto de San Vicente del 18 de diciembre · Primicias', url: 'https://www.primicias.ec/sociedad/sanvicente-manabi-desatre-coe-emergencia-lluvias-elnino-139848/',
+        imageUrl: 'https://imagenes.primicias.ec/files/og_thumbnail/uploads/2026/12/18/6b25c80004d2b.jpeg' },
+      { label: 'Foto y crónica de San Vicente del 19 de diciembre · Primicias', url: 'https://www.primicias.ec/sociedad/fenomeno-elnino-desastre-san-vicente-manabi-lluvias-inundaciones-evacuacion-139864/',
+        imageUrl: 'https://imagenes.primicias.ec/files/og_thumbnail/uploads/2026/12/19/6b26a62d74541.jpeg' },
+    ],
     sources: [
       { label: 'SNGR · informe del 18 de diciembre', url: `${december18Report}#page=5` },
       { label: 'Associated Press · búsqueda del 19 de diciembre', url: 'https://apnews.com/article/f1d18667e016db512d30bfd39027476e' },

@@ -1,0 +1,42 @@
+registro,fecha_evento,provincia,canton,parroquia,tipo_evento,fallecidos,fuente_id,pagina,corte
+1,2026-12-18,Manabí,Manta,Eloy Alfaro,Inundación,1,SNGR153,5,2026-12-18T16:00:00-05:00
+2,2026-12-18,Manabí,Manta,Eloy Alfaro,Deslizamiento,1,SNGR153,5,2026-12-18T16:00:00-05:00
+3,2026-12-18,Manabí,San Vicente,San Vicente,Aluvión,9,SNGR153,5,2026-12-18T16:00:00-05:00
+4,2026-12-13,Santa Elena,La Libertad,La Libertad,Inundación,2,SNGR153,5,2026-12-18T16:00:00-05:00
+5,2026-12-12,Guayas,Naranjito,Naranjito,Tormenta eléctrica,1,SNGR153,5,2026-12-18T16:00:00-05:00
+6,2026-12-11,Zamora Chinchipe,Paquisha,Nuevo Quito,Deslizamiento,2,SNGR153,5,2026-12-18T16:00:00-05:00
+7,2026-12-09,Guayas,Guayaquil,Tarqui,Deslizamiento,3,SNGR153,5,2026-12-18T16:00:00-05:00
+8,2026-12-08,Santa Elena,Santa Elena,Simón Bolívar (Julio Moreno),Inundación,4,SNGR153,5,2026-12-18T16:00:00-05:00
+9,2026-12-05,Manabí,San Vicente,San Vicente,Inundación,6,SNGR153,5,2026-12-18T16:00:00-05:00
+10,2026-12-05,Guayas,Santa Lucía,Santa Lucía,Inundación,1,SNGR153,5,2026-12-18T16:00:00-05:00
+11,2026-12-05,Guayas,Nobol,Narcisa de Jesús,Lluvias intensas,1,SNGR153,5,2026-12-18T16:00:00-05:00
+12,2026-12-05,Manabí,Rocafuerte,Sosote,Inundación,1,SNGR153,5,2026-12-18T16:00:00-05:00
+13,2026-12-05,Santo Domingo de los Tsáchilas,Santo Domingo,Santo Domingo de los Colorados,Deslizamiento,5,SNGR153,5,2026-12-18T16:00:00-05:00
+14,2026-11-27,Manabí,San Vicente,San Vicente,Deslizamiento,2,SNGR153,5,2026-12-18T16:00:00-05:00
+15,2026-11-25,Los Ríos,Mocache,Mocache,Deslizamiento,3,SNGR153,5,2026-12-18T16:00:00-05:00
+16,2026-11-25,Manabí,Jipijapa,Puerto de Cayo,Inundación,1,SNGR153,5,2026-12-18T16:00:00-05:00
+17,2026-11-25,Manabí,Manta,San Lorenzo,Lluvias intensas,1,SNGR153,5,2026-12-18T16:00:00-05:00
+18,2026-11-24,Los Ríos,Babahoyo,Clemente Baquerizo,Inundación,1,SNGR153,5,2026-12-18T16:00:00-05:00
+19,2026-11-24,Los Ríos,Babahoyo,Pimocha,Inundación,1,SNGR153,5,2026-12-18T16:00:00-05:00
+20,2026-11-23,Los Ríos,Quevedo,Viva Alfaro,Deslizamiento,2,SNGR153,5,2026-12-18T16:00:00-05:00
+21,2026-11-23,Bolívar,Caluma,Caluma,Inundación,2,SNGR153,5,2026-12-18T16:00:00-05:00
+22,2026-11-22,Chimborazo,Riobamba,San Juan,Aluvión,1,SNGR153,5,2026-12-18T16:00:00-05:00
+23,2026-11-21,Galápagos,Santa Cruz,Puerto Ayora,Inundación,1,SNGR153,5,2026-12-18T16:00:00-05:00
+24,2026-11-20,Imbabura,Ibarra,Sagrario,Tormenta eléctrica,1,SNGR153,5,2026-12-18T16:00:00-05:00
+25,2026-11-20,El Oro,Santa Rosa,Bellamaría,Deslizamiento,1,SNGR153,5,2026-12-18T16:00:00-05:00
+26,2026-11-19,Imbabura,Cotacachi,Sagrario,Tormenta eléctrica,1,SNGR153,6,2026-12-18T16:00:00-05:00
+27,2026-11-19,Cotopaxi,Pangua,Ramón Campaña,Tormenta eléctrica,1,SNGR153,6,2026-12-18T16:00:00-05:00
+28,2026-11-18,Chimborazo,Guamote,Guamote,Tormenta eléctrica,2,SNGR153,6,2026-12-18T16:00:00-05:00
+29,2026-11-13,Guayas,Guayaquil,Pascuales,Inundación,1,SNGR153,6,2026-12-18T16:00:00-05:00
+30,2026-11-13,Guayas,Guayaquil,Tarqui,Inundación,2,SNGR153,6,2026-12-18T16:00:00-05:00
+31,2026-11-13,Guayas,Guayaquil,Letamendi,Inundación,1,SNGR153,6,2026-12-18T16:00:00-05:00
+32,2026-11-02,Guayas,Guayaquil,Tarqui,Deslizamiento,1,SNGR153,6,2026-12-18T16:00:00-05:00
+33,2026-11-02,Guayas,Durán,Eloy Alfaro,Lluvias intensas,1,SNGR153,6,2026-12-18T16:00:00-05:00
+34,2026-10-31,El Oro,Piñas,Piedras,Lluvias intensas,1,SNGR153,6,2026-12-18T16:00:00-05:00
+35,2026-10-30,Pichincha,Mejía,Alóag,Deslizamiento,1,SNGR153,6,2026-12-18T16:00:00-05:00
+36,2026-10-30,Galápagos,Santa Cruz,Bellavista,Inundación,1,SNGR153,6,2026-12-18T16:00:00-05:00
+37,2026-10-29,Azuay,Camilo Ponce Enríquez,El Carmen de Pijilí,Deslizamiento,2,SNGR153,6,2026-12-18T16:00:00-05:00
+38,2026-10-26,Guayas,Guayaquil,Tarqui,Inundación,1,SNGR153,6,2026-12-18T16:00:00-05:00
+39,2026-10-24,El Oro,Machala,Machala,Inundación,1,SNGR153,6,2026-12-18T16:00:00-05:00
+40,2026-10-18,Azuay,Camilo Ponce Enríquez,Camilo Ponce Enríquez,Deslizamiento,2,SNGR153,6,2026-12-18T16:00:00-05:00
+41,2026-09-26,El Oro,Pasaje,Buenavista,Lluvias intensas,1,SNGR153,6,2026-12-18T16:00:00-05:00
