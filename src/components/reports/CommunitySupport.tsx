@@ -27,7 +27,7 @@ export function CommunitySupport() {
     if (value) next.set(key, value)
     else next.delete(key)
     if (key === 'zona' && value && category && !campaigns.some(campaign =>
-      campaign.category === category && matchesArea(campaign.province ?? 'Manabí', value),
+      campaign.category === category && (campaign.province ?? 'Manabí') === value,
     )) next.delete('apoyo')
     setParams(next, { replace: true, preventScrollReset: true })
   }
