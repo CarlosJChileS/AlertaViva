@@ -444,12 +444,26 @@ test('map quick views expose the layers relevant to each task', async ({ page })
 
 test('visitors can find community donation campaigns by supplies and category', async ({ page }) => {
   await page.goto('/ayuda')
-  const directory = page.getByRole('region', { name: 'Apoyo comunitario en Manta y Montecristi' })
+  const directory = page.getByRole('region', { name: 'Apoyo comunitario y servicios en Manabí' })
   await directory.getByRole('searchbox').fill('colchones')
   await expect(directory.getByRole('heading', { name: 'Club Rotario de Manta' })).toBeVisible()
   await expect(directory.getByRole('heading', { name: 'Octopus Multiservices S.A.S.' })).toBeVisible()
   await directory.getByRole('combobox').selectOption('donations')
   await expect(directory.getByRole('heading', { name: 'Octopus Multiservices S.A.S.' })).toHaveCount(0)
+})
+
+test('free services include the poster and public assistance channels', async ({ page }) => {
+  await page.goto('/ayuda')
+  await page.getByRole('link', { name: 'Servicios sin costo', exact: true }).click()
+  await expect(page).toHaveURL(/apoyo=services#apoyo-comunitario/)
+  const directory = page.getByRole('region', { name: 'Apoyo comunitario y servicios en Manabí' })
+  await expect(directory.getByRole('combobox')).toHaveValue('services')
+  await expect(directory.getByRole('article')).toHaveCount(9)
+  await expect(directory.getByRole('heading', { name: 'Octopus Multiservices S.A.S.' })).toBeVisible()
+  await expect(directory.getByRole('link', { name: 'Llamar al 171' }).first()).toHaveAttribute('href', 'tel:171')
+  await directory.getByRole('searchbox').fill('arriendo')
+  await expect(directory.getByRole('article')).toHaveCount(1)
+  await expect(directory.getByRole('link', { name: 'MIT · Atención para el incentivo de arrendamiento' })).toBeVisible()
 })
 
 test('news can prioritize nearby articles and show the visitor location on the map', async ({ page, context }) => {

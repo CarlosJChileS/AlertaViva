@@ -235,6 +235,7 @@ export function HelpPage() {
         <div className="button-row">
           <Link className="button button--secondary" to="/ayuda?tipo=shelter#puntos-de-ayuda"><TentTree size={17} aria-hidden="true" /> Encontrar refugio</Link>
           <Link className="button button--secondary" to="/reportar?categoria=donation_center"><PackageOpen size={17} aria-hidden="true" /> Proponer un punto de ayuda</Link>
+          <Link className="button button--secondary" to="/ayuda?apoyo=services#apoyo-comunitario"><HandHeart size={17} aria-hidden="true" /> Servicios sin costo</Link>
           <a className="button button--secondary" href="#apoyo-comunitario"><HandHeart size={17} aria-hidden="true" /> Apoyo comunitario</a>
         </div>
       </section>

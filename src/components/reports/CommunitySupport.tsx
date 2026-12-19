@@ -1,10 +1,15 @@
 import { useState } from 'react'
-import { HandHeart, MapPin, Search } from 'lucide-react'
+import { useSearchParams } from 'react-router-dom'
+import { HandHeart, MapPin, Phone, Search } from 'lucide-react'
 import { searchText } from '@/integrations/ecuador'
 import { campaignCategories, manabiCampaigns, type CampaignCategory } from '@/integrations/official/manabiCampaigns'
 
+const reportDate = new Intl.DateTimeFormat('es-EC', { dateStyle: 'long', timeZone: 'UTC' })
+
 export function CommunitySupport() {
-  const [category, setCategory] = useState<CampaignCategory | ''>('')
+  const [params, setParams] = useSearchParams()
+  const requestedCategory = params.get('apoyo') ?? ''
+  const category = Object.hasOwn(campaignCategories, requestedCategory) ? requestedCategory as CampaignCategory : ''
   const [query, setQuery] = useState('')
   const terms = searchText(query).trim().split(/\s+/).filter(Boolean)
   const results = manabiCampaigns.filter(campaign => {
@@ -14,13 +19,18 @@ export function CommunitySupport() {
 
   return <section id="apoyo-comunitario" className="section help-page__distribution" aria-labelledby="community-support-title">
     <div className="help-page__section-heading">
-      <h2 id="community-support-title" className="section__title"><HandHeart size={22} aria-hidden="true" /> Apoyo comunitario en Manta y Montecristi</h2>
-      <p className="field__hint">Convocatorias de los afiches de diciembre de 2026. Confirma vigencia, ubicación e insumos directamente con la organización antes de ir.</p>
+      <h2 id="community-support-title" className="section__title"><HandHeart size={22} aria-hidden="true" /> Apoyo comunitario y servicios en Manabí</h2>
+      <p className="field__hint">Convocatorias de diciembre de 2026 y canales públicos de atención. Confirma los horarios y puntos de atención antes de ir.</p>
     </div>
     <div className="help-page__resource-grid">
       <label className="field">
         <span className="field__label">Tipo de apoyo comunitario</span>
-        <select className="select" value={category} onChange={event => setCategory(event.target.value as CampaignCategory | '')}>
+        <select className="select" value={category} onChange={event => {
+          const next = new URLSearchParams(params)
+          if (event.target.value) next.set('apoyo', event.target.value)
+          else next.delete('apoyo')
+          setParams(next, { replace: true, preventScrollReset: true })
+        }}>
           <option value="">Todos los tipos</option>
           {Object.entries(campaignCategories).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
         </select>
@@ -40,8 +50,11 @@ export function CommunitySupport() {
           <p>{campaign.details}</p>
           {campaign.location && <p className="field__hint"><MapPin size={14} aria-hidden="true" /> {campaign.location}</p>}
           {campaign.schedule && <p className="field__hint">{campaign.schedule}</p>}
+          {campaign.reportedOn && <p className="field__hint">Reportado el <time dateTime={campaign.reportedOn}>{reportDate.format(new Date(campaign.reportedOn))}</time></p>}
+          {campaign.publicPhone && <div><a className="button button--secondary" href={`tel:${campaign.publicPhone}`}><Phone size={16} aria-hidden="true" /> Llamar al {campaign.publicPhone}</a></div>}
           {campaign.contact && <a href={campaign.contact.url} target="_blank" rel="noreferrer">{campaign.contact.label}</a>}
-          <strong className="field__hint">{expired ? 'Horario anunciado finalizado' : 'Vigencia por confirmar'}</strong>
+          {campaign.source && <a href={campaign.source.url} target="_blank" rel="noreferrer">{campaign.source.label}</a>}
+          <strong className="field__hint">{expired ? 'Horario anunciado finalizado' : campaign.publicPhone ? 'Canal oficial' : 'Vigencia por confirmar'}</strong>
         </article>
       })}
     </div>

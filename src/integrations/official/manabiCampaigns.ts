@@ -16,6 +16,9 @@ type Campaign = {
   schedule?: string
   endsAt?: string
   contact?: { label: string; url: string }
+  source?: { label: string; url: string }
+  reportedOn?: string
+  publicPhone?: string
 }
 
 // Community notices supplied for the December 2026 response, pending confirmation by organizers.
@@ -52,9 +55,29 @@ export const manabiCampaigns: Campaign[] = [
   { category: 'health', name: 'Acopio de medicinas · vía Interbarrial', location: 'Entrada a Almesa, frente al taller AC Frío', details: 'Solicitan medicamentos, insumos médicos, aportes y vehículos para transportar la ayuda.' },
   { category: 'health', name: 'Acopio de medicinas · Eloy Alfaro', location: 'Sector Tía de Cuba, Eloy Alfaro', details: 'Solicitan medicamentos, insumos médicos, aportes y vehículos para transportar la ayuda.' },
 
-  { category: 'services', name: 'Gasolinera La Pochita', details: 'Anuncian baños y duchas gratis para personas afectadas por el lodo. Dirección por confirmar.' },
-  { category: 'services', name: 'Octopus Multiservices S.A.S.', details: 'Anuncian lavado gratuito de colchones. Requiere coordinación previa.' },
-  { category: 'services', name: 'Serinsa SA y NavaCool', details: 'Anuncian reparaciones gratuitas de línea blanca. Buscan técnicos y empresas de climatización que se sumen.' },
+  { category: 'services', name: 'Gasolinera La Pochita', details: 'Anuncian baños y duchas gratis para personas afectadas por el lodo. Dirección y horario por confirmar.' },
+  { category: 'services', name: 'Octopus Multiservices S.A.S.', details: 'Anuncian lavado gratuito de colchones para familias afectadas. El afiche pide coordinar por WhatsApp con el negocio antes de llevar el colchón.' },
+  { category: 'services', name: 'Serinsa SA y NavaCool', details: 'Anuncian reparaciones gratuitas de electrodomésticos de línea blanca. Buscan técnicos y empresas de climatización que se sumen. Confirma dónde se recibe el equipo.' },
   { category: 'services', name: 'Clínica Veterinaria PelucaPets', location: 'Calle 25 y avenida Flavio Reyes', details: 'Anuncian atención gratuita para mascotas afectadas.', schedule: 'Jornada anunciada para el 19 de diciembre.', endsAt: '2026-12-20T00:00:00-05:00' },
   { category: 'services', name: 'Playeritos', location: 'Calle 12 y avenida 25, antiguo colegio TOHALI', details: 'Anuncian quiromasajes, rehabilitación y revisión física sin costo.', schedule: '22 al 25 de diciembre, 10:00 a 14:00.', endsAt: '2026-12-25T14:00:00-05:00' },
+  {
+    category: 'services', name: 'Agendamiento de citas en centros de salud del MSP', location: 'Ecuador · atención telefónica',
+    details: 'Llama al 171 y elige la opción 1 para agendar una cita en un centro de salud del Ministerio de Salud Pública.',
+    publicPhone: '171', source: { label: 'MSP · Agendamiento de citas médicas', url: 'https://www.salud.gob.ec/agendamiento-de-citas-medicas/' },
+  },
+  {
+    category: 'services', name: 'Apoyo psicológico telefónico del MSP', location: 'Ecuador · atención telefónica',
+    details: 'Llama al 171 y elige la opción 6 para recibir apoyo psicológico en una crisis. La llamada y la atención son gratuitas.',
+    publicPhone: '171', source: { label: 'MSP · Atención por la línea 171', url: 'https://www.salud.gob.ec/en-el-marco-del-25n-el-msp-activa-243-salas-con-servicio-de-primera-atencion-24-7-y-15-salas-de-primera-acogida-frente-a-la-violencia-de-genero/' },
+  },
+  {
+    category: 'services', name: 'Unidad móvil de salud en San Vicente', location: 'San Vicente · punto de atención por confirmar',
+    details: 'Gestión de Riesgos informó la activación de una unidad móvil de salud por las inundaciones. Consulta al municipio por la ubicación y el horario del día.',
+    reportedOn: '2026-12-19', source: { label: 'Gestión de Riesgos · Activación de la unidad móvil', url: 'https://www.gestionderiesgos.gob.ec/el-gobierno-nacional-coordina-las-operaciones-de-busqueda-rescate-y-atencion-a-la-poblacion-afectada-en-manabi/' },
+  },
+  {
+    category: 'services', name: 'Orientación para ayuda de arriendo en San Vicente', location: 'San Vicente · Puesto de Mando Unificado',
+    details: 'El Ministerio de Infraestructura y Tecnología informó que el puesto recibió documentación de familias afectadas para tramitar el incentivo de arriendo. Confirma la sede, el horario y los requisitos antes de ir.',
+    reportedOn: '2026-12-17', source: { label: 'MIT · Atención para el incentivo de arrendamiento', url: 'https://www.mit.gob.ec/mas-soluciones-habitacionales-y-atencion-directa-para-las-familias-de-manabi/' },
+  },
 ]
