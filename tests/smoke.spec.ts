@@ -478,6 +478,19 @@ test('free services include the poster and public assistance channels', async ({
   await expect(directory.getByRole('link', { name: 'Llamar al +59343716200' })).toHaveAttribute('href', 'tel:+59343716200')
 })
 
+test('the home map can show and remove the visitor location', async ({ page, context }) => {
+  await context.grantPermissions(['geolocation'])
+  await context.setGeolocation({ latitude: -2.17099, longitude: -79.92236 })
+  await page.goto('/')
+  const controls = page.getByRole('group', { name: 'Ubicación en el mapa de Inicio' })
+  await controls.getByRole('button', { name: 'Usar mi ubicación' }).click()
+  const marker = page.getByRole('region', { name: 'Mapa de reportes ciudadanos' }).getByTitle('Tu ubicación aproximada')
+  await expect(marker).toBeVisible()
+  await expect(page.getByRole('checkbox', { name: 'Mapa de calor de reportes' })).toBeChecked()
+  await controls.getByRole('button', { name: 'Quitar mi ubicación' }).click()
+  await expect(marker).toHaveCount(0)
+})
+
 test('the main map can center on the visitor and remove the location marker', async ({ page, context }) => {
   await context.grantPermissions(['geolocation'])
   await context.setGeolocation({ latitude: -2.17099, longitude: -79.92236 })

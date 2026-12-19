@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowDownRight, ArrowRight, CloudRain, HandHeart, House, MapPin, PackageOpen, Phone } from 'lucide-react'
+import { ArrowDownRight, ArrowRight, CloudRain, Crosshair, HandHeart, House, MapPin, PackageOpen, Phone } from 'lucide-react'
 import {
   listReports,
   subscribeReports,
@@ -11,6 +11,7 @@ import { OfficialAlerts } from '@/integrations/official/OfficialAlerts'
 import { RainfallStatus } from '@/integrations/official/RainfallStatus'
 import { ReportList } from '@/components/reports/ReportList'
 import { ReportMap } from '@/components/reports/ReportMap'
+import { DeviceLocationMarker } from '@/components/reports/DeviceLocationMarker'
 import { IncidentHeatLayer, IncidentHeatLegend } from '@/components/reports/IncidentHeatLayer'
 import { ManabiCategoryLegend, ManabiNewsLayer } from '@/components/reports/ManabiNewsLayer'
 import { ManabiAidLayer } from '@/components/reports/ManabiAidPoints'
@@ -19,6 +20,7 @@ import '@/styles/home.css'
 import { manabiCatalog } from '@/integrations/manabiCatalog'
 import { usePublishedNews } from '@/integrations/news/usePublishedNews'
 import { manabiAidPoints } from '@/integrations/official/manabiAid'
+import { useDeviceLocation } from '@/integrations/useDeviceLocation'
 
 const dateLabel = new Intl.DateTimeFormat('es-EC', { day: 'numeric', month: 'short', timeZone: 'America/Guayaquil' })
 const priorityShelters = manabiAidPoints.filter(point => point.kind === 'shelter' && !point.evacuated).slice(0, 3)
@@ -30,6 +32,7 @@ const helpLinks = [
 
 export function HomePage() {
   const published = usePublishedNews()
+  const { position, locating, locationError, locate, removeLocation } = useDeviceLocation()
   const mapItems = useMemo(() => [...manabiCatalog, ...published], [published])
   const recentUpdates = mapItems
     .filter(item => ['flood', 'overflow', 'road', 'landslide'].includes(item.category) || item.aidReceived?.length)
@@ -119,6 +122,14 @@ export function HomePage() {
             <h2 id="home-map-title" className="section__title">Incidentes recientes en el mapa</h2>
             <Link to="/mapa">Ver todas las capas del mapa</Link>
           </div>
+          <div className="button-row" role="group" aria-label="Ubicación en el mapa de Inicio">
+            <button type="button" className="button button--secondary" disabled={locating} onClick={() => locate()}>
+              <Crosshair size={17} aria-hidden="true" /> {locating ? 'Buscando ubicación…' : position ? 'Centrar en mi ubicación' : 'Usar mi ubicación'}
+            </button>
+            {position && <button type="button" className="button button--secondary" disabled={locating} onClick={removeLocation}>Quitar mi ubicación</button>}
+          </div>
+          {locationError && <p className="field__hint" role="status">{locationError}</p>}
+          {position && <p className="field__hint" role="status">El punto azul indica tu ubicación en esta vista.</p>}
           <div className="home-heat-controls">
             <label>
               <input type="checkbox" checked={showHeat} onChange={(event) => setShowHeat(event.target.checked)}
@@ -128,6 +139,7 @@ export function HomePage() {
             {showHeat && <IncidentHeatLegend />}
           </div>
           <ReportMap reports={reports}>
+            {position && <DeviceLocationMarker position={position} center />}
             {showHeat && <IncidentHeatLayer items={mapItems} reports={reports} />}
             <ManabiNewsLayer items={mapItems} focusRequest={0} />
             <ManabiAidLayer />
