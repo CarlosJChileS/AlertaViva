@@ -25,7 +25,8 @@ import { ManabiCategoryLegend, ManabiNewsIndex, ManabiNewsLayer, newsCategoryLab
 import { categoryLabel } from '@/components/ui/CategoryLabel'
 import { reportStatusLabels } from '@/components/ui/ReportStatus'
 import { FloodZonesLayer, type ZoneStatus } from '@/integrations/official/FloodZonesLayer'
-import { floodZoneColors, floodZonesUrl } from '@/integrations/official/risk'
+import { floodZonesUrl } from '@/integrations/official/risk'
+import { RainfallLayer, RainfallSummary, useRegionalRainfall } from '@/integrations/official/RainfallStatus'
 import type { ManabiNewsCategory } from '@/integrations/news/manabi'
 import { manabiContext, manabiPress } from '@/integrations/manabiCatalog'
 import { usePublishedNews } from '@/integrations/news/usePublishedNews'
@@ -34,12 +35,10 @@ import { provinces, searchText } from '@/integrations/ecuador'
 import '@/styles/map-panel.css'
 
 const zoneMessages: Record<ZoneStatus, string> = {
-  zoom: 'Acerca el mapa para consultar un área de Ecuador.',
-  loading: 'Consultando la capa oficial…',
-  ready: 'Niveles de susceptibilidad según la capa oficial.',
-  officialImage: 'Vista de susceptibilidad dibujada por la fuente oficial.',
-  empty: 'La consulta de esta área no devolvió polígonos.',
-  error: 'La capa oficial de susceptibilidad no está disponible.',
+  overview: 'Vista general de Ecuador continental.',
+  loading: 'Consultando el detalle de la capa oficial.',
+  ready: 'Detalle de la capa oficial disponible.',
+  backup: 'El servidor de detalle no respondió. Se muestra la vista general guardada.',
 }
 
 export function MapPage() {
@@ -64,6 +63,8 @@ export function MapPage() {
   const [category, setCategory] = useState<ReportCategory | ''>('')
   const [status, setStatus] = useState<ReportStatus | ''>('')
   const [showZones, setShowZones] = useState(true)
+  const [showRainfall, setShowRainfall] = useState(true)
+  const rainfall = useRegionalRainfall()
   const [showHeat, setShowHeat] = useState(false)
   const [showManabi, setShowManabi] = useState(true)
   const [showAid, setShowAid] = useState(true)
@@ -72,7 +73,7 @@ export function MapPage() {
   const { items: pendingAid, unavailable: aidUnavailable } = usePendingAid()
   const [manabiFocusRequest, setManabiFocusRequest] = useState(0)
   const [manabiCategory, setManabiCategory] = useState<ManabiNewsCategory | ''>('')
-  const [zoneStatus, setZoneStatus] = useState<ZoneStatus>('zoom')
+  const [zoneStatus, setZoneStatus] = useState<ZoneStatus>('overview')
   const requestSequence = useRef(0)
   const confirmationInFlight = useRef(false)
   const mapAnchor = useRef<HTMLDivElement>(null)
@@ -222,6 +223,7 @@ export function MapPage() {
             <ReportMap reports={filtered}>
               <ProvinceMapFocus province={provinceFocus} />
               {showZones && <FloodZonesLayer onStatus={setZoneStatus} />}
+              {showRainfall && rainfall.snapshot && <RainfallLayer data={rainfall.snapshot.data} province={province?.name} />}
               {showHeat && <IncidentHeatLayer items={mapItems} reports={filtered} />}
               <ManabiNewsLayer items={mapItems} focusRequest={manabiFocusRequest} selectedId={params.get('incidente')} />
               <MapIncidentFocus items={mapItems} />
@@ -265,15 +267,10 @@ export function MapPage() {
               <div><dt>Ríos en seguimiento</dt><dd>Observaciones del último corte consultado.</dd></div>
               <div><dt>Susceptibilidad a inundaciones</dt><dd>Clasificación del terreno de la capa oficial.</dd></div>
             </dl>
-            {showZones && (zoneStatus === 'ready' || zoneStatus === 'officialImage') && (
+            {showZones && (
               <div className="map-legend" aria-label="Susceptibilidad oficial a inundaciones">
                 <span>Susceptibilidad oficial</span>
-                {Object.entries(floodZoneColors).map(([level, color]) => (
-                  <span key={level}>
-                    <span className="map-panel__zone-swatch" aria-hidden="true" style={{ backgroundColor: color }} />
-                    {level[0] + level.slice(1).toLowerCase()}
-                  </span>
-                ))}
+                <img src="/maps/mag-susceptibilidad-leyenda.png" alt="Escala de susceptibilidad del MAG: alta, media, baja y sin susceptibilidad" style={{ maxWidth: '100%', height: 'auto' }} />
               </div>
             )}
             <div className="map-legend" aria-label="Gravedad de reportes">
@@ -310,6 +307,10 @@ export function MapPage() {
               Zonas susceptibles a inundaciones (capa oficial)
             </label>
             <label>
+              <input type="checkbox" checked={showRainfall} onChange={event => setShowRainfall(event.target.checked)} />
+              Monitoreo de lluvias CZ4 e INAMHI
+            </label>
+            <label>
               <input type="checkbox" checked={showHeat} onChange={event => setShowHeat(event.target.checked)}
                 aria-describedby={showHeat ? 'map-heat-description' : undefined} />
               Mapa de calor de reportes
@@ -325,8 +326,9 @@ export function MapPage() {
           </fieldset>
           {showHeat && <p className="map-panel__source field__hint" id="map-heat-description">El color muestra concentración de reportes publicados. Las zonas con más reportes aparecen en tonos más cálidos.</p>}
           {showZones && <p className="map-panel__source field__hint" role="status">
-            {zoneMessages[zoneStatus]} <a href={floodZonesUrl} target="_blank" rel="noreferrer">Gestión de Riesgos de Ecuador</a>.
+            {zoneMessages[zoneStatus]} Susceptibilidad del terreno, con cartografía de 2024. <a href={floodZonesUrl} target="_blank" rel="noreferrer">Fuente MAG</a>.
           </p>}
+          {showRainfall && <RainfallSummary state={rainfall} province={province?.name} />}
           {showManabi && (
             <label className="field">
               <span className="field__label">Filtrar noticias por tema</span>
@@ -376,7 +378,10 @@ export function MapPage() {
           <Link to="/ayuda">Publicar una necesidad de ayuda</Link>
         </div>
       )}
-      {showAid && <ManabiAidIndex />}
+      {showAid && <>
+        <ManabiAidIndex />
+        <Link to="/ayuda#apoyo-comunitario">Consultar convocatorias de apoyo en Manta y Montecristi</Link>
+      </>}
       {showRequests && (aidUnavailable
         ? <p className="field__hint" role="status">No se pudieron actualizar las solicitudes comunitarias.</p>
         : pendingAid.length > 0 && <ManabiNewsIndex items={pendingAid} heading="Solicitudes abiertas en AlertaViva" />)}

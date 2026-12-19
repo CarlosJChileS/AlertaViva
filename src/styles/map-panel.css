@@ -137,3 +137,18 @@
   }
   .map-panel__filters-link.button { display: none; }
 }
+.cz4-observation {
+  box-sizing: border-box;
+  border: 2px solid white;
+  border-radius: 50%;
+  box-shadow: 0 1px 4px #0f172a80;
+}
+.cz4-observation--reports { background: #6d28d9; }
+.cz4-observation--stations { background: #075985; }
+.cz4-observation::after {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  border: 1px solid white;
+}

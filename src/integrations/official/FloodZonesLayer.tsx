@@ -1,97 +1,68 @@
 import { useEffect, useState } from 'react'
-import { CRS, latLngBounds, point, type LatLngBoundsExpression } from 'leaflet'
-import { GeoJSON, ImageOverlay, useMap } from 'react-leaflet'
-import { fetchFloodZones, fetchOfficialFloodImage, floodZoneColors, type FloodZones } from './risk'
-import { subscribeToRefresh } from '../refresh'
+import type { LatLngBoundsLiteral, LeafletEventHandlerFnMap } from 'leaflet'
+import { ImageOverlay, WMSTileLayer, useMap } from 'react-leaflet'
+import { magWmsUrl } from './risk'
+import { hourlyRefreshMs, subscribeToRefresh } from '../refresh'
 
-export type ZoneStatus = 'zoom' | 'loading' | 'ready' | 'officialImage' | 'empty' | 'error'
-type Layer =
-  | { id: number; type: 'geojson'; data: FloodZones }
-  | { id: number; type: 'image'; url: string; bounds: LatLngBoundsExpression }
+export type ZoneStatus = 'overview' | 'loading' | 'ready' | 'backup'
+
+const overview: LatLngBoundsLiteral = [[-5.615985819155334, -81.5625], [2.8113711933311296, -73.125]]
+const wmsBounds: LatLngBoundsLiteral = [[-5.1, -81.3], [1.7, -75]]
+const wmsParams = { layers: 'inundacion', format: 'image/png', transparent: true, version: '1.3.0' }
+
+function DetailedTiles({ revision, onStatus }: { revision: number; onStatus: (status: ZoneStatus) => void }) {
+  const [ready, setReady] = useState(false)
+  const [events] = useState<LeafletEventHandlerFnMap>(() => {
+    let loaded = 0
+    let failed = false
+    return {
+      loading() {
+        onStatus('loading')
+        setReady(false)
+        loaded = 0
+        failed = false
+      },
+      tileload() { loaded += 1 },
+      tileerror() { failed = true },
+      load() {
+        const complete = !failed && loaded > 0
+        setReady(complete)
+        onStatus(complete ? 'ready' : 'backup')
+      },
+    }
+  })
+
+  return <>
+    <ImageOverlay url="/maps/mag-susceptibilidad-2024.png" bounds={overview} opacity={ready ? 0 : 0.63}
+      className="flood-mag-overview" interactive={false} />
+    <WMSTileLayer url={`${magWmsUrl}?capa=inundacion&av_hora=${revision}`} params={wmsParams}
+      opacity={ready ? 0.7 : 0} bounds={wmsBounds} zIndex={220} eventHandlers={events}
+      updateWhenIdle updateWhenZooming={false} keepBuffer={1} noWrap
+      attribution="<a href='https://agroprotege.agricultura.gob.ec/mapa/'>MAG Ecuador · 2024</a>" />
+  </>
+}
 
 export function FloodZonesLayer({ onStatus }: { onStatus: (status: ZoneStatus) => void }) {
   const map = useMap()
-  const [layer, setLayer] = useState<Layer | null>(null)
+  const [detailed, setDetailed] = useState(() => map.getZoom() >= 7)
+  const [revision, setRevision] = useState(() => Math.floor(Date.now() / hourlyRefreshMs))
+
   useEffect(() => {
-    let request: AbortController | undefined
-    let id = 0
-    let timer: number | undefined
-    function update() {
-      request?.abort()
-      window.clearTimeout(timer)
-      setLayer(null)
-      if (map.getZoom() < 7) {
-        onStatus('zoom')
-        return
-      }
-      onStatus('loading')
-      timer = window.setTimeout(() => {
-        const visible = map.getBounds()
-        const box: [number, number, number, number] = [visible.getWest(), visible.getSouth(), visible.getEast(), visible.getNorth()]
-        const controller = new AbortController()
-        request = controller
-        const signal = controller.signal
-        async function load() {
-          if (map.getZoom() >= 10) {
-            const data = await fetchFloodZones(box, signal).catch(() => null)
-            if (controller.signal.aborted) return
-            if (data?.features.length) {
-              setLayer({ id: ++id, type: 'geojson', data })
-              onStatus('ready')
-              return
-            }
-          }
-          const canvas = map.getSize()
-          const image = await fetchOfficialFloodImage(box, [canvas.x, canvas.y], signal)
-          if (signal.aborted) return
-          if (!image) {
-            onStatus('empty')
-            return
-          }
-          const { xmin, ymin, xmax, ymax } = image.extent
-          setLayer({
-            id: ++id,
-            type: 'image',
-            url: image.href,
-            bounds: latLngBounds(
-              CRS.EPSG3857.unproject(point(xmin, ymin)),
-              CRS.EPSG3857.unproject(point(xmax, ymax)),
-            ),
-          })
-        }
-        void load().catch(() => {
-          if (!signal.aborted) onStatus('error')
-        })
-      }, 250)
+    const updateMode = () => {
+      const detail = map.getZoom() >= 7 && map.getBounds().intersects(wmsBounds)
+      setDetailed(detail)
+      if (!detail) onStatus('overview')
     }
-    update()
-    const unsubscribe = subscribeToRefresh(update)
-    map.on('moveend', update)
+    updateMode()
+    map.on('moveend', updateMode)
+    const unsubscribe = subscribeToRefresh(() => setRevision(Math.floor(Date.now() / hourlyRefreshMs)))
     return () => {
-      request?.abort()
-      window.clearTimeout(timer)
-      map.off('moveend', update)
+      map.off('moveend', updateMode)
       unsubscribe()
     }
   }, [map, onStatus])
 
-  if (!layer) return null
-  if (layer.type === 'image') return <ImageOverlay
-    key={layer.id}
-    url={layer.url}
-    bounds={layer.bounds}
-    opacity={0.55}
-    eventHandlers={{ load: () => onStatus('officialImage'), error: () => onStatus('error') }}
-  />
-  return <GeoJSON
-    key={layer.id}
-    data={layer.data}
-    interactive={false}
-    style={feature => ({
-      color: '#713f12',
-      fillColor: feature ? floodZoneColors[feature.properties.sui as keyof typeof floodZoneColors] : undefined,
-      weight: 1,
-      fillOpacity: 0.35,
-    })}
-  />
+  return detailed ? <DetailedTiles key={revision} revision={revision} onStatus={onStatus} /> :
+    <ImageOverlay url="/maps/mag-susceptibilidad-2024.png" bounds={overview} opacity={0.63}
+      className="flood-mag-overview" interactive={false} />
 }

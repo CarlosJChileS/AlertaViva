@@ -1,17 +1,62 @@
 import { CloudRainWind } from 'lucide-react'
+import { divIcon } from 'leaflet'
+import { Marker, Popup, Tooltip } from 'react-leaflet'
 import { SourceStatus } from '@/components/ui/SourceStatus'
 import { usePublicSnapshot } from '../usePublicSnapshot'
-import { countRecentRainfallReports, rainfallUrl } from './risk'
+import { fetchRegionalRainfall, rainfallUrl, stationSource, type Rainfall } from './risk'
 
-export function RainfallStatus() {
-  const { snapshot, status, retry } = usePublicSnapshot('rainfall-cz4', countRecentRainfallReports)
+const observationDay = new Intl.DateTimeFormat('es-EC', {
+  day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC',
+})
+const rainAmount = new Intl.NumberFormat('es-EC', { maximumFractionDigits: 2 })
+const rainfallIcons = {
+  cz4: divIcon({ className: 'cz4-observation cz4-observation--reports', iconSize: [22, 22] }),
+  stations: divIcon({ className: 'cz4-observation cz4-observation--stations', iconSize: [22, 22] }),
+}
+
+export function useRegionalRainfall() {
+  return usePublicSnapshot('regional-rainfall', fetchRegionalRainfall)
+}
+
+export function RainfallSummary({ state, province }: { state: ReturnType<typeof useRegionalRainfall>; province?: string }) {
+  const { snapshot, status, retry } = state
+  const data = snapshot?.data
+  const points = data?.points.filter(point => !province || province === point.province) ?? []
 
   return <section className="panel stack" aria-label="Monitoreo de lluvias CZ4">
     <h2 className="panel__title"><CloudRainWind size={22} aria-hidden="true" /> Monitoreo de lluvias CZ4</h2>
-    <p className="field__hint">Cobertura del registro oficial de la Zona 4.</p>
-    {snapshot && <p><strong className="source-reading">{snapshot.data.toLocaleString('es-EC')}</strong> registros de los siete días anteriores a la consulta.</p>}
-    <SourceStatus status={status} checkedAt={snapshot?.checkedAt} retry={retry} />
-    <a className="field__hint" href={rainfallUrl} target="_blank" rel="noreferrer">Fuente Gestión de Riesgos de Ecuador</a>
+    <p className="field__hint">Cobertura regional de Manabí y Santo Domingo de los Tsáchilas.</p>
+    {data?.kind === 'stations' && <p><strong>CZ4 sin respuesta.</strong> Los círculos azules muestran lluvia diaria medida en estaciones del INAMHI.</p>}
+    {data?.kind === 'cz4' && <p>Los círculos morados agrupan registros de CZ4 de los últimos siete días.</p>}
+    {data && <p className="field__hint">{points.length} ubicaciones con datos{province ? ` en ${province}` : ''}.{data.partial ? ' La fuente devolvió datos parciales.' : ''}</p>}
+    <SourceStatus status={status} checkedAt={data?.checkedAt} retry={retry} />
+    <a className="field__hint" href={data?.kind === 'stations' ? stationSource : rainfallUrl} target="_blank" rel="noreferrer">
+      {data?.kind === 'stations' ? 'Visor de estaciones del INAMHI' : 'Fuente Gestión de Riesgos de Ecuador'}
+    </a>
     {status === 'error' && <a className="inline-action" href="https://www.gestionderiesgos.gob.ec/sitrep-eventos-de-lluvias-por-alerta-roja/" target="_blank" rel="noreferrer">Consultar los informes nacionales de lluvias</a>}
   </section>
+}
+
+export function RainfallStatus() {
+  return <RainfallSummary state={useRegionalRainfall()} />
+}
+
+export function RainfallLayer({ data, province }: { data: Rainfall; province?: string }) {
+  return data.points.filter(point => !province || province === point.province).map(point => {
+    const station = 'millimeters' in point
+    const title = station ? `${point.canton} · estación ${point.code}` : `${point.province} · registros CZ4`
+    const reading = station ? `${rainAmount.format(point.millimeters)} mm de lluvia diaria medida` : `${point.count} registros de lluvia`
+    return <Marker key={point.code} position={[point.latitude, point.longitude]} icon={rainfallIcons[data.kind]}
+      title={title} zIndexOffset={260}>
+      <Tooltip>{title}</Tooltip>
+      <Popup>
+        <div className="stack">
+          <strong>{title}</strong>
+          <span>{reading}</span>
+          <span>{observationDay.format(new Date(point.date))}</span>
+          <a href={station ? stationSource : rainfallUrl} target="_blank" rel="noreferrer">{station ? 'Fuente INAMHI' : 'Fuente CZ4'}</a>
+        </div>
+      </Popup>
+    </Marker>
+  })
 }
