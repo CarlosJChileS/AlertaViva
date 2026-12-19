@@ -22,6 +22,7 @@ export type Campaign = {
   source?: { label: string; url: string }
   reportedOn?: string
   publicPhone?: string
+  directionsAddress?: string
   province?: Province['name'] | 'Ecuador'
 }
 

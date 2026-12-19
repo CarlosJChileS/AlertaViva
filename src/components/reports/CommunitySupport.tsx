@@ -4,6 +4,7 @@ import { HandHeart, MapPin, Phone, Search } from 'lucide-react'
 import { searchText } from '@/integrations/ecuador'
 import { campaignCategories, manabiCampaigns, type CampaignCategory } from '@/integrations/official/manabiCampaigns'
 import { ecuadorAidServices } from '@/integrations/official/ecuadorAidServices'
+import { AidDirections } from './AidDirections'
 
 const reportDate = new Intl.DateTimeFormat('es-EC', { dateStyle: 'long', timeZone: 'UTC' })
 const campaigns = [...manabiCampaigns, ...ecuadorAidServices]
@@ -66,6 +67,7 @@ export function CommunitySupport() {
           <p>{campaign.details}</p>
           {campaign.location && <p className="field__hint"><MapPin size={14} aria-hidden="true" /> {campaign.location}</p>}
           {campaign.schedule && <p className="field__hint">{campaign.schedule}</p>}
+          {campaign.directionsAddress && !expired && <AidDirections name={campaign.name} address={campaign.directionsAddress} />}
           {campaign.reportedOn && <p className="field__hint">Reportado el <time dateTime={campaign.reportedOn}>{reportDate.format(new Date(campaign.reportedOn))}</time></p>}
           {campaign.publicPhone && <div><a className="button button--secondary" href={`tel:${campaign.publicPhone}`}><Phone size={16} aria-hidden="true" /> Llamar al {campaign.publicPhone}</a></div>}
           {campaign.contact && <a href={campaign.contact.url} target="_blank" rel="noreferrer">{campaign.contact.label}</a>}

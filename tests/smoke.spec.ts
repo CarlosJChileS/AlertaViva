@@ -452,6 +452,19 @@ test('visitors can find community donation campaigns by supplies and category', 
   await expect(directory.getByRole('heading', { name: 'Octopus Multiservices S.A.S.' })).toHaveCount(0)
 })
 
+test('Guayaquil shows the Manta fundraiser separately from documented donation centers', async ({ page }) => {
+  await page.goto('/ayuda?zona=Guayas#apoyo-comunitario')
+  const directory = page.getByRole('region', { name: 'Servicios y apoyo en Ecuador' })
+  const fundraiser = directory.getByRole('heading', { name: 'Manta nos necesita', exact: true }).locator('..')
+  await expect(fundraiser.getByText('Guayaquil · punto de entrega por confirmar')).toBeVisible()
+  await expect(fundraiser.getByText(/23 de diciembre/)).toBeVisible()
+  await expect(fundraiser.getByRole('link', { name: 'Google Maps' })).toHaveCount(0)
+  await directory.getByRole('combobox', { name: 'Tipo de apoyo comunitario' }).selectOption('donations')
+  await expect(fundraiser).toHaveCount(0)
+  await expect(directory.getByText(/José Mascote, entre Julián Coronel y Piedrahita/)).toBeVisible()
+  await expect(directory.getByRole('link', { name: 'Google Maps' })).toHaveAttribute('href', /destination=Jos%C3%A9%20Mascote/)
+})
+
 test('free services include the poster and public assistance channels', async ({ page }) => {
   await page.goto('/ayuda')
   await page.getByRole('link', { name: 'Servicios sin costo', exact: true }).click()

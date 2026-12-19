@@ -2,6 +2,22 @@ import type { Campaign } from './manabiCampaigns'
 
 export const ecuadorAidServices: Campaign[] = [
   {
+    category: 'coordination', province: 'Guayas', name: 'Manta nos necesita',
+    location: 'Guayaquil · punto de entrega por confirmar',
+    details: 'La portada del afiche anuncia una colecta solidaria desde Guayaquil para las familias de Manta. Queda por confirmar la dirección de entrega, el horario y qué insumos reciben.',
+    schedule: 'La portada indica que la colecta termina el 23 de diciembre.',
+    endsAt: '2026-12-24T00:00:00-05:00',
+  },
+  {
+    category: 'donations', province: 'Guayas', name: 'Bodegas de donaciones de la Junta de Beneficencia',
+    location: 'Guayaquil · José Mascote, entre Julián Coronel y Piedrahita',
+    directionsAddress: 'José Mascote entre Julián Coronel y Piedrahita, Guayaquil, Ecuador',
+    details: 'La campaña La Junta nos Junta recibe alimentos no perecibles, agua embotellada y artículos de higiene y limpieza. La asistencia de la campaña incluye Manabí. Confirma el horario antes de llevar tus aportes.',
+    reportedOn: '2026-12-19',
+    source: { label: 'Teleamazonas · Acopios reportados el 19 de diciembre', url: 'https://www.teleamazonas.com/actualidad/noticias/ecuador/centros-acopio-donaciones-afectados-inundaciones-manabi-136402/' },
+    contact: { label: 'Junta de Beneficencia · Campaña y dirección de entrega', url: 'https://www.juntadebeneficencia.org.ec/2026/11/24/atencion-medica-y-entrega-de-alimentos-la-ayuda-humanitaria-se-extiende-a-seis-provincias-mediante-la-la-junta-nos-junta/' },
+  },
+  {
     category: 'services', province: 'Guayas', name: 'Atención municipal 181 Responde', location: 'Guayaquil',
     details: 'Solicita atención municipal por acumulación de agua, limpieza y otros servicios del barrio. Pide el número de caso para dar seguimiento.',
     publicPhone: '181',

@@ -1,8 +1,12 @@
 import { Navigation } from 'lucide-react'
 
-export function AidDirections({ latitude, longitude, name }: { latitude: number; longitude: number; name: string }) {
-  if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return null
-  const destination = encodeURIComponent(`${latitude},${longitude}`)
+type Destination = { latitude: number; longitude: number } | { address: string }
+
+export function AidDirections({ name, ...place }: Destination & { name: string }) {
+  const location = 'address' in place ? place.address.trim()
+    : Number.isFinite(place.latitude) && Number.isFinite(place.longitude) ? `${place.latitude},${place.longitude}` : ''
+  if (!location) return null
+  const destination = encodeURIComponent(location)
 
   return <div className="stack">
     <div className="button-row" role="group" aria-label={`Cómo llegar a ${name}`}>
