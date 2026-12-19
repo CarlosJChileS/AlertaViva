@@ -29,6 +29,39 @@ type ManabiAidPoint = {
 
 export const manabiAidPoints: readonly ManabiAidPoint[] = [
   {
+    id: 'san-vicente-los-perales-acopio',
+    kind: 'donation',
+    name: 'Acopio reportado · Los Perales',
+    location: 'San Vicente · terminal del aeropuerto, avenida Leonidas Vega',
+    latitude: -0.60136,
+    longitude: -80.4074,
+    reportedOn: '2026-12-18',
+    reviewedOn: '2026-12-19',
+    recipientCanton: 'San Vicente',
+    detail: 'Gestión de Riesgos documentó un centro de acopio en el aeropuerto. El marcador señala la terminal como referencia. Confirma el acceso autorizado, la recepción y los insumos antes de trasladarte.',
+    sources: [
+      { label: 'Gestión de Riesgos · SitRep 153, página 15', url: `${nationalReport}#page=15` },
+      { label: 'Ubicación de la terminal · OpenStreetMap/Mapcarta', url: 'https://mapcarta.com/W412823702' },
+    ],
+  },
+  {
+    id: 'sucre-puce-bahia-acopio',
+    kind: 'donation',
+    name: 'Acopio reportado · Campus PUCE Bahía',
+    location: 'Sucre · Bahía de Caráquez, vía a Chone km 8,5',
+    latitude: -0.65647,
+    longitude: -80.40105,
+    reportedOn: '2026-12-18',
+    reviewedOn: '2026-12-19',
+    recipientCanton: 'San Vicente',
+    detail: 'El informe de Gestión de Riesgos documentó un centro de acopio en el campus. El marcador señala el campus como referencia. Confirma el acceso, el horario y los insumos que reciben.',
+    sources: [
+      { label: 'Gestión de Riesgos · SitRep 153, página 15', url: `${nationalReport}#page=15` },
+      { label: 'PUCE Manabí · Dirección institucional del campus', url: 'https://pucem.edu.ec/assets/archivos/PUCEM_RIT.pdf#page=1' },
+      { label: 'Referencia cartográfica del campus', url: 'https://ecuador.worldplaces.me/es/review/194365531-universidad-catolica-puce-manabi.html' },
+    ],
+  },
+  {
     id: 'manta-replica',
     kind: 'shelter',
     name: 'Unidad Educativa Réplica Manta',

@@ -462,7 +462,17 @@ test('Guayaquil shows the Manta fundraiser separately from documented donation c
   await directory.getByRole('combobox', { name: 'Tipo de apoyo comunitario' }).selectOption('donations')
   await expect(fundraiser).toHaveCount(0)
   await expect(directory.getByText(/José Mascote, entre Julián Coronel y Piedrahita/)).toBeVisible()
-  await expect(directory.getByRole('link', { name: 'Google Maps' })).toHaveAttribute('href', /destination=Jos%C3%A9%20Mascote/)
+  const warehouse = directory.getByRole('heading', { name: 'Bodegas de donaciones de la Junta de Beneficencia' }).locator('..')
+  await expect(warehouse.getByRole('link', { name: 'Google Maps' })).toHaveAttribute('href', /destination=Jos%C3%A9%20Mascote/)
+})
+
+test('the documented airport donation point opens the public terminal in both map apps', async ({ page }) => {
+  await page.goto('/mapa?ayuda=san-vicente-los-perales-acopio')
+  const popup = page.locator('.leaflet-popup')
+  await expect(popup.getByText('Acopio reportado · Los Perales')).toBeVisible()
+  await expect(popup.getByRole('link', { name: 'Google Maps' })).toHaveAttribute('href', /destination=-0.60136%2C-80.4074/)
+  await expect(popup.getByRole('link', { name: 'Apple Maps' })).toHaveAttribute('href', /daddr=-0.60136%2C-80.4074/)
+  await expect(popup.getByRole('link', { name: /SitRep 153/ })).toBeAttached()
 })
 
 test('free services include the poster and public assistance channels', async ({ page }) => {
