@@ -29,8 +29,8 @@ export function RainfallSummary({ state, province }: { state: ReturnType<typeof 
   return <section className="panel stack rainfall-board" aria-label="Monitoreo de lluvias CZ4">
     <h2 className="panel__title"><CloudRainWind size={22} aria-hidden="true" /> Lluvia observada</h2>
     <p className="field__hint">Cobertura regional de Manabí y Santo Domingo de los Tsáchilas.</p>
-    {data?.kind === 'stations' && <p><strong>CZ4 sin respuesta.</strong> Los círculos azules muestran lluvia diaria medida en estaciones del INAMHI.</p>}
-    {data?.kind === 'stations' && data.saved && <p className="field__hint" role="status">Las fuentes no respondieron. Se muestran mediciones guardadas del INAMHI.</p>}
+    {data?.kind === 'stations' && <p><strong>Mediciones del INAMHI.</strong> Cada círculo azul en el mapa representa una estación. Abre las lecturas para ver cuánta lluvia se midió y en qué fecha.</p>}
+    {data?.kind === 'stations' && data.saved && <p className="field__hint" role="status">Se muestran las últimas mediciones guardadas.</p>}
     {data?.kind === 'cz4' && <p>Los círculos morados agrupan registros de CZ4 de los últimos siete días.</p>}
     {data && <p className="field__hint">{points.length} ubicaciones con datos{province ? ` en ${province}` : ''}.{data.partial ? ' La fuente devolvió datos parciales.' : ''}</p>}
     {points.length > 0 && <details>

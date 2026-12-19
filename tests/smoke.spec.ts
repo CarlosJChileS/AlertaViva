@@ -382,7 +382,7 @@ test('national map shows official flood susceptibility and refreshes the rainfal
   await expect(page.getByRole('link', { name: 'Fuente MAG' })).toBeVisible()
   await expect(page.locator('img.flood-mag-overview')).toHaveJSProperty('naturalWidth', 768)
   const monitoring = page.getByRole('region', { name: 'Monitoreo de lluvias CZ4' })
-  await expect(monitoring.getByText('CZ4 sin respuesta.')).toBeVisible()
+  await expect(monitoring.getByText('Mediciones del INAMHI.')).toBeVisible()
   const rainfall = page.locator('.cz4-observation')
   await expect(rainfall).toHaveCount(1)
   await page.clock.fastForward(60 * 60_000)
