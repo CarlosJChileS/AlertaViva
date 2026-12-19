@@ -15,7 +15,7 @@ class FeedReadError extends Error {}
 
 const localPlace = /\b(manabi|portoviejo|manta|chone|pedernales|santa ana|montecristi|san vicente|carrizal|coaque|cojimies|el carmen|el tillal|flavio alfaro|jaramijo|jipijapa|junin|olmedo|pajan|puerto lopez|rocafuerte|san isidro|tosagua|bahia de caraquez|jama|bolivar de manabi|canton bolivar|canton sucre|canton pichincha|24 de mayo)\b/
 const nationalPlace = /\b(ecuador|azuay|cuenca|bolivar|guaranda|canar|azogues|carchi|tulcan|chimborazo|riobamba|cotopaxi|latacunga|el oro|machala|esmeraldas|galapagos|guayas|guayaquil|imbabura|ibarra|loja|los rios|babahoyo|morona santiago|macas|napo|tena|orellana|pastaza|puyo|pichincha|quito|santa elena|santo domingo|sucumbios|nueva loja|tungurahua|ambato|zamora chinchipe)\b/
-const relevantImpact = /\b(lluvia\w*|aguacero\w*|precipitacion\w*|inund\w*|desbord\w*|deslave\w*|deslizamiento\w*|aluvion\w*|socav\w*|invierno|fenomeno de el nino|oleaje|aguaje|sismos?|temblores?|vendaval\w*|incendio forestal|vias? (cerrada\w*|bloqueada\w*)|cierres? viales?|albergue\w*|acopio|asistencia humanitaria|cortes? (de )?(agua|luz|electricidad))\b/
+const relevantImpact = /\b(lluvia\w*|aguacero\w*|precipitacion\w*|inund\w*|desbord\w*|deslave\w*|deslizamiento\w*|aluvion\w*|socav\w*|invierno|fenomeno de el nino|oleaje|aguaje|tsunamis?|sismos?|terremotos?|temblores?|vendaval\w*|tormenta\w* electric\w*|incendios? forestales?|incendio forestal|erupcion(?:es)? volcanica\w*|caida de ceniza|lahares?|sequia\w*|vias? (cerrada\w*|bloqueada\w*)|cierres? viales?|albergue\w*|acopio|asistencia humanitaria|cortes? (de )?(agua|luz|electricidad))\b/
 const maxFeedBytes = 1024 * 1024
 const encoder = new TextEncoder()
 const parser = new XMLParser({ parseTagValue: false, processEntities: false })

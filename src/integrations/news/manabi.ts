@@ -1,7 +1,7 @@
 import type { SourceMediaLink } from '@/components/media/SourceMedia'
 import type { AidSupply } from '../official/aidConnections'
 
-export type ManabiNewsCategory = 'rain' | 'bridge' | 'road' | 'flood' | 'overflow' | 'landslide' | 'river' | 'watch' | 'aidGap' | 'service' | 'coast' | 'earthquake' | 'other'
+export type ManabiNewsCategory = 'rain' | 'bridge' | 'road' | 'flood' | 'overflow' | 'landslide' | 'river' | 'watch' | 'aidGap' | 'service' | 'coast' | 'earthquake' | 'volcanic' | 'wildfire' | 'tsunami' | 'storm' | 'drought' | 'other'
 
 export type ManabiNewsItem = {
   id: string

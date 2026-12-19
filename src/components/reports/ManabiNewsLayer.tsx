@@ -19,6 +19,11 @@ export const newsCategoryLabels: Record<ManabiNewsCategory, string> = {
   service: 'Servicios afectados',
   coast: 'Oleaje',
   earthquake: 'Sismos',
+  volcanic: 'Actividad volcánica',
+  wildfire: 'Incendios forestales',
+  tsunami: 'Tsunami',
+  storm: 'Tormentas',
+  drought: 'Sequía',
   other: 'Otros incidentes',
 }
 
@@ -35,6 +40,11 @@ export const newsCategoryColors: Record<ManabiNewsCategory, string> = {
   service: '#475569',
   coast: '#0f766e',
   earthquake: '#86198f',
+  volcanic: '#9a4d13',
+  wildfire: '#b93815',
+  tsunami: '#155e75',
+  storm: '#4338ca',
+  drought: '#854d0e',
   other: '#006654',
 }
 
@@ -51,6 +61,11 @@ const symbolPaths: Record<ManabiNewsCategory, string> = {
   service: 'M10 3 5 11h4l-1 6 7-9h-5l1-5Z',
   coast: 'M2 12h3a3 3 0 0 0 3-3c0-4 6-5 8-2-3-1-4 3-2 4h4m-16 4h16',
   earthquake: 'M2 11h4l2-6 3 11 2-8 2 3h3',
+  volcanic: 'M2 16 7 8l3 3 3-3 5 8H2m7-11 2-2m2 3 3-2',
+  wildfire: 'M10 2c1 4 5 6 5 10a5 5 0 0 1-10 0c0-3 2-5 3-6 0 2 1 3 2 4 1-2 1-5 0-8z',
+  tsunami: 'M2 13h3a3 3 0 0 0 3-3c0-4 6-5 8-2-3-1-4 3-2 4h4M2 17h16',
+  storm: 'M11 2 5 11h5l-1 7 6-9h-5l1-7z',
+  drought: 'M10 2c-2 4-5 6-5 10a5 5 0 0 0 10 0c0-4-3-6-5-10zM2 18h16',
   other: 'M10 4v7m0 4h.01',
 }
 

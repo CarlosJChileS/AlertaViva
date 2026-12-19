@@ -19,7 +19,8 @@ const categories: Record<ManabiNewsCategory, string> = {
   rain: 'Lluvias', bridge: 'Puentes', road: 'Vías', flood: 'Inundaciones', overflow: 'Desbordes',
   landslide: 'Deslizamientos', river: 'Ríos', watch: 'Sectores en seguimiento',
   aidGap: 'Necesidades o acceso difícil', service: 'Servicios afectados', coast: 'Oleaje',
-  earthquake: 'Sismos', other: 'Otros incidentes',
+  earthquake: 'Sismos', volcanic: 'Actividad volcánica', wildfire: 'Incendios forestales',
+  tsunami: 'Tsunamis', storm: 'Tormentas', drought: 'Sequía', other: 'Otros incidentes',
 }
 const statuses: Record<NewsCandidate['status'], string> = {
   pending: 'Pendiente', published: 'Publicada', dismissed: 'Descartada',

@@ -6,6 +6,7 @@ export const aidPointCategories = ['donation_center', 'community_shelter', 'aid_
 export const reportCategories = [
   'flood', 'flooded_street', 'river_overflow', 'blocked_road',
   'affected_home', 'landslide', 'service_interruption', 'affected_animals',
+  'earthquake_damage', 'volcanic_ash', 'wildfire', 'coastal_event', 'storm_damage', 'drought_impact',
   ...aidPointCategories,
 ] as const
 
