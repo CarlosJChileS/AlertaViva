@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowDownRight, ArrowRight, CloudRain, Crosshair, HandHeart, House, MapPin, PackageOpen, Phone } from 'lucide-react'
+import { ArrowDownRight, ArrowRight, Crosshair, HandHeart, House, MapPin, Newspaper, PackageOpen, Phone } from 'lucide-react'
+import { latLng } from 'leaflet'
 import {
   listReports,
   subscribeReports,
@@ -21,23 +22,32 @@ import { manabiCatalog } from '@/integrations/manabiCatalog'
 import { usePublishedNews } from '@/integrations/news/usePublishedNews'
 import { manabiAidPoints } from '@/integrations/official/manabiAid'
 import { useDeviceLocation } from '@/integrations/useDeviceLocation'
+import { usePendingAid } from '@/components/reports/usePendingAid'
 
 const dateLabel = new Intl.DateTimeFormat('es-EC', { day: 'numeric', month: 'short', timeZone: 'America/Guayaquil' })
 const priorityShelters = manabiAidPoints.filter(point => point.kind === 'shelter' && !point.evacuated).slice(0, 3)
 const helpLinks = [
   { title: 'Encontrar refugio', description: 'Ubicación y estado reportado', to: '/ayuda?tipo=shelter#puntos-de-ayuda', Icon: House },
-  { title: 'Qué hace falta', description: 'Pedidos y ayuda entregada', to: '/ayuda#ayuda-distribucion', Icon: HandHeart },
+  { title: 'Qué hace falta', description: 'Pedidos abiertos para ofrecer ayuda', to: '/ayuda#solicitudes-de-ayuda', Icon: HandHeart },
   { title: 'Dónde donar', description: 'Insumos, puntos y horarios', to: '/ayuda?tipo=donation#puntos-de-ayuda', Icon: PackageOpen },
 ]
 
 export function HomePage() {
   const published = usePublishedNews()
   const { position, locating, locationError, locate, removeLocation } = useDeviceLocation()
+  const pendingAid = usePendingAid()
   const mapItems = useMemo(() => [...manabiCatalog, ...published], [published])
   const recentUpdates = mapItems
     .filter(item => ['flood', 'overflow', 'road', 'landslide'].includes(item.category) || item.aidReceived?.length)
     .sort((left, right) => Date.parse(right.publishedAt) - Date.parse(left.publishedAt))
-    .slice(0, 5)
+    .slice(0, 3)
+  const center = position ? latLng(position) : null
+  const priorityNeeds = pendingAid.items.map(item => ({
+    item,
+    distance: center?.distanceTo([item.latitude, item.longitude]),
+  })).sort((left, right) => center
+    ? (left.distance ?? Infinity) - (right.distance ?? Infinity)
+    : Date.parse(right.item.publishedAt) - Date.parse(left.item.publishedAt)).slice(0, 3)
   const [reports, setReports] = useState<Report[]>([])
   const [loading, setLoading] = useState(true)
   const [showHeat, setShowHeat] = useState(true)
@@ -97,6 +107,7 @@ export function HomePage() {
           <div className="button-row home-hero__actions">
             <Link className="button home-hero__primary" to="/mapa?provincia=ecuador">Explorar Ecuador <ArrowRight size={17} aria-hidden="true" /></Link>
             <Link className="button button--secondary" to="/reportar">Reportar una afectación</Link>
+            <a className="button button--secondary" href="#home-weather-title">Ver alertas y pronóstico</a>
           </div>
         </div>
         <a className="home-hero__emergency" href="tel:911">
@@ -141,7 +152,7 @@ export function HomePage() {
           <ReportMap reports={reports}>
             {position && <DeviceLocationMarker position={position} center />}
             {showHeat && <IncidentHeatLayer items={mapItems} reports={reports} />}
-            <ManabiNewsLayer items={mapItems} focusRequest={0} />
+            <ManabiNewsLayer items={[...mapItems, ...pendingAid.items]} focusRequest={0} />
             <ManabiAidLayer />
           </ReportMap>
           {showHeat && <p className="field__hint" id="home-heat-description">
@@ -171,21 +182,48 @@ export function HomePage() {
             </ul>
             <Link className="home-card__detail" to="/ayuda?tipo=shelter#puntos-de-ayuda">Consultar todos los refugios <ArrowRight size={16} aria-hidden="true" /></Link>
           </section>
-          <section className="home-card" aria-labelledby="home-updates-title">
-            <h2 id="home-updates-title"><CloudRain size={20} aria-hidden="true" /> Últimas actualizaciones</h2>
-            <ul className="home-card__list">
-              {recentUpdates.map(item => (
+          <section className="home-card" aria-labelledby="home-needs-title">
+            <h2 id="home-needs-title"><HandHeart size={20} aria-hidden="true" /> Pedidos abiertos</h2>
+            {position && priorityNeeds.length > 0 && <p>Ordenados por cercanía a tu ubicación.</p>}
+            {pendingAid.unavailable && <p>La última consulta de pedidos no se pudo actualizar.</p>}
+            {!pendingAid.unavailable && !pendingAid.loading && priorityNeeds.length === 0 && <p>No hay pedidos abiertos con ubicación en AlertaViva.</p>}
+            {pendingAid.loading && <p>Cargando pedidos…</p>}
+            {priorityNeeds.length > 0 && <ul className="home-card__list">
+              {priorityNeeds.map(({ item, distance }) => (
                 <li key={item.id}>
-                  <Link to={`/mapa?incidente=${encodeURIComponent(item.id)}`}>
-                    <span><small>{item.canton} · <time dateTime={item.publishedAt}>{dateLabel.format(new Date(`${item.publishedAt.slice(0, 10)}T12:00:00-05:00`))}</time></small><strong>{item.title}</strong></span>
+                  <Link to={`/mapa?${item.requestedSupplies?.length ? 'red' : 'incidente'}=${encodeURIComponent(item.id)}`}>
+                    <span>
+                      <strong>{item.title}</strong>
+                      <small>{item.summary}</small>
+                      {distance !== undefined && <small>{distance < 1000 ? 'A menos de 1 km' : `A ${Math.round(distance / 1000)} km en línea recta`}</small>}
+                    </span>
                     <ArrowRight size={17} aria-hidden="true" />
                   </Link>
                 </li>
               ))}
-            </ul>
+            </ul>}
+            <Link className="home-card__detail" to="/ayuda#solicitudes-de-ayuda">Consultar todos los pedidos <ArrowRight size={16} aria-hidden="true" /></Link>
           </section>
         </div>
       </div>
+
+      <section className="section" aria-labelledby="home-updates-title">
+        <div className="home-map__title">
+          <h2 id="home-updates-title" className="section__title"><Newspaper size={21} aria-hidden="true" /> Últimas noticias y avisos</h2>
+          <Link to="/noticias">Ver todas las noticias</Link>
+        </div>
+        <div className="home-updates">
+          {recentUpdates.map(item => <article className="home-card stack" key={item.id}>
+            <p>{item.canton} · <time dateTime={item.publishedAt}>{dateLabel.format(new Date(`${item.publishedAt.slice(0, 10)}T12:00:00-05:00`))}</time></p>
+            <h3 className="panel__title">{item.title}</h3>
+            <p>{item.summary}</p>
+            <div className="button-row">
+              <Link to={`/mapa?incidente=${encodeURIComponent(item.id)}`}>Ver en el mapa</Link>
+              {item.sources[0] && <a href={item.sources[0].url} target="_blank" rel="noreferrer">Fuente</a>}
+            </div>
+          </article>)}
+        </div>
+      </section>
 
       <section className="section" aria-labelledby="home-weather-title">
         <h2 id="home-weather-title" className="section__title">Alertas y pronóstico</h2>

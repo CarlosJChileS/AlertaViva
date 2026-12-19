@@ -478,6 +478,28 @@ test('free services include the poster and public assistance channels', async ({
   await expect(directory.getByRole('link', { name: 'Llamar al +59343716200' })).toHaveAttribute('href', 'tel:+59343716200')
 })
 
+test('home shows open aid requests with amounts, nearby priority and news sources', async ({ page, context }) => {
+  await context.grantPermissions(['geolocation'])
+  await context.setGeolocation({ latitude: -0.7, longitude: -80.1 })
+  await page.route('**/rest/v1/humanitarian_requests?**', route => route.fulfill({ json: [
+    { id: 'nearby-water', category: 'water', quantity: 20, unit: 'litros', city: 'Chone', region: 'Manabí',
+      latitude: -0.7, longitude: -80.1, status: 'open', delivered_quantity: 0,
+      created_at: '2026-12-10T09:00:00-05:00', updated_at: '2026-12-10T09:00:00-05:00' },
+    { id: 'faraway-food', category: 'food', quantity: 10, unit: 'kits', city: 'Loja', region: 'Loja',
+      latitude: -4, longitude: -79.2, status: 'open', delivered_quantity: 0,
+      created_at: '2026-12-11T09:00:00-05:00', updated_at: '2026-12-11T09:00:00-05:00' },
+  ] }))
+  await page.goto('/')
+  const needs = page.getByRole('region', { name: 'Pedidos abiertos' })
+  await expect(needs.getByRole('listitem').first()).toContainText('Loja')
+  await page.getByRole('button', { name: 'Usar mi ubicación' }).click()
+  await expect(needs.getByRole('listitem').first()).toContainText('20 litros')
+  await expect(needs.getByRole('listitem').first()).toContainText('A menos de 1 km')
+  const news = page.getByRole('region', { name: 'Últimas noticias y avisos' })
+  await expect(news.getByRole('article')).toHaveCount(3)
+  await expect(news.getByRole('link', { name: 'Fuente', exact: true }).first()).toBeVisible()
+})
+
 test('the home map can show and remove the visitor location', async ({ page, context }) => {
   await context.grantPermissions(['geolocation'])
   await context.setGeolocation({ latitude: -2.17099, longitude: -79.92236 })

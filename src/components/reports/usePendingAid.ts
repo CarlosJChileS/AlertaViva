@@ -9,6 +9,7 @@ const quantityFormat = new Intl.NumberFormat('es-EC', { maximumFractionDigits: 2
 export function usePendingAid() {
   const [items, setItems] = useState<readonly ManabiNewsItem[]>([])
   const [unavailable, setUnavailable] = useState(false)
+  const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     let active = true
@@ -49,6 +50,8 @@ export function usePendingAid() {
       } catch {
         if (!active || current !== requestNumber) return
         setUnavailable(true)
+      } finally {
+        if (active && current === requestNumber) setLoading(false)
       }
     }
 
@@ -60,5 +63,5 @@ export function usePendingAid() {
     }
   }, [])
 
-  return { items, unavailable }
+  return { items, unavailable, loading }
 }

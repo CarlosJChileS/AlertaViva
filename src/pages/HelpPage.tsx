@@ -67,7 +67,7 @@ export function HelpPage() {
   const updates = [...documentedNeeds, ...publishedNews.filter(isAidNews)]
     .sort((left, right) => publishedDate(right.publishedAt).getTime() - publishedDate(left.publishedAt).getTime()).slice(0, 3)
   useEffect(() => {
-    if (hash === '#puntos-de-ayuda' || hash === '#ayuda-distribucion' || hash === '#apoyo-comunitario') {
+    if (['#puntos-de-ayuda', '#ayuda-distribucion', '#apoyo-comunitario', '#solicitudes-de-ayuda', '#noticias-de-ayuda'].includes(hash)) {
       document.getElementById(hash.slice(1))?.scrollIntoView()
     }
   }, [hash])
