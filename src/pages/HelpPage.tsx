@@ -214,7 +214,7 @@ export function HelpPage() {
 
   return (
     <div className="page help-page">
-      <section className="section page-intro">
+      <section className="section page-intro help-page__intro">
         <span className="page-intro__icon"><HandHeart size={24} aria-hidden="true" /></span>
         <h1 className="section__title">Ayuda humanitaria</h1>
         <p className="section__subtitle">
@@ -222,19 +222,19 @@ export function HelpPage() {
         </p>
         <p className="help-page__intro-note">Consulta las fechas y confirma directamente la información logística antes de desplazarte.</p>
         <div className="button-row">
-          <a className="button button--secondary" href="#solicitudes-de-ayuda"><Search size={17} aria-hidden="true" /> Buscar pedidos</a>
+          <a className="button button--primary" href="#solicitudes-de-ayuda"><Search size={17} aria-hidden="true" /> Buscar pedidos</a>
           <Link className="button button--secondary" to="/ayuda?tipo=donation#puntos-de-ayuda"><PackageOpen size={17} aria-hidden="true" /> Ver acopios</Link>
+          <Link className="button button--secondary" to="/reportar?categoria=donation_center"><PackageOpen size={17} aria-hidden="true" /> Proponer un punto de ayuda</Link>
           <a className="button button--secondary" href="#apoyo-comunitario"><HandHeart size={17} aria-hidden="true" /> Apoyo comunitario</a>
         </div>
       </section>
 
       <section className="section help-page__distribution" aria-labelledby="ayuda-distribucion">
         <div className="help-page__section-heading">
-          <p className="help-page__eyebrow">Información consultable</p>
           <h2 className="section__title" id="ayuda-distribucion">Necesidades y centros de acopio</h2>
           <p className="field__hint">Revisa la fecha de cada necesidad y confirma con el centro qué insumos recibe y en qué horario.</p>
         </div>
-        <div className="help-page__resource-grid">
+        <div className="help-page__directory">
           <div className="help-page__resource-card help-page__resource-card--needs">
             <ManabiNewsIndex items={documentedNeeds} heading="Necesidades y accesos afectados documentados" />
           </div>

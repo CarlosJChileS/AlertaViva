@@ -16,6 +16,27 @@
 .map-panel__header .section__subtitle { max-width: 52ch; }
 .map-panel__actions > .button { background: var(--color-surface); padding-inline: 0.7rem; font-size: 0.875rem; }
 
+.map-panel__quick {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .5rem;
+}
+
+.map-panel__quick > .button {
+  min-height: 2.75rem;
+  background: var(--color-surface);
+}
+
+.map-panel__quick > .button[aria-pressed='true'] {
+  color: white;
+  background: #0f605e;
+  border-color: #0f605e;
+}
+
+@media (min-width: 640px) {
+  .map-panel__quick { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
 .map-panel__workspace,
 .map-panel__view {
   display: grid;

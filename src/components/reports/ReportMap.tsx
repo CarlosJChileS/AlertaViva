@@ -3,6 +3,7 @@ import L, { type LatLngBoundsLiteral, type LatLngTuple } from 'leaflet'
 import { CircleMarker, MapContainer, Popup, TileLayer, useMap, useMapEvents, ZoomControl } from 'react-leaflet'
 import 'leaflet/dist/leaflet.css'
 import type { Report } from '@/lib/alertaviva'
+import { isAidPoint } from '@/lib/alertaviva'
 import { CategoryLabel } from '@/components/ui/CategoryLabel'
 import { SeverityBadge } from '@/components/ui/SeverityBadge'
 import type { Province } from '@/integrations/ecuador'
@@ -59,7 +60,7 @@ export function ReportMap({ reports, compact, children }: {
           <CircleMarker
             key={report.id}
             center={[report.latitude, report.longitude]}
-            pathOptions={{ color: '#fff', weight: 2, fillColor: severityColors[report.severity], fillOpacity: 1 }}
+            pathOptions={{ color: '#fff', weight: 2, fillColor: isAidPoint(report.category) ? '#047857' : severityColors[report.severity], fillOpacity: 1 }}
             radius={report.severity === 'critical' ? 10 : 8}
           >
             <Popup>
@@ -74,11 +75,13 @@ export function ReportMap({ reports, compact, children }: {
   )
 }
 
-export function ProvinceMapFocus({ province }: { province: Province | 'ecuador' | undefined }) {
+export function ProvinceMapFocus({ province }: { province: Province | 'ecuador' | 'continental' | undefined }) {
   const map = useMap()
   useEffect(() => {
     if (province === 'ecuador') {
       map.fitBounds([[-5.1, -92.1], [1.7, -75]], { padding: [12, 12], maxZoom: 7, animate: false })
+    } else if (province === 'continental') {
+      map.fitBounds([[-5.1, -81.3], [1.7, -75]], { padding: [16, 16], maxZoom: 8, animate: false })
     } else if (province?.name === 'Galápagos') {
       map.fitBounds([[-1.3, -92], [1.7, -89]], { padding: [16, 16], animate: false })
     } else if (province) {

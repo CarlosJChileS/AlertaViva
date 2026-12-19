@@ -1,10 +1,15 @@
 import { createClient, type Session } from '@supabase/supabase-js'
 import { subscribeToRefresh } from '@/integrations/refresh'
 
+export const aidPointCategories = ['donation_center', 'community_shelter', 'aid_service'] as const
+
 export const reportCategories = [
   'flood', 'flooded_street', 'river_overflow', 'blocked_road',
   'affected_home', 'landslide', 'service_interruption', 'affected_animals',
+  ...aidPointCategories,
 ] as const
+
+export const isAidPoint = (category: ReportCategory) => aidPointCategories.some(value => value === category)
 export const reportSeverities = ['low', 'medium', 'high', 'critical'] as const
 export const reportStatuses = ['pending', 'corroborated', 'verified', 'resolved', 'rejected'] as const
 

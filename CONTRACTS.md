@@ -28,3 +28,5 @@ Las coordenadas WGS84 se expresan como latitud y longitud decimales. El cliente 
 Postgres Changes usa `report_activity` y `humanitarian_activity` para invalidar las consultas al cambiar reportes, corroboraciones, estados y asistencia. RLS separa las cuentas y datos de demostración del entorno público. `isDemoSession()` indica si la sesión autenticada pertenece a la demostración. Mostrar una etiqueta visible para esas sesiones. Las suscripciones se limpian al desmontar, consultan al conectarse y refrescan al recuperar la conexión. Mostrar errores comprensibles sin datos de cuenta ni detalles internos.
 
 Usar datos reales. Distinguir carga, desconexión, error y listas vacías. Las acciones ciudadanas requieren sesión y gestión requiere rol autorizado. La base de datos también valida esos permisos.
+
+Las categorías de puntos comunitarios `donation_center`, `community_shelter` y `aid_service` usan la moderación de reportes. Solo los puntos verificados se muestran públicamente. Solicitar una ubicación pública y evitar datos personales en la descripción.

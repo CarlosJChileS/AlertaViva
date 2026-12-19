@@ -9,6 +9,9 @@ const reportLabels: Record<ReportCategory, string> = {
   landslide: 'Deslizamiento',
   service_interruption: 'Servicio interrumpido',
   affected_animals: 'Animales afectados',
+  donation_center: 'Centro de acopio',
+  community_shelter: 'Refugio temporal',
+  aid_service: 'Servicio de ayuda',
 }
 
 const needLabels: Record<NeedCategory, string> = {

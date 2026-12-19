@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { Crosshair, HandHeart, Layers3, MapPin, Search } from 'lucide-react'
+import { CloudRain, Crosshair, HandHeart, Layers3, MapPin, Search, TriangleAlert } from 'lucide-react'
 import {
   confirmReport,
   getSession,
+  isAidPoint,
   listMyConfirmations,
   listReports,
   reportCategories,
@@ -46,7 +47,7 @@ export function MapPage() {
   const [params, setParams] = useSearchParams()
   const regionFilter = params.get('provincia') ?? ''
   const province = provinces.find(({ name }) => name === regionFilter)
-  const requestedArea = regionFilter === 'ecuador' ? 'ecuador' : province
+  const requestedArea = regionFilter === 'ecuador' || regionFilter === 'continental' ? regionFilter : province
   const provinceFocus = params.has('incidente') || params.has('ayuda') || params.has('red') ? undefined : requestedArea
   const [mapSearch, setMapSearch] = useState('')
   const terms = searchText(mapSearch).split(/\s+/).filter(Boolean)
@@ -129,6 +130,22 @@ export function MapPage() {
   const needsToConnect = mapItems.filter(item => item.requestedSupplies?.length || item.needs?.length || item.aidReceived?.length)
   const focusedNeed = needsToConnect.find(item => item.id === params.get('red'))
   const connections = useMemo(() => focusedNeed ? findAidConnections(focusedNeed) : [], [focusedNeed])
+  const view = showHeat ? undefined
+    : showManabi && showMonitoring && showZones && showRainfall && showAid && showRequests ? 'all'
+    : showManabi && showMonitoring && !showZones && !showRainfall && !showAid && !showRequests ? 'incidents'
+    : !showManabi && !showMonitoring && !showZones && !showRainfall && showAid && showRequests ? 'aid'
+    : !showManabi && !showMonitoring && showZones && showRainfall && !showAid && !showRequests ? 'rain'
+    : undefined
+
+  function chooseView(next: 'all' | 'incidents' | 'aid' | 'rain') {
+    setShowManabi(next === 'all' || next === 'incidents')
+    setShowMonitoring(next === 'all' || next === 'incidents')
+    setShowAid(next === 'all' || next === 'aid')
+    setShowRequests(next === 'all' || next === 'aid')
+    setShowZones(next === 'all' || next === 'rain')
+    setShowRainfall(next === 'all' || next === 'rain')
+    setShowHeat(false)
+  }
 
   async function handleConfirm(reportId: string) {
     const report = reports.find((candidate) => candidate.id === reportId)
@@ -181,6 +198,7 @@ export function MapPage() {
           <span className="field__label"><MapPin size={17} aria-hidden="true" /> Provincia</span>
           <select className="select" value={regionFilter} onChange={event => setParams(event.target.value ? { provincia: event.target.value } : {})}>
             <option value="">Todos los datos · vista inicial de Manabí</option>
+            <option value="continental">Ecuador continental</option>
             <option value="ecuador">Todo Ecuador</option>
             {provinces.map(({ name }) => <option key={name}>{name}</option>)}
           </select>
@@ -196,6 +214,12 @@ export function MapPage() {
               onClick={scrollToMap}><MapPin size={15} aria-hidden="true" /> {item.title}</Link>
           </li>)}
         </ul>}
+      </div>
+      <div className="map-panel__quick" role="group" aria-label="Vistas rápidas del mapa">
+        <button type="button" className="button button--secondary" aria-pressed={view === 'all'} onClick={() => chooseView('all')}><Layers3 size={17} aria-hidden="true" /> Todo</button>
+        <button type="button" className="button button--secondary" aria-pressed={view === 'incidents'} onClick={() => chooseView('incidents')}><TriangleAlert size={17} aria-hidden="true" /> Incidentes</button>
+        <button type="button" className="button button--secondary" aria-pressed={view === 'aid'} onClick={() => chooseView('aid')}><HandHeart size={17} aria-hidden="true" /> Buscar ayuda</button>
+        <button type="button" className="button button--secondary" aria-pressed={view === 'rain'} onClick={() => chooseView('rain')}><CloudRain size={17} aria-hidden="true" /> Lluvias</button>
       </div>
       <div className="map-panel__aid-select">
         <label className="field">
@@ -220,7 +244,9 @@ export function MapPage() {
       <div className="map-panel__workspace">
         <div className="map-panel__view">
           <div className="map-anchor" tabIndex={-1} ref={mapAnchor}>
-            <ReportMap reports={filtered}>
+            <ReportMap reports={filtered.filter(report => isAidPoint(report.category)
+              ? showAid && report.status === 'verified'
+              : view !== 'aid' && view !== 'rain')}>
               <ProvinceMapFocus province={provinceFocus} />
               {showZones && <FloodZonesLayer onStatus={setZoneStatus} />}
               {showRainfall && rainfall.snapshot && <RainfallLayer data={rainfall.snapshot.data} province={province?.name} />}
@@ -262,6 +288,7 @@ export function MapPage() {
           <section className="map-panel__legend" aria-labelledby="map-key-title">
             <h2 id="map-key-title" className="panel__title">Leyenda del mapa</h2>
             <ManabiCategoryLegend items={mapItems} showAid={showAid} />
+            {showRainfall && <p className="field__hint">Los círculos azules indican estaciones del INAMHI y los morados agrupan reportes de lluvia de CZ4.</p>}
             <dl className="map-panel__signals">
               <div><dt>Desbordes reportados</dt><dd>Hechos localizados con fecha y fuente.</dd></div>
               <div><dt>Ríos en seguimiento</dt><dd>Observaciones del último corte consultado.</dd></div>

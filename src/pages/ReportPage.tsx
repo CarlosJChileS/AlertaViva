@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { ShieldAlert } from 'lucide-react'
 import {
   createReport,
   getSession,
+  isAidPoint,
   reportCategories,
   reportSeverities,
   uploadReportImage,
@@ -23,9 +24,10 @@ const severityLabels: Record<ReportSeverity, string> = {
 }
 
 export function ReportPage() {
+  const [params] = useSearchParams()
   const [signedIn, setSignedIn] = useState<boolean | null>(null)
   const [offline, setOffline] = useState(!navigator.onLine)
-  const [category, setCategory] = useState<ReportCategory>('flood')
+  const [category, setCategory] = useState<ReportCategory>(() => reportCategories.find(value => value === params.get('categoria')) ?? 'flood')
   const [severity, setSeverity] = useState<ReportSeverity>('medium')
   const [description, setDescription] = useState('')
   const [region, setRegion] = useState('')
@@ -124,6 +126,7 @@ export function ReportPage() {
       } else {
         setSuccess('Reporte publicado correctamente. Gracias por alertar a tu comunidad.')
       }
+      if (isAidPoint(category)) setSuccess('Propuesta recibida. Aparecerá en el mapa después de la verificación.')
 
       setDescription('')
       setPhoto(null)
@@ -156,7 +159,7 @@ export function ReportPage() {
             title="Se requiere iniciar sesión"
             description="Las acciones ciudadanas necesitan una cuenta para proteger la calidad de los reportes."
             action={
-              <Link className="button button--primary" to="/perfil" state={{ returnTo: '/reportar' }}>
+              <Link className="button button--primary" to="/perfil" state={{ returnTo: params.size ? `/reportar?${params}` : '/reportar' }}>
                 Ir a Perfil
               </Link>
             }
@@ -236,7 +239,7 @@ export function ReportPage() {
             value={description}
             onChange={(event) => setDescription(event.target.value)}
             disabled={busy}
-            placeholder="Ej.: El río se desbordó en la avenida principal y el agua llega a las veredas."
+            placeholder={isAidPoint(category) ? 'Nombre del lugar, dirección pública, horarios, insumos que recibe o servicio que ofrece y enlace oficial si existe.' : 'Ej.: El río se desbordó en la avenida principal y el agua llega a las veredas.'}
           />
         </div>
 
