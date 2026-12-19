@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { Link, useLocation } from 'react-router-dom'
+import { UserRound } from 'lucide-react'
 import {
   getProfile,
   getSession,
@@ -134,7 +135,8 @@ export function ProfilePage() {
   if (!session) {
     return (
       <div className="page">
-        <section className="section">
+        <section className="section page-intro">
+          <span className="page-intro__icon"><UserRound size={24} aria-hidden="true" /></span>
           <h1 className="section__title">Tu perfil</h1>
           <p className="section__subtitle">
             Inicia sesión o crea una cuenta para reportar, confirmar alertas y ofrecer ayuda.
@@ -164,7 +166,8 @@ export function ProfilePage() {
 
   return (
     <div className="page">
-      <section className="section">
+      <section className="section page-intro">
+        <span className="page-intro__icon"><UserRound size={24} aria-hidden="true" /></span>
         <h1 className="section__title">Tu perfil</h1>
         <p className="section__subtitle">Gestiona tu sesión y revisa tu rol comunitario.</p>
       </section>

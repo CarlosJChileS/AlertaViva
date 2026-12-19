@@ -1,4 +1,5 @@
 import { createClient, type Session } from '@supabase/supabase-js'
+import { subscribeToRefresh } from '@/integrations/refresh'
 
 export const reportCategories = [
   'flood', 'flooded_street', 'river_overflow', 'blocked_road',
@@ -164,9 +165,9 @@ function subscribeTable(
       onStatus?.(status)
       if (status === 'SUBSCRIBED') onChange()
     })
-  window.addEventListener('online', onChange)
+  const stopRefresh = subscribeToRefresh(onChange)
   return () => {
-    window.removeEventListener('online', onChange)
+    stopRefresh()
     void db.removeChannel(channel)
   }
 }

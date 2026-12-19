@@ -12,6 +12,7 @@ type ManabiAidPoint = {
   kind: 'shelter' | 'donation'
   name: string
   location: string
+  province?: string
   latitude: number
   longitude: number
   reportedOn: string
@@ -126,6 +127,38 @@ export const manabiAidPoints: readonly ManabiAidPoint[] = [
     sources: [
       { label: 'SNGR · alojamientos y refugios temporales', url: `${nationalReport}#page=7` },
       { label: 'Ubicación de la iglesia · OpenStreetMap', url: 'https://www.openstreetmap.org/node/8665935771' },
+    ],
+  },
+  {
+    id: 'vinces-rafael-sotomayor',
+    kind: 'shelter',
+    name: 'Unidad Educativa Rafael Sotomayor Gallardo',
+    province: 'Los Ríos',
+    location: 'Vinces · recinto Macul, parroquia Antonio Sotomayor',
+    latitude: -1.60694,
+    longitude: -79.86432,
+    reportedOn: '2026-12-18',
+    reviewedOn: '2026-12-19',
+    detail: 'Gestión de Riesgos registró familias alojadas al corte del 18 de diciembre a las 16:00. El marcador señala el plantel como referencia.',
+    sources: [
+      { label: 'SNGR · registro nacional de alojamientos', url: `${nationalReport}#page=7` },
+      { label: 'Ubicación del plantel · OpenStreetMap/Mapcarta', url: 'https://mapcarta.com/N14143629271' },
+    ],
+  },
+  {
+    id: 'puyango-coliseo-alamor',
+    kind: 'shelter',
+    name: 'Coliseo de Alamor',
+    province: 'Loja',
+    location: 'Puyango · Alamor, avenida José Gabriel Caiza',
+    latitude: -4.01732,
+    longitude: -80.02289,
+    reportedOn: '2026-12-18',
+    reviewedOn: '2026-12-19',
+    detail: 'Gestión de Riesgos registró familias alojadas al corte del 18 de diciembre a las 16:00. El marcador señala el coliseo municipal como referencia.',
+    sources: [
+      { label: 'SNGR · registro nacional de alojamientos', url: `${nationalReport}#page=6` },
+      { label: 'Ubicación del coliseo · OpenStreetMap/Mapcarta', url: 'https://mapcarta.com/es/W1241211129' },
     ],
   },
   {

@@ -7,10 +7,15 @@
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "theme_color": "#0f172a",
-  "background_color": "#f8fafc",
+  "id": "/",
+  "theme_color": "#102c37",
+  "background_color": "#f3f7f7",
   "categories": ["utilities", "weather"],
-  "shortcuts": [{ "name": "Noticias de Manabí", "short_name": "Noticias", "url": "/noticias" }],
+  "shortcuts": [
+    { "name": "Mapa de Ecuador", "short_name": "Mapa", "url": "/mapa?provincia=ecuador" },
+    { "name": "Refugios", "short_name": "Refugios", "url": "/ayuda?tipo=shelter#puntos-de-ayuda" },
+    { "name": "Noticias de emergencias", "short_name": "Noticias", "url": "/noticias" }
+  ],
   "icons": [
     {
       "src": "/icons/icon-192.png",

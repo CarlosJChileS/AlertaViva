@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { CRS, latLngBounds, point, type LatLngBoundsExpression } from 'leaflet'
 import { GeoJSON, ImageOverlay, useMap } from 'react-leaflet'
 import { fetchFloodZones, fetchOfficialFloodImage, floodZoneColors, type FloodZones } from './risk'
+import { subscribeToRefresh } from '../refresh'
 
 export type ZoneStatus = 'zoom' | 'loading' | 'ready' | 'officialImage' | 'empty' | 'error'
 type Layer =
@@ -64,11 +65,13 @@ export function FloodZonesLayer({ onStatus }: { onStatus: (status: ZoneStatus) =
       }, 250)
     }
     update()
+    const unsubscribe = subscribeToRefresh(update)
     map.on('moveend', update)
     return () => {
       request?.abort()
       window.clearTimeout(timer)
       map.off('moveend', update)
+      unsubscribe()
     }
   }, [map, onStatus])
 

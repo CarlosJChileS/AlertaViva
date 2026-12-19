@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Download, Share2 } from 'lucide-react'
 
 type InstallPrompt = Event & {
   prompt: () => Promise<unknown>
@@ -18,9 +19,14 @@ window.addEventListener('beforeinstallprompt', (event) => {
 })
 window.addEventListener('appinstalled', () => setAvailablePrompt(null))
 
-export function InstallButton() {
+export function InstallButton({ compact = false }: { compact?: boolean }) {
   const [prompt, setPrompt] = useState(availablePrompt)
   const [failed, setFailed] = useState(false)
+  const [showHelp, setShowHelp] = useState(false)
+  const standalone = window.matchMedia('(display-mode: standalone)').matches ||
+    (navigator as Navigator & { standalone?: boolean }).standalone === true
+  const appleMobile = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
   useEffect(() => {
     installPromptListeners.add(setPrompt)
     return () => { installPromptListeners.delete(setPrompt) }
@@ -36,7 +42,19 @@ export function InstallButton() {
     }
   }
 
-  if (failed) return <span className="field__hint" role="status">También puedes instalar AlertaViva desde el menú del navegador.</span>
-  if (!prompt) return null
-  return <button type="button" className="button button--secondary" onClick={() => void install()}>Instalar AlertaViva</button>
+  if (standalone || (!prompt && !appleMobile && !failed)) return null
+  return (
+    <div className={compact ? 'install-action install-action--compact' : 'install-action'}>
+      <button type="button" className={compact ? 'header-install' : 'button button--secondary'} aria-label="Instalar AlertaViva"
+        aria-expanded={prompt ? undefined : showHelp}
+        onClick={() => prompt ? void install() : setShowHelp(value => !value)}>
+        <Download size={18} aria-hidden="true" />{!compact && 'Instalar AlertaViva'}
+      </button>
+      {(showHelp || failed) && !prompt && <p className="install-action__help" role="status">
+        {appleMobile
+          ? <><Share2 size={16} aria-hidden="true" /> En Safari, toca Compartir y después Añadir a pantalla de inicio.</>
+          : 'También puedes instalar AlertaViva desde el menú del navegador.'}
+      </p>}
+    </div>
+  )
 }

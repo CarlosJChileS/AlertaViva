@@ -1,83 +1,59 @@
-import { useEffect, useState } from 'react'
-import { CloudRain } from 'lucide-react'
-import { fetchForecast, type Forecast } from './forecast'
+import { useCallback, useState } from 'react'
+import { CloudRain, MapPin } from 'lucide-react'
+import { SourceStatus } from '@/components/ui/SourceStatus'
+import { provinces } from '../ecuador'
+import { usePublicSnapshot } from '../usePublicSnapshot'
+import { fetchForecast } from './forecast'
 
-type WeatherLocation = { latitude: number; longitude: number; label: string; timeZone: string }
-type WeatherPanelProps = {
-  location?: WeatherLocation
-  className?: string
-}
+const number = new Intl.NumberFormat('es-EC', { maximumFractionDigits: 1 })
+const weekday = new Intl.DateTimeFormat('es-EC', { weekday: 'short', timeZone: 'UTC' })
+const metric = (value: number, unit: string) => Number.isFinite(value) ? `${number.format(value)}${unit}` : 'Sin dato'
 
-const quito: WeatherLocation = {
-  latitude: -0.1807,
-  longitude: -78.4678,
-  label: 'Quito, Ecuador',
-  timeZone: 'America/Guayaquil',
-}
-const metric = (value: number, unit: string) => Number.isFinite(value) ? `${value}${unit}` : 'Sin dato'
-
-export function WeatherPanel({
-  location = quito,
-  className = '',
-}: WeatherPanelProps) {
-  const { latitude, longitude, label, timeZone } = location
-  const dayLabel = new Intl.DateTimeFormat('es-EC', { weekday: 'short', timeZone: 'UTC' })
-  const [forecast, setForecast] = useState<Forecast | null>(null)
-  const [error, setError] = useState(false)
-  const [request, setRequest] = useState(0)
-
-  useEffect(() => {
-    const controller = new AbortController()
-    setForecast(null)
-    setError(false)
-    void fetchForecast(latitude, longitude, timeZone, controller.signal)
-      .then(data => {
-        if (!controller.signal.aborted) setForecast(data)
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) setError(true)
-      })
-    return () => controller.abort()
-  }, [latitude, longitude, timeZone, request])
+export function WeatherPanel() {
+  const [provinceName, setProvinceName] = useState('Manabí')
+  const province = provinces.find(({ name }) => name === provinceName)!
+  const timeZone = province.name === 'Galápagos' ? 'Pacific/Galapagos' : 'America/Guayaquil'
+  const load = useCallback(
+    (signal: AbortSignal) => fetchForecast(province.latitude, province.longitude, timeZone, signal),
+    [province, timeZone],
+  )
+  const { snapshot, status, retry } = usePublicSnapshot(`weather-${province.name}`, load)
+  const forecast = snapshot?.data
+  const maxRain = Math.max(1, ...(forecast?.days.map(day => Number.isFinite(day.precipitation) ? day.precipitation : 0) ?? []))
 
   return (
-    <section className={`panel ${className}`.trim()} aria-label="Pronóstico meteorológico">
-      <h2 className="panel__title"><CloudRain aria-hidden="true" size={18} /> Pronóstico de 7 días</h2>
-      <p className="field__hint">{label}</p>
-      {error ? (
-        <div className="stack">
-          <p role="status">Open-Meteo no está disponible en este momento.</p>
-          <button className="button button--secondary" type="button" onClick={() => setRequest(n => n + 1)}>
-            Reintentar
-          </button>
-        </div>
-      ) : null}
-      {!forecast && !error ? <p role="status">Consultando Open-Meteo…</p> : null}
-      {forecast ? (
-        <div className="stack">
-          <p className="panel__body">
-            <strong>{metric(forecast.current.temperature_2m, ' °C')}</strong> · Lluvia actual {metric(forecast.current.precipitation, ' mm')}
-          </p>
-          <ul style={{ padding: 0, margin: 0, listStyle: 'none', display: 'grid', gap: '.45rem' }}>
+    <section className="panel weather-board" aria-label="Pronóstico meteorológico">
+      <h2 className="panel__title"><CloudRain aria-hidden="true" size={22} /> Pronóstico de 7 días</h2>
+      <label className="field">
+        <span className="field__label">Provincia del pronóstico</span>
+        <select className="select" value={provinceName} onChange={event => setProvinceName(event.target.value)}>
+          {provinces.map(({ name }) => <option key={name}>{name}</option>)}
+        </select>
+      </label>
+      <p className="weather-board__city"><MapPin size={15} aria-hidden="true" /> {province.city} · punto de referencia</p>
+      {forecast && (
+        <>
+          <div className="weather-board__current">
+            <strong>{metric(forecast.current.temperature_2m, ' °C')}</strong>
+            <span>Lluvia actual {metric(forecast.current.precipitation, ' mm')}</span>
+          </div>
+          <ul className="weather-board__days" aria-label="Precipitación diaria en milímetros">
             {forecast.days.map(day => (
-              <li className="button-row" key={day.date}>
-                <strong style={{ minWidth: '3rem' }}>{dayLabel.format(new Date(`${day.date}T12:00:00Z`))}</strong>
+              <li key={day.date}>
+                <strong>{weekday.format(new Date(`${day.date}T12:00:00Z`))}</strong>
                 <span>{metric(day.low, '°')} / {metric(day.high, '°')}</span>
-                <span title="Probabilidad de precipitación">Lluvia {metric(day.chance, '%')}</span>
-                <span title="Precipitación acumulada">{metric(day.precipitation, ' mm')}</span>
+                <span className="weather-board__bar" aria-hidden="true">
+                  <span style={{ width: `${Math.max(0, (Number.isFinite(day.precipitation) ? day.precipitation : 0) / maxRain * 100)}%` }} />
+                </span>
+                <span>{metric(day.precipitation, ' mm')}</span>
               </li>
             ))}
           </ul>
-          <p className="field__hint">
-            Dato en hora local: <time dateTime={forecast.current.time}>{forecast.current.time.replace('T', ' ')}</time>. Los pronósticos están sujetos a incertidumbre.
-          </p>
-        </div>
-      ) : null}
-      <p className="field__hint">
-        Fuente: <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a>
-      </p>
+          <p className="field__hint">Hora del dato <time dateTime={forecast.current.time}>{forecast.current.time.replace('T', ' ')}</time>.</p>
+        </>
+      )}
+      <SourceStatus status={status} checkedAt={snapshot?.checkedAt} retry={retry} />
+      <a className="field__hint" href="https://open-meteo.com/" target="_blank" rel="noreferrer">Fuente Open-Meteo</a>
     </section>
   )
 }
-
-export default WeatherPanel

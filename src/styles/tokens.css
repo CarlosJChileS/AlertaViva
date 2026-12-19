@@ -1,13 +1,13 @@
 :root {
-  --color-water: #2563eb;
-  --color-water-deep: #0f172a;
-  --color-water-soft: #1d4ed8;
-  --color-sand: #f8fafc;
-  --color-sand-dark: #e2e8f0;
-  --color-ink: #142139;
-  --color-ink-muted: #475569;
+  --color-water: #14645f;
+  --color-water-deep: #102c37;
+  --color-water-soft: #11514f;
+  --color-sand: #f3f7f7;
+  --color-sand-dark: #e1eaea;
+  --color-ink: #132f3a;
+  --color-ink-muted: #48626a;
   --color-surface: #fff;
-  --color-border: #d8e0ed;
+  --color-border: #cddaDF;
   --color-alert: #d97706;
   --color-alert-soft: #fef3c7;
   --color-critical: #b42318;
@@ -17,7 +17,7 @@
   --color-medium: #b45309;
   --color-low: #2563eb;
 
-  --font-display: 'Inter', 'Segoe UI', sans-serif;
+  --font-display: 'Aptos Display', 'Segoe UI', sans-serif;
   --font-body: 'Inter', 'Segoe UI', sans-serif;
 
   --space-1: 0.25rem;
@@ -32,13 +32,13 @@
 
   --radius-sm: 0.375rem;
   --radius-md: 0.625rem;
-  --radius-lg: 0.875rem;
+  --radius-lg: 1.125rem;
 
   --shadow-soft: 0 1px 2px rgba(15, 23, 42, 0.05);
   --header-height: 3.5rem;
   --nav-height: 4.25rem;
-  --content-max: 72rem;
-  --focus-ring: 0 0 0 3px #5b8cf5;
+  --content-max: 82rem;
+  --focus-ring: 0 0 0 3px #3d8f8b;
 
   color-scheme: light;
 }

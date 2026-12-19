@@ -5,6 +5,7 @@ import 'leaflet/dist/leaflet.css'
 import type { Report } from '@/lib/alertaviva'
 import { CategoryLabel } from '@/components/ui/CategoryLabel'
 import { SeverityBadge } from '@/components/ui/SeverityBadge'
+import type { Province } from '@/integrations/ecuador'
 
 const ecuadorCenter: LatLngTuple = [-1.75, -79.05]
 const manabiInitialBounds: LatLngBoundsLiteral = [[-1.75, -80.99], [0.10, -79.37]]
@@ -71,6 +72,20 @@ export function ReportMap({ reports, compact, children }: {
         ))}
     </MapCanvas>
   )
+}
+
+export function ProvinceMapFocus({ province }: { province: Province | 'ecuador' | undefined }) {
+  const map = useMap()
+  useEffect(() => {
+    if (province === 'ecuador') {
+      map.fitBounds([[-5.1, -92.1], [1.7, -75]], { padding: [12, 12], maxZoom: 7, animate: false })
+    } else if (province?.name === 'Galápagos') {
+      map.fitBounds([[-1.3, -92], [1.7, -89]], { padding: [16, 16], animate: false })
+    } else if (province) {
+      map.setView([province.latitude, province.longitude], 8, { animate: false })
+    }
+  }, [map, province])
+  return null
 }
 
 function PickLocation({ point, onPick, disabled }: {

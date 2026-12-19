@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { ShieldAlert } from 'lucide-react'
 import {
   createReport,
   getSession,
@@ -12,6 +13,7 @@ import {
 import { categoryLabel } from '@/components/ui/CategoryLabel'
 import { StatePanel } from '@/components/ui/StatePanel'
 import { LocationPicker } from '@/components/reports/ReportMap'
+import { provinces } from '@/integrations/ecuador'
 
 const severityLabels: Record<ReportSeverity, string> = {
   low: 'Baja',
@@ -146,7 +148,8 @@ export function ReportPage() {
   if (!signedIn) {
     return (
       <div className="page">
-        <section className="section">
+        <section className="section page-intro">
+          <span className="page-intro__icon"><ShieldAlert size={24} aria-hidden="true" /></span>
           <h1 className="section__title">Reportar una alerta</h1>
           <StatePanel
             kind="empty"
@@ -165,7 +168,8 @@ export function ReportPage() {
 
   return (
     <div className="page">
-      <section className="section">
+      <section className="section page-intro">
+        <span className="page-intro__icon"><ShieldAlert size={24} aria-hidden="true" /></span>
         <h1 className="section__title">Reportar una alerta</h1>
         <p className="section__subtitle">
           Describe con claridad lo que ocurre. La ubicación ayuda a priorizar la respuesta.
@@ -253,13 +257,16 @@ export function ReportPage() {
           <label className="field__label" htmlFor="report-region">
             Provincia / región
           </label>
-          <input
+          <select
             id="report-region"
-            className="input"
+            className="select"
             value={region}
             onChange={(event) => setRegion(event.target.value)}
             disabled={busy}
-          />
+          >
+            <option value="">Selecciona una provincia</option>
+            {provinces.map(({ name }) => <option key={name}>{name}</option>)}
+          </select>
         </div>
 
         <div className="field">

@@ -45,7 +45,7 @@ test('default map shows colored monitoring categories and dated sources', async 
 
 test('news search finds coverage with source and photo links', async ({ page }) => {
   await page.goto('/noticias')
-  await expect(page.getByRole('heading', { name: 'Noticias de Manabí' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Noticias de Ecuador' })).toBeVisible()
   await page.getByRole('searchbox', { name: 'Buscar noticias' }).fill('Salinas pidio ayuda')
   const card = page.getByRole('article', { name: 'Salinas pidió ayuda tras el aluvión' })
   await expect(card).toBeVisible()
@@ -62,9 +62,9 @@ test('PWA offers Noticias in mobile navigation and opens the cached news page of
   await expect(news).toBeVisible()
   await context.setOffline(true)
   await news.click()
-  await expect(page.getByRole('heading', { name: 'Noticias de Manabí' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Noticias de Ecuador' })).toBeVisible()
   await page.reload()
-  await expect(page.getByRole('heading', { name: 'Noticias de Manabí' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Noticias de Ecuador' })).toBeVisible()
 })
 
 test('December flood coverage opens the affected area and flags the evacuated shelter', async ({ page }) => {
@@ -105,12 +105,53 @@ test('published editorial news is visible in Noticias and links to the mapped in
 test('news separates a reported overflow from river-level monitoring at the same location', async ({ page }) => {
   await page.goto('/noticias')
   await page.getByRole('searchbox', { name: 'Buscar noticias' }).fill('Ayampe')
-  const category = page.getByRole('combobox')
+  const category = page.getByLabel('Filtrar por tema')
   await category.selectOption('overflow')
   await expect(page.getByRole('heading', { name: 'Desbordamiento del río Ayampe reportado el 8 de diciembre' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Río Ayampe: tendencia de aumento reportada' })).toHaveCount(0)
   await category.selectOption('river')
   await expect(page.getByRole('heading', { name: 'Río Ayampe: tendencia de aumento reportada' })).toBeVisible()
+})
+
+test('national news and map can be filtered by province outside Manabí', async ({ page }) => {
+  await page.goto('/noticias')
+  await expect(page.getByLabel('Provincia de la noticia').locator('option')).toHaveCount(25)
+  await page.getByLabel('Provincia de la noticia').selectOption('Esmeraldas')
+  await page.getByRole('searchbox', { name: 'Buscar noticias' }).fill('atacames desbordamientos')
+  const article = page.getByRole('article', { name: 'Desbordamientos e inundaciones en Atacames' })
+  await expect(article).toBeVisible()
+  await article.getByRole('link', { name: /Ver en el mapa/ }).click()
+  await expect(page.getByTitle(/Desbordamientos e inundaciones en Atacames/)).toBeVisible()
+  await page.getByRole('combobox', { name: 'Provincia', exact: true }).selectOption('Guayas')
+  await page.getByRole('searchbox', { name: 'Buscar en el mapa' }).fill('Laurel Daule')
+  const result = page.getByRole('link', { name: 'Vías anegadas en El Laurel, Daule' })
+  await result.click()
+  await expect(page.getByTitle(/Vías anegadas en El Laurel/)).toBeVisible()
+  await expect(page.getByTitle(/Desbordamientos e inundaciones en Atacames/)).toHaveCount(0)
+})
+
+test('public weather refreshes after one hour and keeps a dated snapshot offline', async ({ page, context }) => {
+  let calls = 0
+  await page.clock.install()
+  await page.route('https://api.open-meteo.com/v1/forecast?**', async route => {
+    calls += 1
+    await route.fulfill({ json: {
+      current: { time: '2026-12-19T15:00', temperature_2m: calls === 1 ? 22 : 23, precipitation: 4 },
+      daily: { time: ['2026-12-19'], temperature_2m_min: [18], temperature_2m_max: [26],
+        precipitation_sum: [7], precipitation_probability_max: [90] },
+    } })
+  })
+  await page.goto('/')
+  const weather = page.getByRole('region', { name: 'Pronóstico meteorológico' })
+  await expect(weather.getByText('22 °C')).toBeVisible()
+  await page.clock.fastForward(60 * 60_000)
+  await expect(weather.getByText('23 °C')).toBeVisible()
+  await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller))
+  await context.setOffline(true)
+  await page.reload()
+  await expect(weather.getByText('23 °C')).toBeVisible()
+  await expect(weather.getByText('Sin conexión. Se muestra la última consulta guardada.')).toBeVisible()
+  await expect(weather.getByText('Última consulta exitosa')).toBeVisible()
 })
 
 test('news and aid load source previews only when opened', async ({ page }) => {
@@ -288,10 +329,10 @@ test('Manabí map opens with the sourced bridge layer and supports zoom', async 
   }))
   await page.goto('/mapa')
   const region = page.getByRole('region', { name: 'Mapa de reportes ciudadanos' })
-  const news = page.getByRole('checkbox', { name: 'Noticias de Manabí' })
+  const news = page.getByRole('checkbox', { name: 'Noticias verificadas' })
   await expect(news).toBeChecked()
   await page.getByRole('checkbox', { name: 'Crecidas, sectores en seguimiento y acceso a ayuda' }).uncheck()
-  await page.getByLabel('Filtrar noticias de Manabí').selectOption('bridge')
+  await page.getByLabel('Filtrar noticias por tema').selectOption('bridge')
   await expect(region.getByTitle(/Prensa: Puente destruido/)).toBeVisible()
   await expect(region.locator('path.news-route')).toHaveCount(1)
   await expect(page.getByText('Trazado de referencia', { exact: true })).toBeVisible()

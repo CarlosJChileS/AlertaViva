@@ -1,10 +1,12 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { CalendarDays, Droplets, ExternalLink, Filter, MapPin, Newspaper, Search, X } from 'lucide-react'
 import type { ManabiNewsCategory, ManabiNewsItem } from '@/integrations/news/manabi'
 import { manabiCatalog } from '@/integrations/manabiCatalog'
 import { SourceMedia } from '@/components/media/SourceMedia'
 import { AidSituation } from '@/components/reports/AidSituation'
 import { usePublishedNews } from '@/integrations/news/usePublishedNews'
+import { provinces, searchText } from '@/integrations/ecuador'
 
 const categoryLabels: Record<ManabiNewsCategory, string> = {
   rain: 'Lluvias',
@@ -27,8 +29,6 @@ const localDate = new Intl.DateTimeFormat('es-EC', { dateStyle: 'medium', timeZo
 const isoDate = new Intl.DateTimeFormat('sv-SE', { dateStyle: 'short', timeZone })
 const dateTime = (value: string) => new Date(value.length === 10 ? `${value}T00:00:00-05:00` : value)
 
-const normalizeSearch = (text: string) => text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
-
 function NewsLinks({ title, links }: { title: string; links: readonly { label: string; url: string }[] }) {
   return (
     <div className="news-feed-links">
@@ -43,9 +43,9 @@ function NewsCard({ item, today }: { item: ManabiNewsItem; today: string }) {
   const originLabel = origin === 'official' ? 'Fuente oficial' : origin === 'community' ? 'Testimonio comunitario' : 'Cobertura y comunicados'
   return (
     <article className="panel news-feed-card" aria-labelledby={`noticia-${item.id}`}>
-      <p className="news-feed-meta">{categoryLabels[category]} · {originLabel}{item.reviewed && ' · Verificada por AlertaViva'}</p>
+      <p className="news-feed-meta" data-category={category}><Droplets size={16} aria-hidden="true" />{categoryLabels[category]} · {originLabel}{item.reviewed && ' · Verificada por AlertaViva'}</p>
       <h2 className="panel__title" id={`noticia-${item.id}`}>{title}</h2>
-      <p className="field__hint">{canton} · Publicado el <time dateTime={publishedAt}>{localDate.format(dateTime(publishedAt))}</time></p>
+      <p className="field__hint news-feed-place"><MapPin size={14} aria-hidden="true" />{canton} · Publicado el <time dateTime={publishedAt}>{localDate.format(dateTime(publishedAt))}</time></p>
       <p className="panel__body">{summary}</p>
       <AidSituation item={item} />
       {eventDate && <p className="field__hint">Hecho reportado el <time dateTime={eventDate}>{localDate.format(dateTime(eventDate))}</time></p>}
@@ -76,35 +76,62 @@ export function NewsPage() {
     .sort((left, right) => categoryLabels[left].localeCompare(categoryLabels[right], 'es'))
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState<ManabiNewsCategory | ''>('')
-  const query = normalizeSearch(search.trim())
-  const filtered = items.filter(item => (!category || item.category === category) &&
-    normalizeSearch(`${item.title} ${item.canton} ${item.summary}`).includes(query))
+  const [province, setProvince] = useState('')
+  const [recent, setRecent] = useState(false)
   const today = isoDate.format(new Date())
+  const cutoff = Date.now() - 7 * 24 * 60 * 60 * 1000
+  const terms = searchText(search).split(/\s+/).filter(Boolean)
+  const filtered = items.filter(item => (!category || item.category === category) &&
+    (!province || (item.province ?? 'Manabí') === province) &&
+    (!recent || dateTime(item.publishedAt).getTime() >= cutoff) &&
+    terms.every(term => searchText(`${item.title} ${item.canton} ${item.province ?? 'Manabí'} ${item.summary}`).includes(term)))
 
   return (
-    <div className="page">
-      <section className="section">
-        <h1 className="section__title">Noticias de Manabí</h1>
-        <p className="section__subtitle">Información fechada sobre lluvias, vías, ríos y necesidades de ayuda. Consulta las fuentes para verificar el estado actual.</p>
-        <div className="button-row"><Link className="button button--secondary" to="/mapa">Ver mapa de Manabí</Link></div>
+    <div className="page news-page">
+      <section className="section page-intro">
+        <span className="page-intro__icon"><Newspaper aria-hidden="true" size={24} /></span>
+        <h1 className="section__title">Noticias de Ecuador</h1>
+        <p className="section__subtitle">Busca publicaciones verificadas, lluvias, cierres viales y necesidades de ayuda.</p>
+        <div className="button-row">
+          <Link className="button button--secondary" to="/mapa?provincia=ecuador"><MapPin aria-hidden="true" size={16} /> Ver mapa nacional</Link>
+          <a className="button button--secondary" href="https://www.gestionderiesgos.gob.ec/sitrep-eventos-de-lluvias-por-alerta-roja/" target="_blank" rel="noreferrer"><ExternalLink aria-hidden="true" size={16} /> Informes de Gestión de Riesgos</a>
+        </div>
       </section>
-      <div className="map-filters" aria-label="Filtros de noticias">
+      <div className="map-toolbar" role="search" aria-label="Filtros de noticias">
         <label className="field">
-          <span className="field__label">Buscar noticias</span>
+          <span className="field__label"><Search size={17} aria-hidden="true" /> Buscar noticias</span>
           <input className="input" type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder="Cantón, vía o tema" />
         </label>
         <label className="field">
-          <span className="field__label">Filtrar por tema</span>
+          <span className="field__label"><Filter size={17} aria-hidden="true" /> Filtrar por tema</span>
           <select className="select" value={category} onChange={event => setCategory(event.target.value as ManabiNewsCategory | '')}>
             <option value="">Todos los temas</option>
             {categories.map(key => <option key={key} value={key}>{categoryLabels[key]}</option>)}
           </select>
         </label>
+        <label className="field">
+          <span className="field__label"><MapPin size={17} aria-hidden="true" /> Provincia de la noticia</span>
+          <select className="select" value={province} onChange={event => setProvince(event.target.value)}>
+            <option value="">Todas las provincias</option>
+            {provinces.map(({ name }) => <option key={name}>{name}</option>)}
+          </select>
+        </label>
+        <div className="button-row news-page__filter-actions">
+          <button className="button button--secondary" type="button" aria-pressed={recent} onClick={() => setRecent(value => !value)}>
+            <CalendarDays aria-hidden="true" size={17} /> Últimos 7 días
+          </button>
+          {(search || category || province || recent) && <button type="button" className="button button--secondary" onClick={() => {
+            setSearch('')
+            setCategory('')
+            setProvince('')
+            setRecent(false)
+          }}><X aria-hidden="true" size={17} /> Limpiar filtros</button>}
+        </div>
       </div>
       <p className="field__hint" role="status">
         {filtered.length ? `${filtered.length} ${filtered.length === 1 ? 'publicación' : 'publicaciones'}` : 'No hay noticias que coincidan con la búsqueda.'}
       </p>
-      <section className="news-feed-grid" aria-label="Publicaciones de Manabí">
+      <section className="news-feed-grid" aria-label="Publicaciones de Ecuador">
         {filtered.map(item => <NewsCard key={item.id} item={item} today={today} />)}
       </section>
     </div>

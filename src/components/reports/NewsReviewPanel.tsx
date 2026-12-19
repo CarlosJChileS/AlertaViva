@@ -2,6 +2,8 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { isDemoSession } from '@/lib/alertaviva'
 import { listNewsReview, reviewNewsCandidate, type NewsCandidate } from '@/lib/newsReview'
 import type { ManabiNewsCategory } from '@/integrations/news/manabi'
+import { islandBounds, mainlandBounds, provinces } from '@/integrations/ecuador'
+import { subscribeToRefresh } from '@/integrations/refresh'
 import '@/styles/news-review.css'
 
 type ReviewAction = Parameters<typeof reviewNewsCandidate>[1]
@@ -28,7 +30,6 @@ const sourceNames: Readonly<Record<string, string>> = {
   'el-diario': 'El Diario',
   'manabi-noticias': 'Manabí Noticias',
 }
-const locationBounds = { south: -2, north: 0.65, west: -81.25, east: -79.15 }
 const formatter = new Intl.DateTimeFormat('es-EC', {
   dateStyle: 'medium', timeStyle: 'short', timeZone: 'America/Guayaquil',
 })
@@ -61,6 +62,7 @@ function NewsCandidateCard({ candidate, locked, saving, onReview }: {
   const [summary, setSummary] = useState('')
   const [category, setCategory] = useState<ManabiNewsCategory | ''>('')
   const [canton, setCanton] = useState('')
+  const [province, setProvince] = useState('Manabí')
   const [lat, setLat] = useState('')
   const [lng, setLng] = useState('')
   const [verified, setVerified] = useState(false)
@@ -68,6 +70,7 @@ function NewsCandidateCard({ candidate, locked, saving, onReview }: {
   const sourceLink = verifiedLink(candidate.canonical_url)
   const latitude = Number(lat)
   const longitude = Number(lng)
+  const locationBounds = province === 'Galápagos' ? islandBounds : mainlandBounds
   const coordinatesValid = lat.trim() !== '' && lng.trim() !== '' &&
     Number.isFinite(latitude) && latitude >= locationBounds.south && latitude <= locationBounds.north &&
     Number.isFinite(longitude) && longitude >= locationBounds.west && longitude <= locationBounds.east
@@ -88,12 +91,12 @@ function NewsCandidateCard({ candidate, locked, saving, onReview }: {
   async function publish(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (locked || !sourceLink) return
-    if (!coordinatesValid || !cantons.includes(canton) || !category || !summary.trim() || !verified) {
+    if (!coordinatesValid || !canton.trim() || !category || !summary.trim() || !verified) {
       setError('Verifica el cantón y el punto en el mapa y confirma los datos de la fuente para publicar.')
       return
     }
     setError(null)
-    const failure = await onReview('publish', { category, canton, latitude, longitude, summary: summary.trim() })
+    const failure = await onReview('publish', { category, canton: `${canton.trim()} · ${province}`, latitude, longitude, summary: summary.trim() })
     if (failure) setError(failure)
     else choose(null)
   }
@@ -139,11 +142,23 @@ function NewsCandidateCard({ candidate, locked, saving, onReview }: {
               </select>
             </label>
             <label className="field">
-              <span className="field__label">Cantón de Manabí</span>
-              <select className="select" value={canton} onChange={(event) => revise(() => setCanton(event.target.value))} required disabled={locked}>
-                <option value="">Seleccionar cantón</option>
-                {cantons.map((value) => <option key={value} value={value}>{value}</option>)}
+              <span className="field__label">Provincia</span>
+              <select className="select" value={province} onChange={event => revise(() => {
+                setProvince(event.target.value)
+                setCanton('')
+              })} required disabled={locked}>
+                {provinces.map(({ name }) => <option key={name}>{name}</option>)}
               </select>
+            </label>
+            <label className="field">
+              <span className="field__label">Cantón</span>
+              {province === 'Manabí' ? (
+                <select className="select" value={canton} onChange={event => revise(() => setCanton(event.target.value))} required disabled={locked}>
+                  <option value="">Seleccionar cantón</option>
+                  {cantons.map(value => <option key={value}>{value}</option>)}
+                </select>
+              ) : <input className="input" value={canton} maxLength={80} pattern="[^·]+" required disabled={locked}
+                onChange={event => revise(() => setCanton(event.target.value))} />}
             </label>
             <label className="field">
               <span className="field__label">Latitud</span>
@@ -159,7 +174,7 @@ function NewsCandidateCard({ candidate, locked, saving, onReview }: {
           <p className="field__hint">
             Usa coordenadas decimales de una referencia pública aproximada en el cantón indicado.
             {mapUrl && <> <a className="news-review__source" href={mapUrl} target="_blank" rel="noreferrer">Verificar ubicación en OpenStreetMap</a>.</>}
-            {!coordinatesValid && lat !== '' && lng !== '' && ' Las coordenadas están fuera de los límites permitidos para Manabí.'}
+            {!coordinatesValid && lat !== '' && lng !== '' && ' Las coordenadas están fuera de la cobertura continental o insular seleccionada.'}
           </p>
           <label className="news-review__check">
             <input type="checkbox" checked={verified} onChange={(event) => setVerified(event.target.checked)} disabled={locked} required />
@@ -218,7 +233,13 @@ export function NewsReviewPanel({ offline }: { offline: boolean }) {
     setLoading(true)
     setLoadError(null)
     void load()
-    return () => { cancelled = true }
+    const unsubscribe = subscribeToRefresh(() => {
+      if (!inFlight.current) setRefresh(value => value + 1)
+    })
+    return () => {
+      cancelled = true
+      unsubscribe()
+    }
   }, [offline, refresh])
 
   async function review(item: NewsCandidate, action: ReviewAction, details?: PublicationDetails) {

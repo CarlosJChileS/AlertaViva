@@ -25,17 +25,25 @@
 }
 
 .news-feed-card {
+  border-top: 3px solid var(--color-water);
   min-width: 0;
   align-content: start;
   overflow-wrap: anywhere;
 }
 
 .news-feed-meta {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
   margin: 0;
   color: var(--color-ink-muted);
   font-size: 0.875rem;
   font-weight: 650;
 }
+.news-feed-meta svg { flex-shrink: 0; color: var(--color-water); }
+.news-feed-meta[data-category='road'] svg,
+.news-feed-meta[data-category='landslide'] svg { color: #9a370d; }
+.news-feed-place { display: flex; align-items: center; gap: .35rem; flex-wrap: wrap; }
 
 .news-feed-links p {
   margin: 0;

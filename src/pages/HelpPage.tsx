@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useLocation } from 'react-router-dom'
+import { HandHeart, MapPin, PackageOpen, Search } from 'lucide-react'
 import {
   createNeed,
   getProfile,
@@ -20,6 +21,7 @@ import { LocationPicker } from '@/components/reports/ReportMap'
 import { ManabiAidIndex } from '@/components/reports/ManabiAidPoints'
 import { ManabiNewsIndex } from '@/components/reports/ManabiNewsLayer'
 import { manabiCatalog } from '@/integrations/manabiCatalog'
+import { provinces, searchText } from '@/integrations/ecuador'
 import './help-panel.css'
 
 const documentedNeeds = manabiCatalog.filter(item => item.category === 'aidGap' || item.needs?.length || item.aidReceived?.length)
@@ -84,6 +86,11 @@ export function HelpPage() {
   const [pickingLocation, setPickingLocation] = useState(false)
   const [city, setCity] = useState('')
   const [region, setRegion] = useState('')
+  const [needsProvince, setNeedsProvince] = useState('')
+  const [needsSearch, setNeedsSearch] = useState('')
+  const terms = searchText(needsSearch).split(/\s+/).filter(Boolean)
+  const visibleNeeds = needs.filter(need => (!needsProvince || searchText(need.region ?? '') === searchText(needsProvince)) &&
+    terms.every(term => searchText([categoryLabel(need.category, 'need'), need.description, need.city, need.region].join(' ')).includes(term)))
 
   useEffect(() => {
     const syncOnline = () => setOffline(!navigator.onLine)
@@ -206,13 +213,17 @@ export function HelpPage() {
 
   return (
     <div className="page help-page">
-      <section className="section help-page__intro">
-        <p className="help-page__eyebrow">Apoyo comunitario · Manabí</p>
+      <section className="section page-intro">
+        <span className="page-intro__icon"><HandHeart size={24} aria-hidden="true" /></span>
         <h1 className="section__title">Ayuda humanitaria</h1>
         <p className="section__subtitle">
           Publica necesidades urgentes u ofrece recursos a quienes ya reportaron un pedido.
         </p>
         <p className="help-page__intro-note">Consulta las fechas y confirma directamente la información logística antes de desplazarte.</p>
+        <div className="button-row">
+          <a className="button button--secondary" href="#solicitudes-de-ayuda"><Search size={17} aria-hidden="true" /> Buscar pedidos</a>
+          <Link className="button button--secondary" to="/ayuda?tipo=donation#puntos-de-ayuda"><PackageOpen size={17} aria-hidden="true" /> Ver acopios</Link>
+        </div>
       </section>
 
       <section className="section help-page__distribution" aria-labelledby="ayuda-distribucion">
@@ -336,13 +347,16 @@ export function HelpPage() {
               <label className="field__label" htmlFor="need-region">
                 Provincia
               </label>
-              <input
+              <select
                 id="need-region"
-                className="input"
+                className="select"
                 value={region}
                 onChange={(event) => setRegion(event.target.value)}
                 disabled={busy}
-              />
+              >
+                <option value="">Selecciona una provincia</option>
+                {provinces.map(({ name }) => <option key={name}>{name}</option>)}
+              </select>
             </div>
           </div>
 
@@ -454,8 +468,22 @@ export function HelpPage() {
           />
         ) : null}
 
+        <div className="map-toolbar" id="solicitudes-de-ayuda" role="search" aria-label="Buscar solicitudes de ayuda">
+          <label className="field">
+            <span className="field__label"><Search size={17} aria-hidden="true" /> Buscar insumo o comunidad</span>
+            <input className="input" type="search" value={needsSearch} onChange={event => setNeedsSearch(event.target.value)} placeholder="Agua, ropa o comunidad" />
+          </label>
+          <label className="field">
+            <span className="field__label"><MapPin size={17} aria-hidden="true" /> Provincia de la solicitud</span>
+            <select className="select" value={needsProvince} onChange={event => setNeedsProvince(event.target.value)}>
+              <option value="">Todas las provincias</option>
+              {provinces.map(({ name }) => <option key={name}>{name}</option>)}
+            </select>
+          </label>
+        </div>
+        {(needsProvince || needsSearch) && <p role="status">{visibleNeeds.length} solicitudes coinciden con la búsqueda.</p>}
         <div className="stack" role="list">
-          {needs.map((need) => {
+          {visibleNeeds.map((need) => {
             const remaining = Math.max(0, Number((need.quantity - need.committed_quantity).toFixed(2)))
             const ownRequest = need.user_id === userId
             const requestOffers = offers.filter((offer) => offer.request_id === need.id)

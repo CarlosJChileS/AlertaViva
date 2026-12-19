@@ -88,11 +88,11 @@ export function HomePage() {
     <div className="page home-page">
       <section className="home-hero" aria-labelledby="home-brand">
         <div className="home-hero__content">
-          <p className="home-hero__location"><MapPin size={16} aria-hidden="true" /> Manabí, Ecuador</p>
-          <h1 id="home-brand">Inundaciones en Manabí</h1>
-          <p>Ubica refugios, revisa vías afectadas y encuentra cómo ayudar a las comunidades.</p>
+          <p className="home-hero__location"><MapPin size={16} aria-hidden="true" /> Ecuador</p>
+          <h1 id="home-brand">Inundaciones y emergencias en Ecuador</h1>
+          <p>Busca alertas por provincia, ubica refugios y consulta qué ayuda necesita cada comunidad.</p>
           <div className="button-row home-hero__actions">
-            <Link className="button home-hero__primary" to="/mapa">Explorar el mapa <ArrowRight size={17} aria-hidden="true" /></Link>
+            <Link className="button home-hero__primary" to="/mapa?provincia=ecuador">Explorar Ecuador <ArrowRight size={17} aria-hidden="true" /></Link>
             <Link className="button button--secondary" to="/reportar">Reportar una afectación</Link>
           </div>
         </div>

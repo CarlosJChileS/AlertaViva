@@ -7,9 +7,11 @@
 - **Inundaciones del 18–19 de diciembre:** noticias y marcadores con fuentes, actualización de alojamientos de Manta, San Vicente, Sucre y Montecristi, y acopio documentado en Los Esteros.
 - **Inicio de emergencias:** mapa de Manabí, accesos directos a refugios, necesidades y acopios, y últimas actualizaciones. El directorio distingue refugios documentados de los avisos comunitarios por confirmar.
 - **Iglesias de Manta:** revisión pública del 19 de diciembre. Recepción e insumos de las tres iglesias pendientes de confirmar. El directorio enlaza los albergues documentados de Urbirríos y Réplica Manta.
+- **Cobertura nacional:** selector de 24 provincias, pronósticos por ciudad de referencia, filtros de noticias y reportes, y candidatos de todo Ecuador para revisión editorial. El directorio incluye alojamientos documentados de Manabí, Los Ríos y Loja.
+- **Actualización y PWA:** reconexión y consulta horaria de fuentes y datos cuando la app está abierta, alertas INAMHI cada cinco minutos y escaneo RSS cada 30 minutos. La app indica la fecha de la última consulta disponible sin conexión.
 - **Coordinación en el mapa:** las solicitudes con insumos identificados muestran centros de acopio compatibles según su convocatoria y cobertura territorial, con enlaces a las fichas de cada centro.
 - **Seguimiento territorial:** fichas por comunidad con necesidades y asistencia documentada, y capa de concentración de reportes en Inicio y Mapa.
 - **Accesos difíciles:** el selector prioriza sectores con aislamiento o acceso difícil reportado, con fuentes por comunidad y coincidencias de acopio por insumo.
-- **Noticias:** `news-scan` consulta fuentes RSS cada 30 minutos y guarda candidatos deduplicados en `alertaviva_private.news_scan_inbox` para revisión editorial.
+- **Noticias:** `news-scan` consulta fuentes RSS cada 30 minutos, cuenta con un respaldo para los canales oficiales de la SNGR y guarda candidatos nacionales deduplicados en `alertaviva_private.news_scan_inbox` para revisión editorial.
 - **Edición de noticias:** Gestión permite a moderadores y administradores del entorno público revisar candidatos y publicar registros geolocalizados. Noticias también está en la navegación móvil y en los accesos de la PWA.
 - **Entrega:** [Vercel](https://alertaviva.vercel.app) publica automáticamente desde `main`. Pendiente configurar SMTP para el registro público.

@@ -34,6 +34,7 @@ export function usePendingAid() {
             title: `${categoryLabel(need.category, 'need')} · ${location}${need.is_demo ? ' (demostración)' : ''}`,
             summary: `Solicitud comunitaria de ${quantityFormat.format(need.quantity)} ${need.unit}. ${progress}`,
             canton: location,
+            province: need.region ?? '',
             latitude: need.latitude,
             longitude: need.longitude,
             eventDate: need.created_at,

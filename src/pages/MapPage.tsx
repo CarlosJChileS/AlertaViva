@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
+import { Crosshair, HandHeart, Layers3, MapPin, Search } from 'lucide-react'
 import {
   confirmReport,
   getSession,
@@ -13,7 +14,7 @@ import {
   type ReportStatus,
 } from '@/lib/alertaviva'
 import { ReportList } from '@/components/reports/ReportList'
-import { ReportMap } from '@/components/reports/ReportMap'
+import { ProvinceMapFocus, ReportMap } from '@/components/reports/ReportMap'
 import { MapIncidentFocus } from '@/components/reports/MapIncidentFocus'
 import { AidConnectionsLayer } from '@/components/reports/AidConnectionsLayer'
 import { AidSituation } from '@/components/reports/AidSituation'
@@ -29,6 +30,7 @@ import type { ManabiNewsCategory } from '@/integrations/news/manabi'
 import { manabiContext, manabiPress } from '@/integrations/manabiCatalog'
 import { usePublishedNews } from '@/integrations/news/usePublishedNews'
 import { aidSupplyLabels, findAidConnections } from '@/integrations/official/aidConnections'
+import { provinces, searchText } from '@/integrations/ecuador'
 import '@/styles/map-panel.css'
 
 const zoneMessages: Record<ZoneStatus, string> = {
@@ -43,6 +45,14 @@ const zoneMessages: Record<ZoneStatus, string> = {
 export function MapPage() {
   const published = usePublishedNews()
   const [params, setParams] = useSearchParams()
+  const regionFilter = params.get('provincia') ?? ''
+  const province = provinces.find(({ name }) => name === regionFilter)
+  const requestedArea = regionFilter === 'ecuador' ? 'ecuador' : province
+  const provinceFocus = params.has('incidente') || params.has('ayuda') || params.has('red') ? undefined : requestedArea
+  const [mapSearch, setMapSearch] = useState('')
+  const terms = searchText(mapSearch).split(/\s+/).filter(Boolean)
+  const matchesProvince = (value?: string | null) => !province || searchText(value ?? '') === searchText(province.name)
+  const matchesSearch = (value: string) => terms.every(term => searchText(value).includes(term))
   const [reports, setReports] = useState<Report[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -103,17 +113,18 @@ export function MapPage() {
     }
   }, [load])
 
-  const filtered = useMemo(() =>
-    reports.filter((report) => report.status !== 'rejected' && (!category || report.category === category) && (!status || report.status === status)),
-    [reports, category, status],
+  const filtered = reports.filter(report =>
+    report.status !== 'rejected' && (!category || report.category === category) && (!status || report.status === status) &&
+    matchesProvince(report.region) && matchesSearch([report.city, report.region, report.description, categoryLabel(report.category)].join(' ')),
   )
   const news = useMemo(() => [...manabiPress, ...published], [published])
-  const filteredNews = useMemo(() => news.filter((item) => !manabiCategory || item.category === manabiCategory), [manabiCategory, news])
-  const mapItems = useMemo(() => [
+  const filteredNews = news.filter(item => !manabiCategory || item.category === manabiCategory)
+  const mapItems = [
     ...(showManabi ? filteredNews : []),
     ...(showMonitoring ? manabiContext : []),
     ...(showRequests ? pendingAid : []),
-  ], [showManabi, filteredNews, showMonitoring, showRequests, pendingAid])
+  ].filter(item => item.id === params.get('incidente') ||
+    (matchesProvince(item.province ?? 'Manabí') && matchesSearch(`${item.canton} ${item.title} ${item.summary}`)))
   const needsToConnect = mapItems.filter(item => item.requestedSupplies?.length || item.needs?.length || item.aidReceived?.length)
   const focusedNeed = needsToConnect.find(item => item.id === params.get('red'))
   const connections = useMemo(() => focusedNeed ? findAidConnections(focusedNeed) : [], [focusedNeed])
@@ -137,6 +148,8 @@ export function MapPage() {
   }
 
   function centerOnManabi() {
+    setParams({ provincia: 'Manabí' })
+    setMapSearch('')
     setManabiFocusRequest((request) => request + 1)
     scrollToMap()
   }
@@ -148,23 +161,44 @@ export function MapPage() {
 
   return (
     <div className="page map-panel">
-      <header className="map-panel__header">
+      <header className="map-panel__header page-intro">
         <div>
           <h1 className="section__title">Mapa de alertas</h1>
-          <p className="section__subtitle">Afectaciones y asistencia en Manabí. La ausencia de reportes no indica que una zona sea segura.</p>
+          <p className="section__subtitle">Explora las 24 provincias. Usa las capas para consultar afectaciones y ayuda documentada.</p>
         </div>
         <div className="button-row map-panel__actions">
           <button type="button" className="button button--secondary" disabled={mapItems.length === 0} onClick={centerOnManabi}>
-            Centrar en Manabí
+            <Crosshair size={17} aria-hidden="true" /> Centrar en Manabí
           </button>
-          <a className="button button--secondary map-panel__filters-link" href="#mapa-controles">Capas y filtros</a>
+          <a className="button button--secondary map-panel__filters-link" href="#mapa-controles"><Layers3 size={17} aria-hidden="true" /> Capas y filtros</a>
         </div>
       </header>
 
       {offline && <p className="field__hint" role="status">Sin conexión. Las imágenes del mapa pueden estar incompletas.</p>}
+      <div className="map-toolbar" role="search" aria-label="Buscar en el mapa">
+        <label className="field">
+          <span className="field__label"><MapPin size={17} aria-hidden="true" /> Provincia</span>
+          <select className="select" value={regionFilter} onChange={event => setParams(event.target.value ? { provincia: event.target.value } : {})}>
+            <option value="">Todos los datos · vista inicial de Manabí</option>
+            <option value="ecuador">Todo Ecuador</option>
+            {provinces.map(({ name }) => <option key={name}>{name}</option>)}
+          </select>
+        </label>
+        <label className="field">
+          <span className="field__label"><Search size={17} aria-hidden="true" /> Buscar en el mapa</span>
+          <input className="input" type="search" value={mapSearch} onChange={event => setMapSearch(event.target.value)} placeholder="Cantón, río, vía o afectación" />
+        </label>
+        {(province || mapSearch) && <p className="field__hint" role="status">{mapItems.length + filtered.length} resultados de incidentes y solicitudes. Los refugios y acopios tienen su propia capa.</p>}
+        {mapSearch && mapItems.length > 0 && <ul className="map-toolbar__results" aria-label="Resultados en el mapa">
+          {mapItems.slice(0, 6).map(item => <li key={item.id}>
+            <Link to={`/mapa?${new URLSearchParams({ ...(province ? { provincia: province.name } : {}), incidente: item.id })}`}
+              onClick={scrollToMap}><MapPin size={15} aria-hidden="true" /> {item.title}</Link>
+          </li>)}
+        </ul>}
+      </div>
       <div className="map-panel__aid-select">
         <label className="field">
-          <span className="field__label">Conectar comunidad con centros de acopio</span>
+          <span className="field__label"><HandHeart size={17} aria-hidden="true" /> Conectar comunidad con centros de acopio</span>
           <select className="select" value={focusedNeed?.id ?? ''} onChange={event => {
             const id = event.target.value
             setParams(id ? { red: id } : {})
@@ -186,11 +220,12 @@ export function MapPage() {
         <div className="map-panel__view">
           <div className="map-anchor" tabIndex={-1} ref={mapAnchor}>
             <ReportMap reports={filtered}>
+              <ProvinceMapFocus province={provinceFocus} />
               {showZones && <FloodZonesLayer onStatus={setZoneStatus} />}
               {showHeat && <IncidentHeatLayer items={mapItems} reports={filtered} />}
               <ManabiNewsLayer items={mapItems} focusRequest={manabiFocusRequest} selectedId={params.get('incidente')} />
               <MapIncidentFocus items={mapItems} />
-              {showAid && <ManabiAidLayer followLink />}
+              {showAid && <ManabiAidLayer followLink province={province?.name} />}
               {showAid && focusedNeed && <AidConnectionsLayer need={focusedNeed} connections={connections} focus={!params.has('ayuda')} />}
             </ReportMap>
           </div>
@@ -264,7 +299,7 @@ export function MapPage() {
                 setShowManabi(event.target.checked)
                 setManabiFocusRequest(0)
               }} />
-              Noticias de Manabí
+              Noticias verificadas
             </label>
             <label>
               <input type="checkbox" checked={showMonitoring} onChange={event => setShowMonitoring(event.target.checked)} />
@@ -281,7 +316,7 @@ export function MapPage() {
             </label>
             <label>
               <input type="checkbox" checked={showAid} onChange={event => setShowAid(event.target.checked)} />
-              Puntos de ayuda en Manabí
+              Refugios y centros de acopio
             </label>
             <label>
               <input type="checkbox" checked={showRequests} onChange={event => setShowRequests(event.target.checked)} />
@@ -294,7 +329,7 @@ export function MapPage() {
           </p>}
           {showManabi && (
             <label className="field">
-              <span className="field__label">Filtrar noticias de Manabí</span>
+              <span className="field__label">Filtrar noticias por tema</span>
               <select className="select" value={manabiCategory} onChange={(event) => setManabiCategory(event.target.value as ManabiNewsCategory | '')}>
                 <option value="">Todos los incidentes de prensa</option>
                 {Array.from(new Set(news.map(item => item.category))).map((value) => (

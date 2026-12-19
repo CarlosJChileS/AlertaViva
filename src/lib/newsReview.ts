@@ -11,7 +11,7 @@ export type NewsCandidate = {
 }
 
 type ReviewDetails = { summary: string; category: ManabiNewsCategory; canton: string; latitude: number; longitude: number }
-type PublishedNews = ReviewDetails & Pick<NewsCandidate, 'canonical_url' | 'source' | 'title' | 'published_at'>
+type PublishedNews = ReviewDetails & Pick<NewsCandidate, 'canonical_url' | 'source' | 'title' | 'published_at'> & { province: string }
 
 const sourceNames: Readonly<Record<string, string>> = {
   'prefectura-manabi': 'Prefectura de Manabí',
@@ -40,15 +40,15 @@ export async function reviewNewsCandidate(url: string, action: 'publish' | 'dism
   })
   if (!error) return
   if (error.code === '42501') throw new Error('Tu cuenta no puede revisar noticias.')
-  if (error.code === '22023' || error.code === '23514') throw new Error('Revisa la categoría, la descripción y la ubicación en Manabí.')
+  if (error.code === '22023' || error.code === '23514') throw new Error('Revisa la categoría, la descripción y la ubicación en Ecuador.')
   throw new Error('No se pudo guardar la decisión. Actualiza la bandeja e inténtalo de nuevo.')
 }
 
-export async function listPublishedNews(): Promise<ManabiNewsItem[]> {
+export async function listPublishedNews(signal: AbortSignal): Promise<ManabiNewsItem[]> {
   if (!supabase) return []
   const { data, error } = await supabase.from('published_news')
-    .select('canonical_url,source,title,published_at,summary,category,canton,latitude,longitude')
-    .order('published_at', { ascending: false }).limit(200).returns<PublishedNews[]>()
+    .select('canonical_url,source,title,published_at,summary,category,canton,latitude,longitude,province')
+    .order('published_at', { ascending: false }).limit(200).abortSignal(signal).returns<PublishedNews[]>()
   if (error) throw new Error('No se pudieron cargar las noticias verificadas.')
   return (data ?? []).map(row => ({
     id: `publicada-${row.canonical_url}`,
@@ -56,6 +56,7 @@ export async function listPublishedNews(): Promise<ManabiNewsItem[]> {
     summary: row.summary,
     category: row.category,
     canton: row.canton,
+    province: row.province ?? 'Manabí',
     latitude: row.latitude,
     longitude: row.longitude,
     eventDate: '',

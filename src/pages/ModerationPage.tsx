@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { ClipboardCheck } from 'lucide-react'
 import {
   getProfile,
   getSession,
@@ -136,7 +137,8 @@ export function ModerationPage() {
 
   return (
     <div className="page">
-      <section className="section">
+      <section className="section page-intro">
+        <span className="page-intro__icon"><ClipboardCheck size={24} aria-hidden="true" /></span>
         <h1 className="section__title">Gestión de reportes</h1>
         <p className="section__subtitle">
           {profile?.role === 'admin' ? 'Administración' : 'Moderación'} · Revisa alertas y su evolución.

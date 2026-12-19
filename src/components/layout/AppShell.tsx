@@ -11,6 +11,7 @@ import {
   Waves,
 } from 'lucide-react'
 import { StatePanel } from '@/components/ui/StatePanel'
+import { InstallButton } from './InstallButton'
 import '@/styles/news.css'
 
 const links = [
@@ -69,6 +70,7 @@ export function AppShell({ online, canModerate, demoSession }: AppShellProps) {
           <span className="app-brand__tag">Ecuador</span>
         </NavLink>
         <div className="header-actions">
+          <InstallButton compact />
           <NavLink className="header-news-link" to="/noticias">
             <Newspaper size={16} aria-hidden="true" />
             Noticias

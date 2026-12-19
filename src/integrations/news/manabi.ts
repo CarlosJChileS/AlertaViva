@@ -9,6 +9,7 @@ export type ManabiNewsItem = {
   summary: string
   category: ManabiNewsCategory
   canton: string
+  province?: string
   latitude: number
   longitude: number
   eventDate: string

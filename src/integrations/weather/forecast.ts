@@ -39,7 +39,11 @@ export async function fetchForecast(latitude: number, longitude: number, timeZon
         if (!response.ok) throw new Error('Open-Meteo no está disponible.')
         return await response.json() as ForecastResponse
       })
-      if (!Array.isArray(daily?.time) || !Number.isFinite(current?.temperature_2m)) {
+      if (typeof current?.time !== 'string' || !Number.isFinite(current.temperature_2m) ||
+        !Array.isArray(daily?.time) || !daily.time.length ||
+        !daily.time.every(date => typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date)) ||
+        ![daily.temperature_2m_min, daily.temperature_2m_max, daily.precipitation_sum, daily.precipitation_probability_max]
+          .every(values => Array.isArray(values) && values.length === daily.time.length)) {
         throw new Error('Open-Meteo devolvió datos incompletos.')
       }
       return {
