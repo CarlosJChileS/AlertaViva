@@ -30,6 +30,17 @@ export function RainfallSummary({ state, province }: { state: ReturnType<typeof 
     {data?.kind === 'stations' && data.saved && <p className="field__hint" role="status">Las fuentes no respondieron. Se muestran mediciones guardadas del INAMHI.</p>}
     {data?.kind === 'cz4' && <p>Los círculos morados agrupan registros de CZ4 de los últimos siete días.</p>}
     {data && <p className="field__hint">{points.length} ubicaciones con datos{province ? ` en ${province}` : ''}.{data.partial ? ' La fuente devolvió datos parciales.' : ''}</p>}
+    {points.length > 0 && <details>
+      <summary>Ver lecturas por ubicación</summary>
+      <ul>
+        {points.map(point => <li key={point.code}>
+          {'millimeters' in point
+            ? `${point.canton} (${point.code}) · ${rainAmount.format(point.millimeters)} mm`
+            : `${point.province} (${point.code}) · ${point.count} registros`}
+          {' · '}{observationDay.format(new Date(point.date))}
+        </li>)}
+      </ul>
+    </details>}
     <SourceStatus status={status} checkedAt={data?.checkedAt} retry={retry} />
     <a className="field__hint" href={data?.kind === 'stations' ? stationSource : rainfallUrl} target="_blank" rel="noreferrer">
       {data?.kind === 'stations' ? 'Visor de estaciones del INAMHI' : 'Fuente Gestión de Riesgos de Ecuador'}

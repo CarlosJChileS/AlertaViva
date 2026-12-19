@@ -376,6 +376,8 @@ test('national map shows official flood susceptibility and refreshes the rainfal
   await expect(rainfall).toHaveCount(1)
   await page.clock.fastForward(60 * 60_000)
   await expect.poll(() => calls).toBe(2)
+  await monitoring.getByText('Ver lecturas por ubicación').click()
+  await expect(monitoring.getByText(/Chone \(M0162\) · 8 mm/)).toBeVisible()
   await rainfall.click({ force: true })
   await expect(page.getByText('8 mm de lluvia diaria medida')).toBeVisible()
   await page.getByRole('checkbox', { name: 'Monitoreo de lluvias CZ4 e INAMHI' }).uncheck()
