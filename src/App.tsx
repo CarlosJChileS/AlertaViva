@@ -4,6 +4,7 @@ import type { Session } from '@supabase/supabase-js'
 import { getProfile, getSession, isDemoSession, onAuthChange } from '@/lib/alertaviva'
 import { AppShell } from '@/components/layout/AppShell'
 import { registerAlertaVivaSW } from '@/pwa/register'
+import { FollowUpProvider } from '@/integrations/news/FollowUpProvider'
 import '@/styles/app.css'
 
 const HomePage = lazy(() => import('@/pages/HomePage').then((module) => ({ default: module.HomePage })))
@@ -75,7 +76,7 @@ export default function App() {
   }, [])
 
   return (
-    <Routes>
+    <FollowUpProvider><Routes>
       <Route element={<AppShell online={online} canModerate={canModerate} demoSession={demoSession} />}>
         <Route index element={<HomePage key={sessionIdentity} />} />
         <Route path="mapa" element={<MapPage key={sessionIdentity} />} />
@@ -91,6 +92,6 @@ export default function App() {
         <Route path="gestion" element={<ModerationPage key={sessionIdentity} />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
-    </Routes>
+    </Routes></FollowUpProvider>
   )
 }

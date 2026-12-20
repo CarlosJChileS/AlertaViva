@@ -25,6 +25,7 @@ const localPlace = /\b(manabi|portoviejo|manta|chone|pedernales|santa ana|montec
 const nationalPlace = /\b(ecuador|azuay|cuenca|bolivar|guaranda|canar|azogues|carchi|tulcan|chimborazo|riobamba|cotopaxi|latacunga|el oro|machala|esmeraldas|galapagos|guayas|guayaquil|imbabura|ibarra|loja|los rios|babahoyo|morona santiago|macas|napo|tena|orellana|pastaza|puyo|pichincha|quito|santa elena|santo domingo|sucumbios|nueva loja|tungurahua|ambato|zamora chinchipe)\b/
 const relevantImpact = /\b(lluvia\w*|aguacero\w*|precipitacion\w*|inund\w*|desbord\w*|deslave\w*|deslizamiento\w*|aluvion\w*|socav\w*|invierno|fenomeno de el nino|oleaje|aguaje|tsunamis?|sismos?|terremotos?|temblores?|vendaval\w*|tormenta\w* electric\w*|incendios? forestales?|incendio forestal|erupcion(?:es)? volcanica\w*|caida de ceniza|lahares?|sequia\w*|vias? (cerrada\w*|bloqueada\w*)|cierres? viales?|albergue\w*|acopio|asistencia humanitaria|cortes? (de )?(agua|luz|electricidad))\b/
 const maxFeedBytes = 1024 * 1024
+const recoveryUpdate = /\b(reaperturas?|reabri\w*|restableci\w*|rehabilita\w*|paso parcial|retiro de (escombros|palizada)|limpieza de (vias|barrios|viviendas)|entrega de (kits|ayuda humanitaria))\b/
 const encoder = new TextEncoder()
 const parser = new XMLParser({ parseTagValue: false, processEntities: false })
 const entities: Record<string, string> = { amp: '&', quot: '"', apos: "'", nbsp: ' ', lt: '<', gt: '>', '#39': "'", '#8217': '’', '#038': '&' }
@@ -98,7 +99,7 @@ async function scanFeed(feed: Feed, now: number): Promise<Candidate[]> {
     if (!url || !title) continue
     const text = `${title} ${plainText(item.description).slice(0, 1800)} ${plainText(item.category)}`
       .normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
-    if ((localPlace.test(text) || nationalPlace.test(text)) && relevantImpact.test(text)) {
+    if ((localPlace.test(text) || nationalPlace.test(text)) && (relevantImpact.test(text) || recoveryUpdate.test(text))) {
       candidates.push({ source: feed.source, title, canonical_url: url, published_at: new Date(date).toISOString() })
     }
   }

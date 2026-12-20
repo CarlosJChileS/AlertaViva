@@ -13,7 +13,8 @@ import { isAidNews } from '@/integrations/news/aidNews'
 import { NearbyNewsMap } from '@/components/reports/NearbyNewsMap'
 import { useDeviceLocation } from '@/integrations/useDeviceLocation'
 import { NewsFollowUp } from '@/components/reports/NewsFollowUp'
-import { followUpLabels, getNewsFollowUp } from '@/integrations/news/followUp'
+import { followUpLabels } from '@/integrations/news/followUp'
+import { useNewsFollowUps } from '@/integrations/news/FollowUpProvider'
 
 type NewsEntry = ManabiNewsItem | ProvincialBrief
 type NewsResult = { item: NewsEntry; distance?: number }
@@ -113,6 +114,7 @@ function NewsResults({ items, today }: { items: NewsResult[]; today: string }) {
 }
 
 export function NewsPage() {
+  const { lookup } = useNewsFollowUps()
   const [params, setParams] = useSearchParams()
   const aidOnly = params.get('tema') === 'ayuda'
   const published = usePublishedNews()
@@ -139,7 +141,7 @@ export function NewsPage() {
   const cutoff = Date.now() - 7 * 24 * 60 * 60 * 1000
   const terms = searchText(search).split(/\s+/).filter(Boolean)
   const filtered = scopedItems.filter(item => (!category || item.category === category) &&
-    (!followUpStatus || (getNewsFollowUp(item.id)?.status ?? 'unknown') === followUpStatus) &&
+    (!followUpStatus || (lookup(item.id)?.status ?? 'unknown') === followUpStatus) &&
     (!province || (item.province ?? 'Manabí') === province) &&
     (!recent || dateTime(item.publishedAt).getTime() >= cutoff) &&
     terms.every(term => searchText(`${item.title} ${item.canton} ${item.province ?? 'Manabí'} ${item.summary}`).includes(term)))

@@ -5,6 +5,7 @@ import type { ManabiNewsCategory } from '@/integrations/news/manabi'
 import { islandBounds, mainlandBounds, provinces } from '@/integrations/ecuador'
 import { subscribeToRefresh } from '@/integrations/refresh'
 import { scannedOfficialSources } from '@/integrations/official/sources'
+import { NewsFollowUpEditor } from './NewsFollowUpEditor'
 import '@/styles/news-review.css'
 
 type ReviewAction = Parameters<typeof reviewNewsCandidate>[1]
@@ -286,6 +287,7 @@ export function NewsReviewPanel({ offline }: { offline: boolean }) {
       {notice && <p className="field__hint" role="status">{notice}</p>}
       {demo === false && (!loading || items.length > 0) && (
         <>
+          {!offline && !loadError && <NewsFollowUpEditor candidates={items.filter(item => item.status !== 'dismissed')} />}
           <label className="field news-review__filter">
             <span className="field__label">Estado editorial</span>
             <select className="select" value={status} onChange={(event) => setStatus(event.target.value as NewsCandidate['status'] | '')}>
