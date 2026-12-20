@@ -5,6 +5,14 @@ const feeds = [
   { source: 'sngr', url: 'https://www.gestionderiesgos.gob.ec/category/noticias/feed/', fallback: 'https://alertaviva.vercel.app/api/sngr-feed', domain: 'gestionderiesgos.gob.ec' },
   { source: 'el-diario', url: 'https://www.eldiario.ec/rss/global.xml', domain: 'eldiario.ec' },
   { source: 'manabi-noticias', url: 'https://manabinoticias.com/feed/', domain: 'manabinoticias.com' },
+  { source: 'ecu911', url: 'https://www.ecu911.gob.ec/feed/', domain: 'ecu911.gob.ec' },
+  { source: 'mit', url: 'https://www.mit.gob.ec/feed/', domain: 'mit.gob.ec' },
+  { source: 'msp', url: 'https://www.salud.gob.ec/feed/', domain: 'salud.gob.ec' },
+  { source: 'mdh', url: 'https://www.desarrollohumano.gob.ec/feed/', domain: 'desarrollohumano.gob.ec' },
+  { source: 'cnel', url: 'https://www.cnelep.gob.ec/feed/', domain: 'cnelep.gob.ec' },
+  { source: 'inamhi', url: 'https://www.inamhi.gob.ec/feed/', domain: 'inamhi.gob.ec' },
+  { source: 'gad-manta', url: 'https://manta.gob.ec/feed/', domain: 'manta.gob.ec' },
+  { source: 'gad-guayaquil', url: 'https://guayaquil.gob.ec/feed/', domain: 'guayaquil.gob.ec' },
 ] as const
 
 type Feed = typeof feeds[number]
@@ -138,16 +146,17 @@ Deno.serve(async (request) => {
   if (feedsRead === 0) return Response.json({ error: 'feeds unavailable', unavailableSources }, { status: 502 })
 
   let inserted = 0
-  if (candidates.size > 0) {
+  const items = [...candidates.values()]
+  for (let offset = 0; offset < items.length; offset += 200) {
     try {
       const response = await fetch(`${projectUrl}/rest/v1/rpc/ingest_news_scan`, {
         method: 'POST',
         signal: AbortSignal.timeout(8000),
         headers: { apikey: serviceRole, authorization: `Bearer ${serviceRole}`, 'content-type': 'application/json' },
-        body: JSON.stringify({ p_items: [...candidates.values()] }),
+        body: JSON.stringify({ p_items: items.slice(offset, offset + 200) }),
       })
       if (!response.ok) throw new Error('ingestion failed')
-      inserted = await response.json()
+      inserted += await response.json() as number
     } catch {
       console.error('News inbox write failed')
       return Response.json({ error: 'inbox unavailable' }, { status: 502 })

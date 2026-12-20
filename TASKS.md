@@ -22,5 +22,6 @@
 - **Noticias:** `news-scan` consulta fuentes RSS cada 30 minutos, cuenta con un respaldo para los canales oficiales de la SNGR y guarda candidatos nacionales deduplicados en `alertaviva_private.news_scan_inbox` para revisión editorial.
 - **Edición de noticias:** Gestión permite a moderadores y administradores del entorno público revisar candidatos y publicar registros geolocalizados. Noticias también está en la navegación móvil y en los accesos de la PWA.
 - **Publicación de noticias:** los cambios editoriales en noticias públicas invalidan la consulta mediante Supabase Realtime.
+- **Fuentes oficiales:** el directorio en `/fuentes-oficiales` reúne portales nacionales y municipales. El escáner RSS incorpora ECU 911, MIT, Salud, Desarrollo Humano, CNEL, INAMHI y los municipios de Manta y Guayaquil.
 - **Lectura de noticias:** las publicaciones filtradas se muestran en bloques de 12. Los balances provinciales enlazan a su fuente y al mapa de la provincia.
 - **Entrega:** [Vercel](https://alertaviva.vercel.app) publica automáticamente desde `main`. Pendiente configurar SMTP para el registro público.

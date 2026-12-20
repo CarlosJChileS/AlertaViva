@@ -53,6 +53,7 @@ export function RiskReportsPage() {
         <div className="public-guide__links">
           <a className="button button--primary" href={`${agency}/informes-de-situacion-actual-por-eventos-adversos-ecuador/`} target="_blank" rel="noreferrer">Abrir el archivo oficial 2016–2026</a>
           <Link className="button button--secondary" to="/mapa?provincia=ecuador">Ver mapa de Ecuador</Link>
+          <Link className="button button--secondary" to="/fuentes-oficiales">Más fuentes oficiales</Link>
         </div>
       </header>
       <section aria-labelledby="report-search">

@@ -4,6 +4,7 @@ import { listNewsReview, reviewNewsCandidate, type NewsCandidate } from '@/lib/n
 import type { ManabiNewsCategory } from '@/integrations/news/manabi'
 import { islandBounds, mainlandBounds, provinces } from '@/integrations/ecuador'
 import { subscribeToRefresh } from '@/integrations/refresh'
+import { scannedOfficialSources } from '@/integrations/official/sources'
 import '@/styles/news-review.css'
 
 type ReviewAction = Parameters<typeof reviewNewsCandidate>[1]
@@ -26,8 +27,7 @@ const statuses: Record<NewsCandidate['status'], string> = {
   pending: 'Pendiente', published: 'Publicada', dismissed: 'Descartada',
 }
 const sourceNames: Readonly<Record<string, string>> = {
-  'prefectura-manabi': 'Prefectura de Manabí',
-  sngr: 'Secretaría Nacional de Gestión de Riesgos',
+  ...Object.fromEntries(Object.entries(scannedOfficialSources).map(([id, [name]]) => [id, name])),
   'el-diario': 'El Diario',
   'manabi-noticias': 'Manabí Noticias',
 }
