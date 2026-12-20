@@ -469,7 +469,7 @@ export const manabiNews: readonly ManabiNewsItem[] = [
     id: 'e15-ayampe-la-rinconada-closure-2026-12-08',
     title: 'E15 en Ayampe–La Rinconada: novedades viales',
     summary:
-      'ECU 911 reportó un cierre a las 06:38 del 10 de diciembre. A las 11:20, el MIT informó que retiró palizada en Ayampe para restablecer la conectividad. La actualización describe trabajos en el sector y no acredita el paso en todo el corredor. Punto aproximado en Ayampe; confirma el último estado vial antes de viajar.',
+      'ECU 911 reportó un cierre a las 06:38 del 10 de diciembre en la vía E15. El marcador ubica el sector Ayampe de forma aproximada.',
     category: 'road',
     canton: 'Puerto López',
     // The official directory locates the Ayampe community facility; it is a locality reference, not the collapse point.

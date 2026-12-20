@@ -12,6 +12,8 @@ import { provincialBriefs, type ProvincialBrief } from '@/integrations/news/prov
 import { isAidNews } from '@/integrations/news/aidNews'
 import { NearbyNewsMap } from '@/components/reports/NearbyNewsMap'
 import { useDeviceLocation } from '@/integrations/useDeviceLocation'
+import { NewsFollowUp } from '@/components/reports/NewsFollowUp'
+import { followUpLabels, getNewsFollowUp } from '@/integrations/news/followUp'
 
 type NewsEntry = ManabiNewsItem | ProvincialBrief
 type NewsResult = { item: NewsEntry; distance?: number }
@@ -64,6 +66,7 @@ function NewsCard({ item, today, distance }: { item: NewsEntry; today: string; d
       <p className="field__hint news-feed-place"><MapPin size={14} aria-hidden="true" />{canton}{item.province && ` · ${item.province}`} · Publicado el <time dateTime={publishedAt}>{localDate.format(dateTime(publishedAt))}</time></p>
       {distance !== undefined && <p className="news-feed-distance">{distance < 0.1 ? 'A menos de 100 m' : `A ${distanceFormat.format(distance)} km en línea recta`}</p>}
       <p className="panel__body">{summary}</p>
+      <NewsFollowUp id={item.id} />
       {'latitude' in item && <AidSituation item={item} />}
       {eventDate && <p className="field__hint">Hecho reportado el <time dateTime={eventDate}>{localDate.format(dateTime(eventDate))}</time></p>}
       {relevanceThrough && today > relevanceThrough && <p className="field__hint">Estado actual pendiente de revisión.</p>}
@@ -121,6 +124,7 @@ export function NewsPage() {
     .sort((left, right) => categoryLabels[left].localeCompare(categoryLabels[right], 'es'))
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState<ManabiNewsCategory | ''>('')
+  const [followUpStatus, setFollowUpStatus] = useState('')
   const requestedProvince = params.get('provincia')
   const province = provinces.find(({ name }) => name === requestedProvince)?.name ?? ''
   function setProvince(value: string) {
@@ -135,6 +139,7 @@ export function NewsPage() {
   const cutoff = Date.now() - 7 * 24 * 60 * 60 * 1000
   const terms = searchText(search).split(/\s+/).filter(Boolean)
   const filtered = scopedItems.filter(item => (!category || item.category === category) &&
+    (!followUpStatus || (getNewsFollowUp(item.id)?.status ?? 'unknown') === followUpStatus) &&
     (!province || (item.province ?? 'Manabí') === province) &&
     (!recent || dateTime(item.publishedAt).getTime() >= cutoff) &&
     terms.every(term => searchText(`${item.title} ${item.canton} ${item.province ?? 'Manabí'} ${item.summary}`).includes(term)))
@@ -203,19 +208,27 @@ export function NewsPage() {
             {provinces.map(({ name }) => <option key={name}>{name}</option>)}
           </select>
         </label>
+        <label className="field">
+          <span className="field__label">Estado de seguimiento</span>
+          <select className="select" value={followUpStatus} onChange={event => setFollowUpStatus(event.target.value)}>
+            <option value="">Todos los estados</option>
+            {Object.entries(followUpLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          </select>
+        </label>
         <div className="button-row news-page__filter-actions">
           <button className="button button--secondary" type="button" aria-pressed={recent} onClick={() => setRecent(value => !value)}>
             <CalendarDays aria-hidden="true" size={17} /> Últimos 7 días
           </button>
-          {(search || category || province || recent) && <button type="button" className="button button--secondary" onClick={() => {
+          {(search || category || province || recent || followUpStatus) && <button type="button" className="button button--secondary" onClick={() => {
             setSearch('')
             setCategory('')
             setProvince('')
             setRecent(false)
+            setFollowUpStatus('')
           }}><X aria-hidden="true" size={17} /> Limpiar filtros</button>}
         </div>
       </div>
-      <NewsResults key={JSON.stringify([aidOnly, terms, category, province, recent, position])} items={results} today={today} />
+      <NewsResults key={JSON.stringify([aidOnly, terms, category, province, recent, followUpStatus, position])} items={results} today={today} />
     </div>
   )
 }

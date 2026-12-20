@@ -529,6 +529,18 @@
 .news-marker__symbol, .news-marker__ring { display: grid; place-items: center; inline-size: 100%; block-size: 100%; }
 .category-label svg,
 .news-source-tag svg { display: inline-block; vertical-align: middle; }
+
+.news-follow-up {
+  display: grid;
+  gap: .25rem;
+  border-inline-start: .2rem solid #64748b;
+  padding: .55rem .75rem;
+}
+
+.news-follow-up p { margin: 0; }
+.news-follow-up[data-status='resolved'] { border-inline-start-color: #047857; }
+.news-follow-up[data-status='partial'] { border-inline-start-color: #b45309; }
+.news-follow-up[data-status='responding'] { border-inline-start-color: #2563eb; }
 .citizen-map-marker { border-radius: 50%; }
 .news-marker__ring > span { display: grid; place-items: center; inline-size: 22px; block-size: 22px; border-radius: 50%; background: #142233; line-height: 1; }
 .news-marker--archive > span { filter: grayscale(0.62); }

@@ -6,6 +6,7 @@ import { FeatureGroup, Marker, Polyline, Popup, useMapEvents } from 'react-leafl
 import type { ManabiNewsCategory, ManabiNewsItem } from '@/integrations/news/manabi'
 import { SourceMedia } from '@/components/media/SourceMedia'
 import { AidSituation } from './AidSituation'
+import { NewsFollowUp } from './NewsFollowUp'
 import { Link } from 'react-router-dom'
 
 export const newsCategoryLabels: Record<ManabiNewsCategory, string> = {
@@ -147,6 +148,7 @@ function NewsDetails({ item, onShowGeometry }: { item: ManabiNewsItem; onShowGeo
       {item.reviewed && <p>Verificada por AlertaViva</p>}
       {onShowGeometry && <button type="button" className="button button--secondary" onClick={onShowGeometry}>Acercar al trazado</button>}
       <p>{item.summary}</p>
+      <NewsFollowUp id={item.id} />
       <AidSituation item={item} />
       {item.requestedSupplies?.length || item.needs?.length || item.aidReceived?.length ? (
         <Link to={`/mapa?red=${encodeURIComponent(item.id)}`}>Ver ficha de asistencia en el mapa</Link>
