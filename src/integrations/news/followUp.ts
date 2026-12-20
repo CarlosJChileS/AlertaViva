@@ -67,6 +67,12 @@ const followUps: Readonly<Partial<Record<string, FollowUp>>> = {
     pending: 'Confirmar el retiro del material, la reapertura del tramo y la disponibilidad actual de la alternativa.',
     source: { label: roadSources.mitAlcatraz.name, url: roadSources.mitAlcatraz.url },
   },
+  'san-vicente-chone-barquero-2026-12-19': {
+    status: 'partial', date: '2026-12-20',
+    action: 'El monitor vial de EcuadorAPI registró paso parcial para la vía San Vicente–Chone a las 00:21.',
+    pending: 'El registro corresponde al corredor. Falta confirmar si reabrió el punto de Barquero y qué trabajos se ejecutaron allí.',
+    source: { label: roadSources.roadMonitor.name, url: roadSources.roadMonitor.url },
+  },
   'puyango-proteccion-puente-2026-12-19': {
     status: 'responding',
     date: '2026-12-19',

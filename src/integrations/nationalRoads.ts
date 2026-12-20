@@ -23,6 +23,10 @@ export const roadSources = {
     name: 'MIT · Boletín 918, 18 dic.',
     url: 'https://www.mit.gob.ec/gobierno-nacional-despliega-acciones-en-territorio-ante-las-emergencias-por-las-lluvias/',
   },
+  roadMonitor: {
+    name: 'EcuadorAPI · reporte del 20 dic., 00:21',
+    url: 'https://www.ecuadorapi.com/estado-vias',
+  },
 } as const
 
 export const roadStatuses = { closed: 'Cierre reportado', partial: 'Paso parcial reportado', reopened: 'Circulación restablecida al corte' } as const
@@ -53,7 +57,7 @@ export const nationalRoads: readonly RoadNotice[] = [
   ['Manabí', 'Canoa – San Vicente', 'closed', 'Deslizamiento en el redondel de Briceño.', 'metro', undefined, 'canoa-san-vicente-briceno-cierre-2026-12-19'],
   ['Manabí', 'E15 · Puente Alcatraz', 'reopened', 'El MIT confirmó la circulación en el punto el 18 de diciembre. Continuaban los trabajos de recuperación. El cierre posterior en Briceño corresponde a otro punto del corredor.', 'mitAlcatraz', undefined, 'san-vicente-alcatraz-bridge-damage-2026-12-05'],
   ['Manabí', 'Machalilla – Ayampe – límite con Santa Elena', 'closed', 'Socavón en el corredor.', 'metro'],
-  ['Manabí', 'San Vicente – Chone', 'closed', 'Corte a la altura de Barquero.', 'metro', undefined, 'san-vicente-chone-barquero-2026-12-19'],
+  ['Manabí', 'San Vicente – Chone', 'partial', 'El monitor vial registró paso parcial en el corredor el 20 de diciembre. El corte anterior ubicaba un cierre en Barquero. Falta confirmar el paso y la reparación en ese punto exacto.', 'roadMonitor', undefined, 'san-vicente-chone-barquero-2026-12-19'],
   ['Manabí', 'T de Buenos Aires – Manta', 'closed', 'Deslizamiento cerca del puente El Duende.', 'metro'],
   ['Morona Santiago', 'Y de Patuca – Tiwintza', 'partial', 'El listado general señala paso parcial y especifica un cierre en Yuquianza por pérdida de calzada.', 'metro'],
   ['Pastaza', 'Baños – Puyo', 'partial', 'Restricción en el tramo Río Negro – Mera.', 'vistazo'],

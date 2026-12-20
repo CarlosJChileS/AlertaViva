@@ -28,7 +28,7 @@ export function RoadStatusPage() {
       </header>
       <section aria-labelledby="national-roads">
         <h2 id="national-roads">Buscar novedades viales en Ecuador</h2>
-        <p>Reportes del 17 al 19 de diciembre de 2026. Si un tramo no aparece, su estado puede ser desconocido. Consulta ECU 911 antes de salir.</p>
+        <p>Reportes del 17 al 20 de diciembre de 2026. Si un tramo no aparece, su estado puede ser desconocido. Consulta ECU 911 antes de salir.</p>
         <OfficialOperationsLinks kind="roads" />
         <div className="public-guide__links">
           <a href={roadSources.metro.url} target="_blank" rel="noreferrer">Reporte nacional · 19 de diciembre</a>
