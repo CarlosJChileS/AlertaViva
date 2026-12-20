@@ -11,6 +11,7 @@ const MapPage = lazy(() => import('@/pages/MapPage').then((module) => ({ default
 const NewsPage = lazy(() => import('@/pages/NewsPage').then((module) => ({ default: module.NewsPage })))
 const RoadStatusPage = lazy(() => import('@/pages/RoadStatusPage').then((module) => ({ default: module.RoadStatusPage })))
 const PreventionPage = lazy(() => import('@/pages/PreventionPage').then((module) => ({ default: module.PreventionPage })))
+const RiskReportsPage = lazy(() => import('@/pages/RiskReportsPage').then((module) => ({ default: module.RiskReportsPage })))
 const ReportPage = lazy(() => import('@/pages/ReportPage').then((module) => ({ default: module.ReportPage })))
 const HelpPage = lazy(() => import('@/pages/HelpPage').then((module) => ({ default: module.HelpPage })))
 const VolunteerPage = lazy(() => import('@/pages/VolunteerPage').then((module) => ({ default: module.VolunteerPage })))
@@ -80,6 +81,7 @@ export default function App() {
         <Route path="noticias" element={<NewsPage />} />
         <Route path="vias" element={<RoadStatusPage />} />
         <Route path="prevencion" element={<PreventionPage />} />
+        <Route path="informes" element={<RiskReportsPage />} />
         <Route path="reportar" element={<ReportPage key={sessionIdentity} />} />
         <Route path="ayuda" element={<HelpPage key={sessionIdentity} />} />
         <Route path="voluntariado" element={<VolunteerPage key={sessionIdentity} signedIn={sessionIdentity !== 'visitor'} />} />

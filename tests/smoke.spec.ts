@@ -1,5 +1,31 @@
 import { expect, test } from '@playwright/test'
 
+test('official reports can be searched by province and retain a source link', async ({ page }) => {
+  await page.route('**/api/risk-reports', route => route.fulfill({ status: 502, json: {} }))
+  await page.goto('/noticias')
+  await page.getByRole('link', { name: 'Informes oficiales de Gestión de Riesgos' }).click()
+  await expect(page.getByRole('heading', { name: 'Informes de Gestión de Riesgos' })).toBeVisible()
+  await page.getByRole('searchbox', { name: 'Provincia, cantón o número de informe' }).fill('San Vicente')
+  await expect(page.getByRole('link', { name: /^Abrir PDF:/ }).first()).toHaveAttribute('href', /^https:\/\/www\.gestionderiesgos\.gob\.ec\//)
+  await expect(page.getByRole('link', { name: 'Abrir el archivo oficial 2016–2026' })).toBeVisible()
+})
+
+test('the official report directory refreshes automatically after one hour', async ({ page }) => {
+  await page.clock.install()
+  let reads = 0
+  await page.route('**/api/risk-reports', route => {
+    reads += 1
+    return route.fulfill({ json: {
+      consultedOn: '2026-12-20', consultedAt: Date.now(), partial: false, series: [],
+      documents: [['lluvias', `SitRep de prueba ${reads}`, 'Manabí', 'https://www.gestionderiesgos.gob.ec/wp-content/uploads/2026/12/informe.pdf']],
+    } })
+  })
+  await page.goto('/informes')
+  await expect(page.getByRole('heading', { name: 'SitRep de prueba 1' })).toBeVisible()
+  await page.clock.fastForward(60 * 60 * 1000)
+  await expect(page.getByRole('heading', { name: 'SitRep de prueba 2' })).toBeVisible()
+})
+
 test('Manta sector map marks community needs and reported deliveries separately', async ({ page }) => {
   await page.goto('/ayuda')
   await page.getByRole('link', { name: 'Mapa de ayuda por sector en Manta' }).click()

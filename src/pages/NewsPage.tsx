@@ -151,6 +151,7 @@ export function NewsPage() {
       <section className="section page-intro">
         <span className="page-intro__icon"><Newspaper aria-hidden="true" size={24} /></span>
         <h1 className="section__title">{aidOnly ? 'Noticias de ayuda' : 'Noticias de Ecuador'}</h1>
+        <Link to="/informes">Informes oficiales de Gestión de Riesgos</Link>
         <p className="section__subtitle">{aidOnly ? 'Sigue las necesidades documentadas y las entregas de asistencia.' : 'Consulta alertas, afectaciones y ayuda por provincia o tipo de amenaza.'}</p>
         <div className="button-row">
           <button type="button" className="button button--secondary" aria-pressed={aidOnly} onClick={() => {

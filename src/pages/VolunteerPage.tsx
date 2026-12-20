@@ -5,6 +5,7 @@ import {
   volunteerCategories, type VolunteerGroup, type VolunteerGroupInput,
 } from '@/lib/alertaviva'
 import { provinces, searchText } from '@/integrations/ecuador'
+import { subscribeToRefresh } from '@/integrations/refresh'
 import './public-guides.css'
 
 const categories = Object.entries(volunteerCategories)
@@ -85,6 +86,8 @@ export function VolunteerPage({ signedIn }: { signedIn: boolean }) {
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [refresh, setRefresh] = useState(0)
+
+  useEffect(() => subscribeToRefresh(() => setRefresh(value => value + 1)), [])
 
   useEffect(() => {
     let active = true

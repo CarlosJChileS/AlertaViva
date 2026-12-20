@@ -21,6 +21,7 @@ export function PreventionPage() {
           <a className="button button--primary" href="tel:911">Emergencias · llamar al 911</a>
           <Link className="button button--secondary" to="/ayuda">Encontrar ayuda</Link>
           <Link className="button button--secondary" to="/vias">Consultar vías</Link>
+          <Link className="button button--secondary" to="/informes">Informes oficiales</Link>
         </div>
       </header>
       <section aria-labelledby="prepare-heading">
