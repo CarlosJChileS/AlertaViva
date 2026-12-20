@@ -1,4 +1,4 @@
-import { searchText, type Province } from '../ecuador'
+import type { Province } from '../ecuador'
 
 export const censusViewer = 'https://geo.cepal.org/censo-ecuador/'
 export const censusNationalSource = 'https://www.censoecuador.gob.ec/wp-content/uploads/2023/09/InfoNacionalDatos.pdf#page=1'
@@ -44,7 +44,3 @@ export const censusManabiCantons = [
 
 const numberFormat = new Intl.NumberFormat('es-EC', { useGrouping: 'always' })
 export const formatPopulation = (value: number) => numberFormat.format(value)
-
-export function manabiCantonPopulation(name: string) {
-  return censusManabiCantons.find(([canton]) => searchText(canton) === searchText(name))?.[1]
-}

@@ -17,6 +17,8 @@ import { DeviceLocationMarker } from '@/components/reports/DeviceLocationMarker'
 import { IncidentHeatLayer, IncidentHeatLegend } from '@/components/reports/IncidentHeatLayer'
 import { ManabiCategoryLegend, ManabiNewsIndex, ManabiNewsLayer } from '@/components/reports/ManabiNewsLayer'
 import { ManabiOutline } from '@/components/reports/ProvinceImpactLayer'
+import { manabiCantonArea, ManabiCantonsLayer } from '@/components/reports/ManabiCantonsLayer'
+import { CantonSelector, cantonNoticeCounts, ManabiCantonPanel } from '@/components/reports/ManabiCantonPanel'
 import { CityAidList, FocusedAidIndex, ManabiAidLayer } from '@/components/reports/ManabiAidPoints'
 import { StatePanel } from '@/components/ui/StatePanel'
 import '@/styles/home.css'
@@ -27,8 +29,8 @@ import { useDeviceLocation } from '@/integrations/useDeviceLocation'
 import { usePendingAid } from '@/components/reports/usePendingAid'
 import { provinces, searchText } from '@/integrations/ecuador'
 import { belongsToMapCity, buildMapCities, type MapCity } from '@/integrations/cityMap'
-import { censusManabiSource, censusProvincePopulation, formatPopulation, manabiCantonPopulation } from '@/integrations/official/population'
 import { provinceBoundarySource } from '@/integrations/official/provinceImpacts'
+import { matchesManabiCanton, type ManabiCantonName } from '@/integrations/official/manabiCantons'
 import { distanceFrom } from '@/integrations/aidDistance'
 
 const dateLabel = new Intl.DateTimeFormat('es-EC', { day: 'numeric', month: 'short', timeZone: 'America/Guayaquil' })
@@ -85,6 +87,7 @@ export function HomePage() {
   const [showHeat, setShowHeat] = useState(false)
   const [mapTopic, setMapTopic] = useState<MapTopic>('summary')
   const [cityKey, setCityKey] = useState('')
+  const [canton, setCanton] = useState<ManabiCantonName>()
   const [focusOnDevice, setFocusOnDevice] = useState(false)
   const cities = useMemo(() => buildMapCities([
     ...manabiAidPoints.map(point => ({ ...point, name: point.location, province: point.province ?? 'Manabí' })),
@@ -96,13 +99,15 @@ export function HomePage() {
   const showProvince = !city && !nearPosition
   const summaryOnly = mapTopic === 'summary'
   const aidVisible = mapTopic === 'all' || mapTopic === 'summary' || mapTopic === 'shelter' || mapTopic === 'donation'
-  const cantonPopulation = city?.province === 'Manabí' ? manabiCantonPopulation(city.name) : undefined
   const showHeatLayer = showHeat && !city && (mapTopic === 'all' || mapTopic === 'flood')
   const aidKind = mapTopic === 'shelter' || mapTopic === 'donation' ? mapTopic : undefined
-  const mapNotices = [...mapItems, ...pendingAid.items].filter(item => {
+  const notices = useMemo(() => [...mapItems, ...pendingAid.items], [mapItems, pendingAid.items])
+  const cantonCounts = useMemo(() => cantonNoticeCounts(notices), [notices])
+  const mapNotices = notices.filter(item => {
     if (city && !belongsToMapCity(city, item.canton, item.province ?? 'Manabí')) return false
     if (nearPosition && (distanceFrom(nearPosition, item) ?? Infinity) > 15) return false
     if (showProvince && (item.province ?? 'Manabí') !== 'Manabí') return false
+    if (showProvince && canton && !matchesManabiCanton(canton, item.canton, item.province ?? 'Manabí')) return false
     if (mapTopic === 'all' || mapTopic === 'summary') return true
     if (mapTopic === 'flood') return ['flood', 'overflow', 'river'].includes(item.category)
     if (mapTopic === 'road') return ['road', 'bridge'].includes(item.category)
@@ -127,6 +132,10 @@ export function HomePage() {
   useEffect(() => {
     if (window.location.hash === '#home-map') document.getElementById('home-map')?.scrollIntoView()
   }, [])
+
+  useEffect(() => {
+    if (canton) document.getElementById('canton-brief')?.scrollIntoView({ block: 'start' })
+  }, [canton])
 
   useEffect(() => {
     const syncOnline = () => setOffline(!navigator.onLine)
@@ -229,17 +238,15 @@ export function HomePage() {
           </div>
           <div className="button-row">
             <Link className="button button--secondary" to="/mapa?provincia=ecuador">Ver Ecuador por provincias</Link>
-            <Link className="button button--secondary" to="/fuentes-oficiales?provincia=Manab%C3%AD#poblacion">Población y geovisores</Link>
+            <Link className="button button--secondary" to="/fuentes-oficiales">Geovisores oficiales</Link>
           </div>
-          <p className="field__hint">{city
-            ? cantonPopulation === undefined
-              ? <>{city.name} · Provincia de {city.province}, {formatPopulation(censusProvincePopulation[city.province])} habitantes. <Link to={`/fuentes-oficiales?provincia=${encodeURIComponent(city.province)}#poblacion`}>Censo 2022</Link></>
-              : <>Cantón {city.name} · {formatPopulation(cantonPopulation)} habitantes. <a href={censusManabiSource} target="_blank" rel="noreferrer">Censo 2022</a></>
+          <p className="field__hint">{city ? `${city.name} · ${city.province}`
             : nearPosition ? 'Puntos en un radio de 15 km de tu ubicación.' : 'El contorno marca el límite de Manabí.'}</p>
           <label className="field">
             <span className="field__label"><MapPin size={17} aria-hidden="true" /> Ver por ciudad o cantón</span>
             <select className="select" value={cityKey} onChange={event => {
               setCityKey(event.target.value)
+              setCanton(undefined)
               setFocusOnDevice(false)
               if (mapTopic === 'summary') setMapTopic('all')
             }}>
@@ -247,9 +254,10 @@ export function HomePage() {
               {cities.map(option => <option key={option.key} value={option.key}>{option.name} · {option.province}</option>)}
             </select>
           </label>
+          {showProvince && summaryOnly && <CantonSelector selected={canton} onSelect={setCanton} />}
           <div className="button-row" role="group" aria-label="Ubicación en el mapa de Inicio">
             <button type="button" className="button button--secondary" disabled={locating}
-              onClick={() => locate(() => { setCityKey(''); setFocusOnDevice(true); setMapTopic('all') })}>
+              onClick={() => locate(() => { setCityKey(''); setCanton(undefined); setFocusOnDevice(true); setMapTopic('all') })}>
               <Crosshair size={17} aria-hidden="true" /> {locating ? 'Buscando ubicación…' : position ? 'Centrar en mi ubicación' : 'Usar mi ubicación'}
             </button>
             {position && <button type="button" className="button button--secondary" disabled={locating} onClick={() => { removeLocation(); setFocusOnDevice(false) }}>Quitar mi ubicación</button>}
@@ -259,7 +267,7 @@ export function HomePage() {
           <div className="home-map__topics" role="group" aria-label="Qué mostrar en el mapa">
             {Object.entries(mapTopics).map(([topic, { label, Icon }]) => <button key={topic} type="button"
               className="button button--secondary" data-topic={topic} aria-pressed={mapTopic === topic}
-              onClick={() => setMapTopic(topic as MapTopic)}>
+              onClick={() => { setCanton(undefined); setMapTopic(topic as MapTopic) }}>
               <Icon size={17} aria-hidden="true" /> {label}
             </button>)}
           </div>
@@ -272,26 +280,30 @@ export function HomePage() {
             {showHeat && <IncidentHeatLegend />}
           </div>}
           <p className="field__hint" role="status">
-            {summaryOnly ? 'Elige un tema para mostrar sus puntos o consulta las fichas de la lista.'
+            {summaryOnly && showProvince ? 'Toca un cantón para ver sus avisos, vías y refugios. El número indica los avisos registrados.'
               : city ? `Vista de ${city.name} con iconos individuales. Si dos puntos se superponen, abre sus fichas en la lista.`
               : mapTopic === 'all' ? 'Toca un icono para ver su ficha. Un círculo con número reúne varios avisos cercanos.'
               : `Mostrando ${mapTopics[mapTopic].label.toLowerCase()}. Toca un punto para ver el lugar, la fecha y los detalles disponibles.`}
           </p>
-          <a className="home-map__list-link" href="#home-city-points">Ver fichas sin acercar</a>
+          <a className="home-map__list-link" href={canton && summaryOnly ? '#canton-brief' : '#home-city-points'}>Ver fichas sin acercar</a>
           <ReportMap key={city ? 'city' : nearPosition ? 'nearby' : 'region'} reports={summaryOnly ? [] : mapReports} preciseBounds>
             {nearPosition && <DeviceLocationMarker position={nearPosition} center />}
             <FocusCity city={city} />
             {showProvince && <ManabiOutline filled={summaryOnly} />}
+            {showProvince && <ManabiCantonsLayer selected={canton} counts={cantonCounts}
+              showLabels={summaryOnly} onSelect={name => { setMapTopic('summary'); setCanton(name) }} />}
             {showHeatLayer && <IncidentHeatLayer items={mapNotices} reports={mapReports} />}
-            {!summaryOnly && <ManabiNewsLayer items={mapNotices} focusRequest={0} individual={Boolean(city)} />}
-            {!summaryOnly && aidVisible && <ManabiAidLayer kind={aidKind} city={city} province={showProvince ? 'Manabí' : undefined} near={nearPosition} />}
+            {(!summaryOnly || canton) && <ManabiNewsLayer items={mapNotices} focusRequest={0} individual={Boolean(city)} />}
+            {(!summaryOnly || canton) && aidVisible && <ManabiAidLayer kind={aidKind}
+              city={showProvince && canton ? manabiCantonArea(canton) : city} province={showProvince ? 'Manabí' : undefined} near={nearPosition} />}
           </ReportMap>
           {showProvince && <p className="field__hint"><a href={provinceBoundarySource} target="_blank" rel="noreferrer">Fuente del límite provincial · EEQ, DPA 2019</a></p>}
           {showHeatLayer && <p className="field__hint" id="home-heat-description">
             Concentración de publicaciones sobre lluvias y afectaciones con ubicación aproximada. No indica riesgo ni pronóstico de inundación.
           </p>}
           {mapTopic === 'all' && <ManabiCategoryLegend items={mapNotices} showAid />}
-          <section className="home-map__details" id="home-city-points" aria-labelledby="home-city-points-title">
+          {showProvince && summaryOnly && canton ? <ManabiCantonPanel canton={canton} items={notices} />
+            : <section className="home-map__details" id="home-city-points" aria-labelledby="home-city-points-title">
             <h3 id="home-city-points-title">{city ? `Puntos de ${city.name}` : nearPosition ? 'Puntos cerca de ti' : 'Avisos recientes de Manabí'}</h3>
             {displayedNotices.length > 0 && <ManabiNewsIndex items={displayedNotices} individual />}
             {city && aidVisible && <CityAidList city={city} kind={aidKind} />}
@@ -299,7 +311,7 @@ export function HomePage() {
             {!summaryOnly && mapReports.length > 0 && <ReportList reports={mapReports} />}
             {!mapNotices.length && !mapReports.length && !aidKind && <p>No hay avisos en el filtro actual.</p>}
             {showProvince && summaryOnly && <Link to="/mapa?provincia=Manab%C3%AD">Ver todos los avisos y puntos de ayuda de Manabí</Link>}
-          </section>
+          </section>}
           <Link className="button button--secondary home-map__news" to="/noticias">Leer noticias y ver fotos publicadas</Link>
           {lastUpdated && <p className="field__hint">
             Última consulta de reportes: <time dateTime={lastUpdated.toISOString()}>{lastUpdated.toLocaleString('es-EC', {

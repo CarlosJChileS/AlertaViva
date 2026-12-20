@@ -9,6 +9,7 @@
 - **Vista enfocada en Mapa:** al centrar en Manabí o usar la ubicación, el mapa muestra un resumen por tema y fichas accesibles sin zoom. La vista de ubicación filtra a 15 km.
 - **Impacto provincial y geovisores:** Inicio abre centrado en Manabí. La vista nacional muestra límites provinciales y cifras del último SitRep validado con todos los totales, y al acercarse recupera el detalle local. Fuentes oficiales reúne el Registro Social, la Prefectura, el INEC y otros geovisores y muestra población censal por provincia y cantón de Manabí.
 - **Resumen de Manabí en Inicio:** se dibuja el contorno provincial y se muestran las fichas recientes. Los marcadores y el mapa de calor se activan desde controles independientes.
+- **Cantones de Manabí:** el mapa muestra los 22 límites cantonales de referencia. Tocar un cantón o elegirlo en el selector abre su ficha de avisos, vías y refugios. El Censo 2022 se consulta desde Fuentes oficiales.
 
 - **Supabase:** migraciones aplicadas. Pruebas remotas en ámbitos público y de demostración aprobadas, incluidas RLS, Realtime, Storage y roles.
 - **Interfaz:** mapa, reportes, ayuda, moderación y PWA integrados. Compilación y pruebas funcionales de navegador aprobadas.

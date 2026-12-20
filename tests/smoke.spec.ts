@@ -177,7 +177,7 @@ test('national map highlights Manabí and opens provincial incident detail', asy
   await expect(page.locator('.province-impact-boundary')).toHaveCount(24)
   await expect(page.locator('.news-marker')).toHaveCount(0)
   await overview.getByRole('button', { name: /Manabí.*64.936/ }).click()
-  await expect(page.getByRole('region', { name: 'Manabí', exact: true }).getByText(/1.592.840 habitantes/)).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Manabí', exact: true }).getByText(/64.936 personas impactadas/)).toBeVisible()
   await expect(page.locator('.news-marker').first()).toBeVisible()
 })
 
@@ -196,6 +196,7 @@ test('home map shows news and help points without community reports', async ({ p
   await page.goto('/')
   const section = page.getByRole('region', { name: 'Incidentes recientes en el mapa' })
   await expect(section.locator('path.home-manabi-outline')).toBeVisible()
+  await expect(section.locator('path.manabi-canton-boundary')).toHaveCount(22)
   await expect(section.locator('.news-marker')).toHaveCount(0)
   await expect(section.getByRole('link', { name: 'Ver fichas sin acercar' })).toHaveAttribute('href', '#home-city-points')
   await section.getByRole('button', { name: 'Todos los puntos' }).click()
@@ -214,6 +215,26 @@ test('home map shows news and help points without community reports', async ({ p
   })).toBe(true)
   await heat.uncheck()
   await expect(canvas).toHaveCount(0)
+})
+
+test('Manabí canton shapes open notices, roads and shelters without zoom', async ({ page }) => {
+  await page.goto('/')
+  const homeMap = page.getByRole('region', { name: 'Incidentes recientes en el mapa' })
+  await homeMap.getByTitle(/^Manta · \d+ avisos$/).click()
+  const manta = page.getByRole('region', { name: 'Manta', exact: true })
+  await expect(manta.getByText(/Censo 2022/)).toHaveCount(0)
+  await expect(manta.locator('#canton-notices summary').getByText('Miraflores · inundación reportada')).toBeVisible()
+  await expect(manta.locator('#canton-roads summary').getByText(/Piedra Larga/)).toBeVisible()
+  await expect(manta.locator('#canton-shelters summary').getByText('Casa de la Mujer')).toBeVisible()
+  await homeMap.getByLabel('Cantón de Manabí').selectOption('San Vicente')
+  const sanVicente = page.getByRole('region', { name: 'San Vicente', exact: true })
+  await expect(sanVicente.locator('#canton-shelters summary').getByText(/Mercado Municipal/)).toBeVisible()
+  await expect(sanVicente.getByText('Miraflores · inundación reportada', { exact: true })).toHaveCount(0)
+
+  await page.goto('/mapa?provincia=Manab%C3%AD&canton=Chone')
+  await expect(page.locator('path.manabi-canton-boundary')).toHaveCount(22)
+  const chone = page.getByRole('region', { name: 'Chone', exact: true })
+  await expect(chone.locator('#canton-notices summary').getByText(/Boyacá/)).toBeVisible()
 })
 
 test('home map lets visitors see city details without zoom and filter types', async ({ page }) => {
