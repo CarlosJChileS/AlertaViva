@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowDownRight, ArrowRight, Crosshair, HandHeart, House, MapPin, Newspaper, PackageOpen, Phone, Route, ShieldCheck } from 'lucide-react'
+import { ArrowDownRight, ArrowRight, Construction, Crosshair, Droplet, HandHeart, House, Layers, MapPin, Newspaper, PackageOpen, Phone, Route, ShieldCheck } from 'lucide-react'
 import { latLng } from 'leaflet'
+import { useMap } from 'react-leaflet'
 import {
   listReports,
   subscribeReports,
@@ -14,8 +15,8 @@ import { ReportList } from '@/components/reports/ReportList'
 import { ReportMap } from '@/components/reports/ReportMap'
 import { DeviceLocationMarker } from '@/components/reports/DeviceLocationMarker'
 import { IncidentHeatLayer, IncidentHeatLegend } from '@/components/reports/IncidentHeatLayer'
-import { ManabiCategoryLegend, ManabiNewsLayer } from '@/components/reports/ManabiNewsLayer'
-import { ManabiAidLayer } from '@/components/reports/ManabiAidPoints'
+import { ManabiCategoryLegend, ManabiNewsIndex, ManabiNewsLayer } from '@/components/reports/ManabiNewsLayer'
+import { CityAidList, ManabiAidLayer } from '@/components/reports/ManabiAidPoints'
 import { StatePanel } from '@/components/ui/StatePanel'
 import '@/styles/home.css'
 import { manabiCatalog } from '@/integrations/manabiCatalog'
@@ -24,9 +25,30 @@ import { manabiAidPoints } from '@/integrations/official/manabiAid'
 import { useDeviceLocation } from '@/integrations/useDeviceLocation'
 import { usePendingAid } from '@/components/reports/usePendingAid'
 import { provinces } from '@/integrations/ecuador'
+import { belongsToMapCity, buildMapCities, type MapCity } from '@/integrations/cityMap'
 
 const dateLabel = new Intl.DateTimeFormat('es-EC', { day: 'numeric', month: 'short', timeZone: 'America/Guayaquil' })
-const priorityShelters = manabiAidPoints.filter(point => point.kind === 'shelter' && !point.evacuated).slice(0, 3)
+const priorityShelters = manabiAidPoints.filter(point => point.kind === 'shelter' && !point.evacuated && !point.closed).slice(0, 3)
+const mapTopics = {
+  all: { label: 'Todos', Icon: Layers },
+  flood: { label: 'Inundaciones', Icon: Droplet },
+  road: { label: 'Vías y puentes', Icon: Construction },
+  shelter: { label: 'Refugios', Icon: House },
+  donation: { label: 'Acopios', Icon: PackageOpen },
+  needs: { label: 'Falta ayuda', Icon: HandHeart },
+} as const
+type MapTopic = keyof typeof mapTopics
+
+function FocusCity({ city }: { city?: MapCity }) {
+  const map = useMap()
+  useEffect(() => {
+    if (city) {
+      map.closePopup()
+      map.fitBounds(city.bounds, { padding: [10, 10], maxZoom: 14, animate: false })
+    }
+  }, [map, city])
+  return null
+}
 const helpLinks = [
   { title: 'Encontrar refugio', description: 'Ubicación y estado reportado', to: '/ayuda?tipo=shelter#puntos-de-ayuda', Icon: House },
   { title: 'Qué hace falta', description: 'Pedidos abiertos para ofrecer ayuda', to: '/ayuda#solicitudes-de-ayuda', Icon: HandHeart },
@@ -56,9 +78,39 @@ export function HomePage() {
   const [reports, setReports] = useState<Report[]>([])
   const [loading, setLoading] = useState(true)
   const [showHeat, setShowHeat] = useState(true)
+  const [mapTopic, setMapTopic] = useState<MapTopic>('all')
+  const [cityKey, setCityKey] = useState('')
+  const cities = useMemo(() => buildMapCities([
+    ...manabiAidPoints.map(point => ({ ...point, name: point.location, province: point.province ?? 'Manabí' })),
+    ...mapItems.map(item => ({ ...item, name: item.canton, province: item.province ?? 'Manabí' })),
+    ...reports.flatMap(report => report.city && report.region ? [{ ...report, name: report.city, province: report.region }] : []),
+  ]), [mapItems, reports])
+  const city = cities.find(option => option.key === cityKey)
+  const showHeatLayer = showHeat && !city && (mapTopic === 'all' || mapTopic === 'flood')
+  const aidKind = mapTopic === 'shelter' || mapTopic === 'donation' ? mapTopic : undefined
+  const mapNotices = [...mapItems, ...pendingAid.items].filter(item => {
+    if (city && !belongsToMapCity(city, item.canton, item.province ?? 'Manabí')) return false
+    if (mapTopic === 'all') return true
+    if (mapTopic === 'flood') return ['flood', 'overflow', 'river'].includes(item.category)
+    if (mapTopic === 'road') return ['road', 'bridge'].includes(item.category)
+    return mapTopic === 'needs' && (item.origin === 'request' || item.category === 'aidGap' || Boolean(item.needs?.length))
+  })
+  const mapReports = (city
+    ? reports.filter(report => belongsToMapCity(city, report.city ?? '', report.region ?? ''))
+    : reports.slice(0, 6)).filter(report => {
+    if (mapTopic === 'all') return true
+    if (mapTopic === 'flood') return ['flood', 'flooded_street', 'river_overflow'].includes(report.category)
+    if (mapTopic === 'road') return report.category === 'blocked_road'
+    return (mapTopic === 'shelter' && report.category === 'community_shelter') ||
+      (mapTopic === 'donation' && report.category === 'donation_center')
+  })
   const [error, setError] = useState<string | null>(null)
   const [offline, setOffline] = useState(!navigator.onLine)
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null)
+
+  useEffect(() => {
+    if (window.location.hash === '#home-map') document.getElementById('home-map')?.scrollIntoView()
+  }, [])
 
   useEffect(() => {
     const syncOnline = () => setOffline(!navigator.onLine)
@@ -79,7 +131,7 @@ export function HomePage() {
       try {
         const data = await listReports()
         if (!cancelled) {
-          setReports(data.filter(report => report.status !== 'rejected').slice(0, 6))
+          setReports(data.filter(report => report.status !== 'rejected'))
           setLastUpdated(new Date())
         }
       } catch (err) {
@@ -154,38 +206,65 @@ export function HomePage() {
       </section>
 
       <div className="home-monitoring">
-        <section className="section home-map" aria-labelledby="home-map-title">
+        <section className="section home-map" id="home-map" aria-labelledby="home-map-title">
           <div className="home-map__title">
             <h2 id="home-map-title" className="section__title">Incidentes recientes en el mapa</h2>
             <Link to="/mapa">Ver todas las capas del mapa</Link>
           </div>
+          <label className="field">
+            <span className="field__label"><MapPin size={17} aria-hidden="true" /> Ver por ciudad o cantón</span>
+            <select className="select" value={cityKey} onChange={event => setCityKey(event.target.value)}>
+              <option value="">Vista general</option>
+              {cities.map(option => <option key={option.key} value={option.key}>{option.name} · {option.province}</option>)}
+            </select>
+          </label>
           <div className="button-row" role="group" aria-label="Ubicación en el mapa de Inicio">
-            <button type="button" className="button button--secondary" disabled={locating} onClick={() => locate()}>
+            <button type="button" className="button button--secondary" disabled={locating} onClick={() => { setCityKey(''); void locate() }}>
               <Crosshair size={17} aria-hidden="true" /> {locating ? 'Buscando ubicación…' : position ? 'Centrar en mi ubicación' : 'Usar mi ubicación'}
             </button>
             {position && <button type="button" className="button button--secondary" disabled={locating} onClick={removeLocation}>Quitar mi ubicación</button>}
           </div>
           {locationError && <p className="field__hint" role="status">{locationError}</p>}
           {position && <p className="field__hint" role="status">El punto azul indica tu ubicación en esta vista.</p>}
-          <div className="home-heat-controls">
+          <div className="home-map__topics" role="group" aria-label="Qué mostrar en el mapa">
+            {Object.entries(mapTopics).map(([topic, { label, Icon }]) => <button key={topic} type="button"
+              className="button button--secondary" data-topic={topic} aria-pressed={mapTopic === topic}
+              onClick={() => setMapTopic(topic as MapTopic)}>
+              <Icon size={17} aria-hidden="true" /> {label}
+            </button>)}
+          </div>
+          {!city && (mapTopic === 'all' || mapTopic === 'flood') && <div className="home-heat-controls">
             <label>
               <input type="checkbox" checked={showHeat} onChange={(event) => setShowHeat(event.target.checked)}
                 aria-describedby={showHeat ? 'home-heat-description' : undefined} />
               Mapa de calor de reportes
             </label>
             {showHeat && <IncidentHeatLegend />}
-          </div>
-          <p className="field__hint">Los círculos con número agrupan avisos cercanos. Toca uno para ver su resumen o acercarte.</p>
-          <ReportMap reports={reports}>
-            {position && <DeviceLocationMarker position={position} center />}
-            {showHeat && <IncidentHeatLayer items={mapItems} reports={reports} />}
-            <ManabiNewsLayer items={[...mapItems, ...pendingAid.items]} focusRequest={0} />
-            <ManabiAidLayer />
+          </div>}
+          <p className="field__hint" role="status">
+            {city ? `Vista de ${city.name} con iconos individuales. Si dos puntos se superponen, abre sus fichas en la lista.`
+              : mapTopic === 'all' ? 'Toca un icono para ver su ficha. Un círculo con número reúne varios avisos cercanos.'
+              : `Mostrando ${mapTopics[mapTopic].label.toLowerCase()}. Toca un punto para ver el lugar, la fecha y los detalles disponibles.`}
+          </p>
+          {city && <a href="#home-city-points">Ir a la lista de puntos de {city.name}</a>}
+          <ReportMap key={city ? 'city' : 'region'} reports={mapReports}>
+            {position && <DeviceLocationMarker position={position} center={!city} />}
+            <FocusCity city={city} />
+            {showHeatLayer && <IncidentHeatLayer items={mapNotices} reports={mapReports} />}
+            <ManabiNewsLayer items={mapNotices} focusRequest={0} individual={Boolean(city)} />
+            {(mapTopic === 'all' || aidKind) && <ManabiAidLayer kind={aidKind} city={city} />}
           </ReportMap>
-          {showHeat && <p className="field__hint" id="home-heat-description">
+          {showHeatLayer && <p className="field__hint" id="home-heat-description">
             Concentración de publicaciones sobre lluvias y afectaciones con ubicación aproximada. No indica riesgo ni pronóstico de inundación.
           </p>}
-          <ManabiCategoryLegend items={mapItems} showAid />
+          {mapTopic === 'all' && <ManabiCategoryLegend items={mapNotices} showAid />}
+          {city && <section className="home-map__details" id="home-city-points" aria-labelledby="home-city-points-title">
+            <h3 id="home-city-points-title">Puntos de {city.name}</h3>
+            {mapNotices.length > 0 && <ManabiNewsIndex items={mapNotices} individual />}
+            {(mapTopic === 'all' || aidKind) && <CityAidList city={city} kind={aidKind} />}
+            {mapReports.length > 0 && <ReportList reports={mapReports} />}
+            {!mapNotices.length && !mapReports.length && !aidKind && <p>No hay avisos de esta ciudad en el filtro actual.</p>}
+          </section>}
           <Link className="button button--secondary home-map__news" to="/noticias">Leer noticias y ver fotos publicadas</Link>
           {lastUpdated && <p className="field__hint">
             Última consulta de reportes: <time dateTime={lastUpdated.toISOString()}>{lastUpdated.toLocaleString('es-EC', {
@@ -279,7 +358,7 @@ export function HomePage() {
           />
         ) : (
           <ReportList
-            reports={reports}
+            reports={reports.slice(0, 6)}
             loading={loading}
             error={error}
             offline={offline}

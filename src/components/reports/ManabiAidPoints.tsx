@@ -11,6 +11,7 @@ import { provinces } from '@/integrations/ecuador'
 import { AidDirections } from './AidDirections'
 import { useDeviceLocation } from '@/integrations/useDeviceLocation'
 import { distanceFrom, distanceLabel, rankByDistance, type DistanceOrder } from '@/integrations/aidDistance'
+import { belongsToMapCity, type MapCity } from '@/integrations/cityMap'
 
 const shelterIcon = divIcon({
   className: '',
@@ -144,14 +145,42 @@ function AidMarker({ point, selected }: { point: AidPoint; selected: boolean }) 
   )
 }
 
-export function ManabiAidLayer({ followLink = false, province }: { followLink?: boolean; province?: string }) {
+export function CityAidList({ city, kind }: { city: MapCity; kind?: 'shelter' | 'donation' }) {
+  const { points: allPoints, references, closures, cut } = useNationalShelters()
+  const points = allPoints.filter(point =>
+    belongsToMapCity(city, point.location, point.province ?? 'Manabí') && (!kind || point.kind === kind))
+  const match = (row: ShelterReportRow) => row.province === city.province &&
+    (normalizeSearch(row.place) === normalizeSearch(city.name) || normalizeSearch(row.place).startsWith(`${normalizeSearch(city.name)} `) ||
+      belongsToMapCity(city, row.place, row.province))
+  const extraShelters = kind === 'donation' ? [] : [...references, ...closures].filter(match)
+  if (!points.length && !extraShelters.length) return <p>No hay refugios o acopios documentados para este filtro.</p>
+  return <div>
+    <h3 className="panel__title">{kind === 'shelter' ? 'Refugios' : kind === 'donation' ? 'Acopios' : 'Refugios y acopios'}</h3>
+    <ul className="home-map__point-list">
+      {points.map(point => <li key={point.id}><details>
+        <summary>{point.name}{point.closed ? ' · Cierre reportado' : ''}</summary>
+        <AidPointDetails point={point} />
+      </details></li>)}
+      {extraShelters.map(row => <li key={`${row.place}-${row.name}-${row.closedOn ?? row.openedOn}`}><details>
+        <summary>{row.name}{row.closedOn ? ' · Cierre reportado' : ''}</summary>
+        <p>{row.place} · {row.closedOn ? `Cierre documentado el ${row.closedOn}` : `Activo al corte del ${cut}. Confirma la dirección y el cupo.`}</p>
+        <a href={row.source} target="_blank" rel="noreferrer">Consultar el informe oficial</a>
+      </details></li>)}
+    </ul>
+  </div>
+}
+
+export function ManabiAidLayer({ followLink = false, province, kind, city }: {
+  followLink?: boolean; province?: string; kind?: 'shelter' | 'donation'; city?: MapCity
+}) {
   const { points, cut, references: nationalReferences, closures: nationalClosures } = useNationalShelters()
   const [params] = useSearchParams()
   const pointId = followLink && !params.get('incidente') ? params.get('ayuda') : null
   return <>
-    {points.filter(point => !province || (point.province ?? 'Manabí') === province || point.id === pointId)
+    {points.filter(point => (!city || belongsToMapCity(city, point.location, point.province ?? 'Manabí')) &&
+      (!kind || point.kind === kind) && (!province || (point.province ?? 'Manabí') === province || point.id === pointId))
       .map(point => <AidMarker key={point.id} point={point} selected={point.id === pointId} />)}
-    {followLink && provinces.filter(area => !province || area.name === province).map(area => {
+    {followLink && kind !== 'donation' && provinces.filter(area => !province || area.name === province).map(area => {
       const references = nationalReferences.filter(row => row.province === area.name)
       const closures = nationalClosures.filter(row => row.province === area.name)
       if (!references.length && !closures.length) return null

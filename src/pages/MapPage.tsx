@@ -278,6 +278,7 @@ export function MapPage() {
       <p className="field__hint">{roadsOnly
         ? 'Los recuadros con ↔ agrupan avisos por provincia. Abre cada aviso para consultar el tramo y su fuente.'
         : 'Los círculos con número agrupan avisos cercanos. Toca uno para ver su resumen o acercarte. Los iconos individuales abren su ficha.'}</p>
+      {!specialView && <Link to="/#home-map">Ver puntos por ciudad o cantón</Link>}
       {!specialView && <div className="map-panel__aid-select">
         <label className="field">
           <span className="field__label"><HandHeart size={17} aria-hidden="true" /> Conectar comunidad con centros de acopio</span>

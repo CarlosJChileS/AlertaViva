@@ -5,6 +5,7 @@
 - **Cobertura nacional:** selector de 24 provincias para mapas, refugios, acopios, servicios, solicitudes, noticias, vías y reportes. El directorio de alojamientos completa el corte SNGR 153 con referencias provinciales cuando falta una ubicación confirmada.
 - **Mapa vial:** vista de vías y puentes, con acceso a avisos agrupados por provincia y a fichas de cada tramo.
 - **Lectura del mapa por escala:** Inicio y Mapa agrupan avisos cercanos según el zoom. Cada grupo permite acercarse o consultar sus fichas sin desplazar los marcadores de sus coordenadas.
+- **Vista por ciudad o cantón:** Inicio muestra iconos individuales y filtros por tema, con fichas de cada punto en una lista que no requiere zoom. Incluye ciudades de referencia provinciales y localidades con datos en AlertaViva.
 
 - **Supabase:** migraciones aplicadas. Pruebas remotas en ámbitos público y de demostración aprobadas, incluidas RLS, Realtime, Storage y roles.
 - **Interfaz:** mapa, reportes, ayuda, moderación y PWA integrados. Compilación y pruebas funcionales de navegador aprobadas.

@@ -117,6 +117,23 @@
 }
 
 .home-map__news { justify-self: start; }
+.home-map { scroll-margin-top: calc(var(--header-height) + 1rem); }
+.home-map__topics { display: flex; flex-wrap: wrap; gap: .4rem; }
+.home-map__topics .button { min-height: 2.75rem; border-radius: 999px; font-size: .875rem; }
+.home-map__topics .button svg { color: var(--topic-color, #155a50); flex: none; }
+.home-map__topics [data-topic='flood'] { --topic-color: #0369a1; }
+.home-map__topics [data-topic='road'] { --topic-color: #b91c1c; }
+.home-map__topics [data-topic='shelter'] { --topic-color: #1e40af; }
+.home-map__topics [data-topic='donation'] { --topic-color: #047857; }
+.home-map__topics [data-topic='needs'] { --topic-color: #7e22ce; }
+.home-map__topics .button[aria-pressed='true'] { background: var(--topic-color, #155a50); border-color: transparent; color: white; }
+.home-map__topics .button[aria-pressed='true'] svg { color: inherit; }
+.home-map__details { display: grid; gap: .65rem; scroll-margin-top: calc(var(--header-height) + 1rem); }
+.home-map__details h3 { margin-block: 0; }
+.home-map__point-list { display: grid; gap: .35rem; padding: 0; margin-block: .45rem; list-style: none; }
+.home-map__point-list details { padding: .65rem .8rem; border: 1px solid var(--color-border); border-radius: .6rem; background: var(--color-surface); }
+.home-map__point-list summary { cursor: pointer; font-weight: 650; }
+.home-map__point-list summary svg { vertical-align: middle; }
 .home-updates { display: grid; grid-template-columns: minmax(0, 1fr); gap: .75rem; }
 .home-updates article { align-content: start; }
 .home-updates .button-row { margin-block: 0; }

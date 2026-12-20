@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { Activity, ArrowUpRight, CircleCheck, CloudLightning, CloudRain, Construction, Droplet, Eye, Flame, HandHeart, MapPin, Mountain, Plug, Sun, TriangleAlert, Waves, type LucideIcon } from 'lucide-react'
+import { Activity, ArrowUpRight, CircleCheck, CloudLightning, CloudRain, Construction, Droplet, Eye, Flame, HandHeart, MapPin, Mountain, Package, Plug, Sun, TriangleAlert, Waves, type LucideIcon } from 'lucide-react'
 import L, { type LatLngTuple, type Map as LeafletMap, type Point } from 'leaflet'
 import { FeatureGroup, Marker, Polyline, Popup, useMapEvents } from 'react-leaflet'
 import type { ManabiNewsCategory, ManabiNewsItem } from '@/integrations/news/manabi'
@@ -169,7 +169,15 @@ function NewsDetails({ item, onShowGeometry }: { item: ManabiNewsItem; onShowGeo
   )
 }
 
-export function ManabiNewsIndex({ items, heading = 'Consultar noticias de Manabí' }: { items: readonly ManabiNewsItem[]; heading?: string }) {
+export function ManabiNewsIndex({ items, heading = 'Consultar noticias de Manabí', individual = false }: {
+  items: readonly ManabiNewsItem[]; heading?: string; individual?: boolean
+}) {
+  if (individual) return <ul className="home-map__point-list">{items.map(item => <li key={item.id}>
+    <details>
+      <summary><NewsCategoryIcon category={item.category} />{' '}{item.title}</summary>
+      <NewsDetails item={item} />
+    </details>
+  </li>)}</ul>
   return (
     <details className="news-index">
       <summary>{heading} ({items.length})</summary>
@@ -184,16 +192,20 @@ export function ManabiCategoryLegend({ items, showAid = false }: { items: readon
     {[...categories].map(category => (
       <span key={category} style={{ color: newsCategoryColors[category] }}><NewsCategoryIcon category={category} /><span>{newsCategoryLabels[category]}</span></span>
     ))}
-    {showAid && <span><span className="map-color-swatch" aria-hidden="true" style={{ backgroundColor: '#1e40af' }} />Alojamientos temporales</span>}
-    {showAid && <span><span className="map-color-swatch" aria-hidden="true" style={{ backgroundColor: '#047857' }} />Centros de acopio</span>}
+    {showAid && <>
+      <span><b className="map-legend__aid-symbol" aria-hidden="true">+</b>Refugio temporal</span>
+      <span><b className="map-legend__aid-symbol map-legend__aid-symbol--donation" aria-hidden="true"><Package size={13} /></b>Centro de acopio</span>
+      <span><b className="map-legend__aid-symbol map-legend__aid-symbol--closed" aria-hidden="true">!</b>Refugio cerrado o evacuado</span>
+    </>}
   </div>
 }
 
-export function ManabiNewsLayer({ items, focusRequest, selectedId, sectorAid = false }: {
+export function ManabiNewsLayer({ items, focusRequest, selectedId, sectorAid = false, individual = false }: {
   items: readonly ManabiNewsItem[]
   focusRequest: number
   selectedId?: string | null
   sectorAid?: boolean
+  individual?: boolean
 }) {
   const map = useMapEvents({ zoomend: () => {
     setZoom(map.getZoom())
@@ -242,7 +254,8 @@ export function ManabiNewsLayer({ items, focusRequest, selectedId, sectorAid = f
           </FeatureGroup>
         )
       })}
-      {groupNearbyNews(items, map, zoom, selectedId).map(([first, ...neighbors]) => {
+      {(individual || zoom >= 13 ? items.map(item => [{ item, position: [item.latitude, item.longitude] as LatLngTuple }])
+        : groupNearbyNews(items, map, zoom, selectedId)).map(([first, ...neighbors]) => {
         const { item, position } = first
         const prefix = item.origin ? newsCategoryLabels[item.category] : 'Prensa'
         if (neighbors.length === 0) {
