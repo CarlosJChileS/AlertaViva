@@ -1,9 +1,14 @@
 import { extractText, getDocumentProxy } from 'unpdf'
-import { provinces, searchText } from '../ecuador.ts'
-
-const provincesByLength = [...provinces.map(({ name }) => [name, name]), ['Sto Domingo', 'Santo Domingo de los Tsáchilas']]
+const provinces = [
+  'Azuay', 'Bolívar', 'Cañar', 'Carchi', 'Chimborazo', 'Cotopaxi', 'El Oro', 'Esmeraldas',
+  'Galápagos', 'Guayas', 'Imbabura', 'Loja', 'Los Ríos', 'Manabí', 'Morona Santiago', 'Napo',
+  'Orellana', 'Pastaza', 'Pichincha', 'Santa Elena', 'Santo Domingo de los Tsáchilas',
+  'Sucumbíos', 'Tungurahua', 'Zamora Chinchipe',
+]
+const provincesByLength = [...provinces.map(name => [name, name]), ['Sto Domingo', 'Santo Domingo de los Tsáchilas']]
   .sort(([left], [right]) => right.length - left.length)
 const maxBytes = 8 * 1024 * 1024
+const searchText = text => text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
 
 async function loadPdf(url) {
   const response = await fetch(url, { redirect: 'error', signal: AbortSignal.timeout(8500) })
