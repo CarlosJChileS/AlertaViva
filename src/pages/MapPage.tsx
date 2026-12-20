@@ -213,6 +213,9 @@ export function MapPage() {
   const overviewCounts = [...scopedItems, ...scopedReports.filter(report => !isAidPoint(report.category) &&
     view !== 'aid' && view !== 'rain')]
   const aidVisible = showAid && (activeTopic === 'all' || activeTopic === 'needs')
+  const roadReferencesVisible = !mantaSectorsOnly && (roadsOnly ||
+    (!canton && showManabi && (!manabiCategory || manabiCategory === 'road' || manabiCategory === 'bridge') &&
+      (activeTopic === 'all' || activeTopic === 'roads')))
 
   function chooseView(next: 'all' | 'incidents' | 'aid' | 'rain') {
     setOverviewTopic('all')
@@ -328,10 +331,16 @@ export function MapPage() {
       <div className="map-toolbar" role="search" aria-label="Buscar en el mapa">
         {!mantaSectorsOnly && <label className="field">
           <span className="field__label"><MapPin size={17} aria-hidden="true" /> Provincia</span>
-          <select className="select" value={regionFilter} onChange={event => { setOverviewTopic('all'); setParams({
-            ...(event.target.value ? { provincia: event.target.value } : {}),
-            ...(roadsOnly ? { capa: 'vias' } : {}),
-          }) }}>
+          <select className="select" value={regionFilter} onChange={event => {
+            const name = event.target.value
+            if (roadsOnly) {
+              setParams({ capa: 'vias', ...(name ? { provincia: name } : {}) })
+              return
+            }
+            setParams(name ? { provincia: name } : {})
+            setProvinceFocusRequest(request => request + 1)
+            simplifyFocusedView()
+          }}>
             <option value="">Todos los datos · vista inicial de Manabí</option>
             <option value="continental">Ecuador continental</option>
             <option value="ecuador">Todo Ecuador</option>
@@ -424,6 +433,9 @@ export function MapPage() {
                 })}
               </div>
               {aidVisible && <FocusedAidIndex province={province?.name} near={nearPosition} radiusKm={nearbyRadius} summaryOnly />}
+              {province && !mapItems.length && !mapReports.length && <p className="field__hint">
+                Sin avisos con ubicación en este filtro. Las vías y los refugios con ubicación pendiente aparecen con un icono de referencia provincial cuando hay registros.
+              </p>}
             </section>}
             <ReportMap reports={mapReports}>
               <MapZoomObserver onZoom={setMapZoom} />
@@ -437,9 +449,9 @@ export function MapPage() {
               {!specialView && !nationalOverview && showRainfall && rainfall.snapshot && <RainfallLayer data={rainfall.snapshot.data} province={province?.name} />}
               {!specialView && !nationalOverview && showHeat && <IncidentHeatLayer items={mapItems} reports={filtered} />}
               <ManabiNewsLayer items={mapItems} focusRequest={mantaSectorsOnly ? (params.has('incidente') ? 0 : 1) : 0}
-                selectedId={params.get('incidente')} sectorAid={mantaSectorsOnly} individual={Boolean(cantonArea)} showTopicIcons={nationalOverview || province?.name === 'Manabí'} showRoutes={!nationalOverview} />
+                selectedId={params.get('incidente')} sectorAid={mantaSectorsOnly} individual={Boolean(cantonArea)} showTopicIcons={nationalOverview || Boolean(province)} showRoutes={!nationalOverview} />
               <MapIncidentFocus items={mapItems} />
-              {!mantaSectorsOnly && (roadsOnly || (!canton && !overviewTitle && showManabi && !manabiCategory)) && <RoadReferenceLayer province={province?.name} matches={matchesSearch} />}
+              {roadReferencesVisible && <RoadReferenceLayer province={province?.name} matches={matchesSearch} />}
               {!specialView && aidVisible && <ManabiAidLayer followLink={!canton} city={cantonArea}
                 province={province?.name} near={nearPosition} radiusKm={nearbyRadius} />}
               {showAid && focusedNeed && <AidConnectionsLayer need={focusedNeed} connections={connections} focus={!params.has('ayuda')} />}

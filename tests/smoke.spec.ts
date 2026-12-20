@@ -187,6 +187,23 @@ test('national map highlights Manabí and opens provincial incident detail', asy
   await expect(page.locator('.news-marker').first()).toBeVisible()
 })
 
+test('switching provinces restores local markers and road references', async ({ page }) => {
+  await page.goto('/mapa?provincia=Manab%C3%AD')
+  const map = page.locator('.leaflet-container')
+  await expect(map.getByTitle('Punto de ayuda: Casa de la Mujer')).toBeAttached()
+  await page.getByRole('searchbox', { name: 'Buscar en el mapa' }).fill('Rocafuerte')
+  await page.getByRole('search', { name: 'Buscar en el mapa' }).getByRole('combobox').selectOption('Azuay')
+  await expect(page.getByRole('searchbox', { name: 'Buscar en el mapa' })).toHaveValue('')
+  await expect(map.getByTitle(/^Azuay · .*avisos viales por ubicar$/)).toBeVisible()
+  await expect(map.getByTitle('Punto de ayuda: Casa de la Mujer')).toHaveCount(0)
+  const topics = page.getByRole('group', { name: 'Filtrar avisos de esta zona' })
+  await topics.getByRole('button', { name: /Inundaciones y ríos/ }).click()
+  await expect(map.getByTitle(/^Azuay · .*avisos viales por ubicar$/)).toHaveCount(0)
+  await page.getByRole('search', { name: 'Buscar en el mapa' }).getByRole('combobox').selectOption('El Oro')
+  await expect(map.getByTitle(/^El Oro · .*avisos viales por ubicar$/)).toBeVisible()
+  await expect(map.getByTitle(/^Azuay · .*avisos viales por ubicar$/)).toHaveCount(0)
+})
+
 test('official sources show census totals and link the official geoviewers', async ({ page }) => {
   await page.goto('/fuentes-oficiales?provincia=Manab%C3%AD#poblacion')
   const census = page.getByRole('region', { name: 'Población residente · Censo 2022' })
