@@ -16,7 +16,7 @@ import {
   type ReportStatus,
 } from '@/lib/alertaviva'
 import { ReportList } from '@/components/reports/ReportList'
-import { ProvinceMapFocus, ReportMap } from '@/components/reports/ReportMap'
+import { MapBoundsFocus, ProvinceMapFocus, ReportMap } from '@/components/reports/ReportMap'
 import { DeviceLocationMarker } from '@/components/reports/DeviceLocationMarker'
 import { MapIncidentFocus } from '@/components/reports/MapIncidentFocus'
 import { RoadReferenceLayer } from '@/components/reports/RoadReferenceLayer'
@@ -174,6 +174,7 @@ export function MapPage() {
     isNearby(report) && matchesProvince(report.region) && matchesSearch([report.city, report.region, report.description, categoryLabel(report.category)].join(' ')),
   )
   const news = useMemo(() => [...manabiPress, ...published], [published])
+  const cantonArea = canton ? manabiCantonArea(canton) : undefined
   const cantonItems = useMemo(() => [...news, ...manabiContext, ...pendingAid], [news, pendingAid])
   const cantonCounts = useMemo(() => cantonNoticeCounts(cantonItems), [cantonItems])
   const filteredNews = news.filter(item => !manabiCategory || item.category === manabiCategory)
@@ -263,10 +264,6 @@ export function MapPage() {
   function selectManabiCanton(name?: ManabiCantonName) {
     setParams({ provincia: 'Manabí', ...(name ? { canton: name } : {}) })
   }
-
-  useEffect(() => {
-    if (canton) document.getElementById('canton-brief')?.scrollIntoView({ block: 'start' })
-  }, [canton])
 
   function simplifyFocusedView() {
     setMapSearch('')
@@ -397,7 +394,8 @@ export function MapPage() {
             {nationalOverview && <ProvinceImpactSummary snapshot={impactSnapshot} onSelect={openProvince} />}
             {!specialView && province?.name === 'Manabí' && <div className="map-focus">
               <CantonSelector selected={canton} onSelect={selectManabiCanton} />
-              <p className="field__hint">Toca un cantón o elígelo en la lista para abrir sus avisos, vías y refugios.</p>
+              <p className="field__hint">Toca un cantón o elígelo en la lista para acercarte. Toca un icono para ver su ficha.</p>
+              {canton && <a href="#canton-brief">Ver fichas de {canton}</a>}
             </div>}
             {overviewTitle && <section className="map-focus" aria-labelledby="map-focus-title">
               <div className="map-focus__title">
@@ -422,20 +420,20 @@ export function MapPage() {
             </section>}
             <ReportMap reports={nationalOverview ? [] : mapReports}>
               <MapZoomObserver onZoom={setMapZoom} />
-              <ProvinceMapFocus key={provinceFocusRequest} province={provinceFocus} bounds={provinceFocus && typeof provinceFocus !== 'string' ? getProvinceBounds(provinceFocus.name) : undefined} />
+              {cantonArea ? <MapBoundsFocus bounds={cantonArea.bounds} /> : <ProvinceMapFocus key={provinceFocusRequest} province={provinceFocus} bounds={provinceFocus && typeof provinceFocus !== 'string' ? getProvinceBounds(provinceFocus.name) : undefined} />}
               {nationalOverview ? <ProvinceImpactLayer snapshot={impactSnapshot} onSelect={openProvince} /> : <>
               {!specialView && province?.name === 'Manabí' && <ManabiCantonsLayer
-                selected={canton} counts={cantonCounts} showLabels={mapZoom <= 9} onSelect={selectManabiCanton} />}
+                selected={canton} counts={cantonCounts} showLabels={!canton && mapZoom <= 9} onSelect={selectManabiCanton} />}
               {position && <DeviceLocationMarker position={position} focusZoom={nearPosition ? 13 : undefined} center={Boolean(nearPosition)} />}
               {showCensus && <WMSTileLayer url={censusBoundariesWms} layers="0,1,2" format="image/png" transparent attribution="INEC · Cartografía censal 2022" />}
               {!specialView && showZones && <FloodZonesLayer onStatus={setZoneStatus} />}
               {!specialView && showRainfall && rainfall.snapshot && <RainfallLayer data={rainfall.snapshot.data} province={province?.name} />}
               {!specialView && showHeat && <IncidentHeatLayer items={mapItems} reports={filtered} />}
               <ManabiNewsLayer items={mapItems} focusRequest={mantaSectorsOnly ? (params.has('incidente') ? 0 : 1) : 0}
-                selectedId={params.get('incidente')} sectorAid={mantaSectorsOnly} showTopicIcons={province?.name === 'Manabí'} />
+                selectedId={params.get('incidente')} sectorAid={mantaSectorsOnly} individual={Boolean(cantonArea)} showTopicIcons={province?.name === 'Manabí'} />
               <MapIncidentFocus items={mapItems} />
-              {!mantaSectorsOnly && (roadsOnly || (!overviewTitle && showManabi && !manabiCategory)) && <RoadReferenceLayer province={province?.name} matches={matchesSearch} />}
-              {!specialView && aidVisible && <ManabiAidLayer followLink={!canton} city={canton ? manabiCantonArea(canton) : undefined}
+              {!mantaSectorsOnly && (roadsOnly || (!canton && !overviewTitle && showManabi && !manabiCategory)) && <RoadReferenceLayer province={province?.name} matches={matchesSearch} />}
+              {!specialView && aidVisible && <ManabiAidLayer followLink={!canton} city={cantonArea}
                 province={province?.name} near={nearPosition} radiusKm={nearbyRadius} />}
               {showAid && focusedNeed && <AidConnectionsLayer need={focusedNeed} connections={connections} focus={!params.has('ayuda')} />}
               </>}

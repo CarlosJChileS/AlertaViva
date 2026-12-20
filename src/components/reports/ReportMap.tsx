@@ -1,7 +1,7 @@
 import { useEffect, type ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { MapPin } from 'lucide-react'
-import L, { type LatLngBounds, type LatLngBoundsLiteral, type LatLngTuple } from 'leaflet'
+import L, { type LatLngBounds, type LatLngBoundsExpression, type LatLngBoundsLiteral, type LatLngTuple } from 'leaflet'
 import { CircleMarker, MapContainer, Marker, Popup, TileLayer, useMap, useMapEvents, ZoomControl } from 'react-leaflet'
 import 'leaflet/dist/leaflet.css'
 import type { Report } from '@/lib/alertaviva'
@@ -95,6 +95,16 @@ export function ReportMap({ reports, compact, children, preciseBounds = false }:
         ))}
     </MapCanvas>
   )
+}
+
+export function MapBoundsFocus({ bounds }: { bounds?: LatLngBoundsExpression }) {
+  const map = useMap()
+  useEffect(() => {
+    if (!bounds) return
+    map.closePopup()
+    map.fitBounds(bounds, { padding: [18, 18], maxZoom: 14, animate: false })
+  }, [map, bounds])
+  return null
 }
 
 export function ProvinceMapFocus({ province, bounds }: { province: Province | 'ecuador' | 'continental' | undefined; bounds?: LatLngBounds }) {

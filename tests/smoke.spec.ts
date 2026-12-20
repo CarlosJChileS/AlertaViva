@@ -229,10 +229,23 @@ test('home map shows news and help points without community reports', async ({ p
   await expect(canvas).toHaveCount(0)
 })
 
-test('Manabí canton shapes open notices, roads and shelters without zoom', async ({ page }) => {
+test('Manabí canton shapes zoom to individual icons without scrolling the page', async ({ page }) => {
   await page.goto('/')
   const homeMap = page.getByRole('region', { name: 'Incidentes recientes en el mapa' })
-  await homeMap.getByTitle(/^Manta · \d+ avisos$/).click()
+  const mantaLabel = homeMap.getByTitle(/^Manta · \d+ avisos$/)
+  const tiles = homeMap.locator('.leaflet-tile')
+  const getZoom = () => tiles.evaluateAll(nodes => Math.max(...nodes.map(node =>
+    Number(new URL((node as HTMLImageElement).src).pathname.split('/')[1]))))
+  await expect(tiles.first()).toBeAttached()
+  const initialZoom = await getZoom()
+  await mantaLabel.scrollIntoViewIfNeeded()
+  const mapTop = (await homeMap.locator('.leaflet-container').boundingBox())!.y
+  await mantaLabel.click()
+  await expect.poll(getZoom).toBeGreaterThan(initialZoom)
+  await expect(homeMap.locator('.news-marker--group')).toHaveCount(0)
+  await expect(homeMap.getByTitle('Punto de ayuda: Casa de la Mujer')).toBeVisible()
+  await expect(homeMap.getByRole('link', { name: 'Ver fichas sin acercar' })).toHaveAttribute('href', '#canton-brief')
+  expect(Math.abs((await homeMap.locator('.leaflet-container').boundingBox())!.y - mapTop)).toBeLessThan(5)
   const manta = page.getByRole('region', { name: 'Manta', exact: true })
   await expect(manta.getByText(/Censo 2022/)).toHaveCount(0)
   await expect(manta.locator('#canton-notices summary').getByText('Miraflores · inundación reportada')).toBeVisible()
@@ -245,6 +258,9 @@ test('Manabí canton shapes open notices, roads and shelters without zoom', asyn
 
   await page.goto('/mapa?provincia=Manab%C3%AD&canton=Chone')
   await expect(page.locator('path.manabi-canton-boundary')).toHaveCount(22)
+  await expect(page.locator('.news-marker--group')).toHaveCount(0)
+  await expect(page.getByRole('link', { name: 'Ver fichas de Chone' })).toHaveAttribute('href', '#canton-brief')
+  expect(await page.evaluate(() => window.scrollY)).toBe(0)
   const chone = page.getByRole('region', { name: 'Chone', exact: true })
   await expect(chone.locator('#canton-notices summary').getByText(/Boyacá/)).toBeVisible()
 })

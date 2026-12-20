@@ -44,7 +44,7 @@ export function ManabiCantonsLayer({ selected, counts, onSelect, showLabels = tr
       .map(({ properties: { name, position } }) => {
         const count = counts[name] ?? 0
         const label = `${name} · ${count} avisos`
-        return <Marker key={name} position={position} title={label} alt={label}
+        return <Marker key={name} position={position} title={label} alt={label} zIndexOffset={160}
           icon={divIcon({ className: 'manabi-canton-label', html: `<span>${name} <strong>${count}</strong></span>`, iconSize: undefined })}
           eventHandlers={{ click: () => onSelect(name) }} />
       })}
