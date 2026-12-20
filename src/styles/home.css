@@ -130,10 +130,6 @@
 .home-map__topics .button[aria-pressed='true'] svg { color: inherit; }
 .home-map__details { display: grid; gap: .65rem; scroll-margin-top: calc(var(--header-height) + 1rem); }
 .home-map__details h3 { margin-block: 0; }
-.home-map__point-list { display: grid; gap: .35rem; padding: 0; margin-block: .45rem; list-style: none; }
-.home-map__point-list details { padding: .65rem .8rem; border: 1px solid var(--color-border); border-radius: .6rem; background: var(--color-surface); }
-.home-map__point-list summary { cursor: pointer; font-weight: 650; }
-.home-map__point-list summary svg { vertical-align: middle; }
 .home-updates { display: grid; grid-template-columns: minmax(0, 1fr); gap: .75rem; }
 .home-updates article { align-content: start; }
 .home-updates .button-row { margin-block: 0; }

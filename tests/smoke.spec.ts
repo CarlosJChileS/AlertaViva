@@ -737,6 +737,10 @@ test('the main map can center on the visitor and remove the location marker', as
   await context.setGeolocation({ latitude: -2.17099, longitude: -79.92236 })
   await page.goto('/mapa?provincia=Manab%C3%AD')
   await page.getByRole('button', { name: 'Usar mi ubicación' }).click()
+  await expect(page.getByRole('heading', { name: 'A 15 km de tu ubicación' })).toBeVisible()
+  const nearby = page.getByRole('region', { name: 'Avisos de esta zona' })
+  await expect(nearby.locator('summary').getByText(/Guayaquil reportó acumulación/)).toBeVisible()
+  await expect(nearby.locator('summary').getByText(/Miraflores · inundación/)).toHaveCount(0)
   const map = page.getByRole('region', { name: 'Mapa de reportes ciudadanos' })
   const marker = map.getByTitle('Tu ubicación aproximada')
   await expect(marker).toBeVisible()
@@ -744,6 +748,22 @@ test('the main map can center on the visitor and remove the location marker', as
   await expect(map.locator('img.leaflet-tile[src*="/13/"]').first()).toBeAttached()
   await page.getByRole('button', { name: 'Quitar mi ubicación' }).click()
   await expect(marker).toHaveCount(0)
+})
+
+test('Manabí focus shows a topic summary and incident details without zoom', async ({ page }) => {
+  await page.goto('/mapa')
+  await page.getByRole('button', { name: 'Centrar en Manabí' }).click()
+  const overview = page.getByRole('region', { name: 'Manabí', exact: true })
+  await expect(overview.getByRole('link', { name: 'Ver fichas sin acercar' })).toHaveAttribute('href', '#map-focus-list')
+  await expect(page.getByRole('checkbox', { name: 'Monitoreo de lluvias CZ4 e INAMHI' })).not.toBeChecked()
+  const notices = page.getByRole('region', { name: 'Avisos de esta zona' })
+  await overview.getByRole('button', { name: /Inundaciones y ríos/ }).click()
+  const miraflores = notices.locator('details').filter({ has: page.locator('summary').getByText('Miraflores · inundación reportada', { exact: true }) })
+  await miraflores.locator('summary').click()
+  await expect(miraflores.getByText('Solución parcial reportada', { exact: true })).toBeVisible()
+  await overview.getByRole('button', { name: /Vías y puentes/ }).click()
+  await expect(notices.locator('summary').getByText(/Puente destruido/)).toBeVisible()
+  await expect(notices.locator('summary').getByText(/Miraflores · inundación/)).toHaveCount(0)
 })
 
 test('news can prioritize nearby articles and show the visitor location on the map', async ({ page, context }) => {

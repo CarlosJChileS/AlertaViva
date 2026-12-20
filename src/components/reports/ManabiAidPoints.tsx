@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { divIcon, type Marker as LeafletMarker } from 'leaflet'
+import { divIcon, type LatLngTuple, type Marker as LeafletMarker } from 'leaflet'
 import { Marker, Popup, useMap } from 'react-leaflet'
 import { Link, useSearchParams } from 'react-router-dom'
 import { manabiAidPoints, manabiAidSourcesReviewedOn } from '@/integrations/official/manabiAid'
@@ -156,7 +156,7 @@ export function CityAidList({ city, kind }: { city: MapCity; kind?: 'shelter' | 
   if (!points.length && !extraShelters.length) return <p>No hay refugios o acopios documentados para este filtro.</p>
   return <div>
     <h3 className="panel__title">{kind === 'shelter' ? 'Refugios' : kind === 'donation' ? 'Acopios' : 'Refugios y acopios'}</h3>
-    <ul className="home-map__point-list">
+    <ul className="map-point-list">
       {points.map(point => <li key={point.id}><details>
         <summary>{point.name}{point.closed ? ' · Cierre reportado' : ''}</summary>
         <AidPointDetails point={point} />
@@ -170,17 +170,44 @@ export function CityAidList({ city, kind }: { city: MapCity; kind?: 'shelter' | 
   </div>
 }
 
-export function ManabiAidLayer({ followLink = false, province, kind, city }: {
-  followLink?: boolean; province?: string; kind?: 'shelter' | 'donation'; city?: MapCity
+type AidArea = { province?: string; near?: LatLngTuple | null; radiusKm?: number }
+
+function inAidArea(point: AidPoint, { province, near, radiusKm }: AidArea) {
+  return (!province || (point.province ?? 'Manabí') === province) &&
+    (!near || (distanceFrom(near, point) ?? Infinity) <= (radiusKm ?? 15))
+}
+
+export function FocusedAidIndex({ summaryOnly = false, ...area }: AidArea & { summaryOnly?: boolean }) {
+  const { points } = useNationalShelters()
+  const nearby = rankByDistance(points.filter(point => inAidArea(point, area)), area.near ?? null, point => point)
+  if (!nearby.length) return null
+  const shelters = nearby.filter(({ entry }) => entry.kind === 'shelter').length
+  const donations = nearby.length - shelters
+  if (summaryOnly) return <p className="field__hint">
+    <a href="#map-focus-aid">{shelters} refugios y {donations} acopios documentados</a>
+  </p>
+  return <div className="map-focus__aid" id="map-focus-aid">
+    <h3 className="panel__title">Refugios y acopios de esta zona</h3>
+    <ul className="map-point-list">
+      {nearby.map(({ entry: point }) => <li key={point.id}><details>
+        <summary>{point.name}{point.closed ? ' · Cierre reportado' : ''}</summary>
+        <AidPointDetails point={point} />
+      </details></li>)}
+    </ul>
+  </div>
+}
+
+export function ManabiAidLayer({ followLink = false, province, kind, city, near, radiusKm }: AidArea & {
+  followLink?: boolean; kind?: 'shelter' | 'donation'; city?: MapCity
 }) {
   const { points, cut, references: nationalReferences, closures: nationalClosures } = useNationalShelters()
   const [params] = useSearchParams()
   const pointId = followLink && !params.get('incidente') ? params.get('ayuda') : null
   return <>
     {points.filter(point => (!city || belongsToMapCity(city, point.location, point.province ?? 'Manabí')) &&
-      (!kind || point.kind === kind) && (!province || (point.province ?? 'Manabí') === province || point.id === pointId))
+      (!kind || point.kind === kind) && (inAidArea(point, { province, near, radiusKm }) || point.id === pointId))
       .map(point => <AidMarker key={point.id} point={point} selected={point.id === pointId} />)}
-    {followLink && kind !== 'donation' && provinces.filter(area => !province || area.name === province).map(area => {
+    {followLink && !near && kind !== 'donation' && provinces.filter(area => !province || area.name === province).map(area => {
       const references = nationalReferences.filter(row => row.province === area.name)
       const closures = nationalClosures.filter(row => row.province === area.name)
       if (!references.length && !closures.length) return null

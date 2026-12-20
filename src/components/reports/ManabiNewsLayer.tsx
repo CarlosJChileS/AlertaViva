@@ -172,7 +172,7 @@ function NewsDetails({ item, onShowGeometry }: { item: ManabiNewsItem; onShowGeo
 export function ManabiNewsIndex({ items, heading = 'Consultar noticias de Manabí', individual = false }: {
   items: readonly ManabiNewsItem[]; heading?: string; individual?: boolean
 }) {
-  if (individual) return <ul className="home-map__point-list">{items.map(item => <li key={item.id}>
+  if (individual) return <ul className="map-point-list">{items.map(item => <li key={item.id}>
     <details>
       <summary><NewsCategoryIcon category={item.category} />{' '}{item.title}</summary>
       <NewsDetails item={item} />

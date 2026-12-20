@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { CloudRain, Crosshair, HandHeart, Layers3, MapPin, Search, TriangleAlert } from 'lucide-react'
+import { CloudRain, Construction, Crosshair, Droplets, HandHeart, Layers3, MapPin, Search, TriangleAlert } from 'lucide-react'
 import {
   confirmReport,
   getSession,
@@ -24,7 +24,7 @@ import { AidConnectionsLayer } from '@/components/reports/AidConnectionsLayer'
 import { AidSituation } from '@/components/reports/AidSituation'
 import { IncidentHeatLayer, IncidentHeatLegend } from '@/components/reports/IncidentHeatLayer'
 import { usePendingAid } from '@/components/reports/usePendingAid'
-import { ManabiAidIndex, ManabiAidLayer } from '@/components/reports/ManabiAidPoints'
+import { FocusedAidIndex, ManabiAidIndex, ManabiAidLayer } from '@/components/reports/ManabiAidPoints'
 import { ManabiCategoryLegend, ManabiNewsIndex, ManabiNewsLayer, newsCategoryLabels } from '@/components/reports/ManabiNewsLayer'
 import { categoryLabel } from '@/components/ui/CategoryLabel'
 import { reportStatusLabels } from '@/components/ui/ReportStatus'
@@ -38,7 +38,7 @@ import { usePublishedNews } from '@/integrations/news/usePublishedNews'
 import { aidSupplyLabels, findAidConnections } from '@/integrations/official/aidConnections'
 import { provinces, searchText } from '@/integrations/ecuador'
 import { useDeviceLocation } from '@/integrations/useDeviceLocation'
-import { distanceLabel, rankByDistance } from '@/integrations/aidDistance'
+import { distanceFrom, distanceLabel, rankByDistance } from '@/integrations/aidDistance'
 import '@/styles/map-panel.css'
 
 const zoneMessages: Record<ZoneStatus, string> = {
@@ -46,6 +46,22 @@ const zoneMessages: Record<ZoneStatus, string> = {
   loading: 'Consultando el detalle de la capa oficial.',
   ready: 'Detalle de la capa oficial disponible.',
   backup: 'El servidor de detalle no respondió. Se muestra la vista general guardada.',
+}
+
+const nearbyRadius = 15
+const overviewTopics = {
+  all: { label: 'Todos', Icon: Layers3 },
+  water: { label: 'Inundaciones y ríos', Icon: Droplets },
+  roads: { label: 'Vías y puentes', Icon: Construction },
+  needs: { label: 'Necesidades de ayuda', Icon: HandHeart },
+  other: { label: 'Otros avisos', Icon: TriangleAlert },
+} as const
+type OverviewTopic = keyof typeof overviewTopics
+
+function topicFor(category: string): Exclude<OverviewTopic, 'all'> {
+  if (['flood', 'overflow', 'river', 'flooded_street', 'river_overflow'].includes(category)) return 'water'
+  if (['road', 'bridge', 'blocked_road'].includes(category)) return 'roads'
+  return category === 'aidGap' ? 'needs' : 'other'
 }
 
 export function MapPage() {
@@ -60,6 +76,13 @@ export function MapPage() {
   const province = provinces.find(({ name }) => name === regionFilter)
   const requestedArea = regionFilter === 'ecuador' || regionFilter === 'continental' ? regionFilter : province
   const provinceFocus = mantaSectorsOnly || params.has('incidente') || params.has('ayuda') || params.has('red') ? undefined : requestedArea
+  const nearPosition = !specialView && params.get('vista') === 'cerca' ? position : null
+  const overviewTitle = !specialView && !params.has('incidente') && !params.has('ayuda') && !params.has('red')
+    ? nearPosition ? 'A 15 km de tu ubicación' : province?.name : undefined
+  const [overviewTopic, setOverviewTopic] = useState<OverviewTopic>('all')
+  const activeTopic = overviewTitle ? overviewTopic : 'all'
+  const isNearby = (item: { latitude: number; longitude: number }) =>
+    !nearPosition || (distanceFrom(nearPosition, item) ?? Infinity) <= nearbyRadius
   const [mapSearch, setMapSearch] = useState('')
   const terms = searchText(mapSearch).split(/\s+/).filter(Boolean)
   const matchesProvince = (value?: string | null) => !province || searchText(value ?? '') === searchText(province.name)
@@ -83,7 +106,7 @@ export function MapPage() {
   const [showMonitoring, setShowMonitoring] = useState(true)
   const [showRequests, setShowRequests] = useState(true)
   const { items: pendingAid, unavailable: aidUnavailable } = usePendingAid()
-  const [manabiFocusRequest, setManabiFocusRequest] = useState(0)
+  const [provinceFocusRequest, setProvinceFocusRequest] = useState(0)
   const [manabiCategory, setManabiCategory] = useState<ManabiNewsCategory | ''>('')
   const [zoneStatus, setZoneStatus] = useState<ZoneStatus>('overview')
   const requestSequence = useRef(0)
@@ -126,22 +149,25 @@ export function MapPage() {
     }
   }, [load])
 
-  const filtered = reports.filter(report =>
+  const scopedReports = reports.filter(report =>
     report.status !== 'rejected' && (!category || report.category === category) && (!status || report.status === status) &&
-    matchesProvince(report.region) && matchesSearch([report.city, report.region, report.description, categoryLabel(report.category)].join(' ')),
+    isNearby(report) && matchesProvince(report.region) && matchesSearch([report.city, report.region, report.description, categoryLabel(report.category)].join(' ')),
   )
   const news = useMemo(() => [...manabiPress, ...published], [published])
   const filteredNews = news.filter(item => !manabiCategory || item.category === manabiCategory)
   const sectorItems = mantaSectorAid.filter(item =>
     (sectorStatus === 'falta' ? Boolean(item.needs?.length) : sectorStatus === 'llego' ? Boolean(item.aidReceived?.length) : true) &&
     matchesSearch(`${item.title} ${item.canton} ${item.needs?.join(' ')}`))
-  const mapItems = mantaSectorsOnly ? sectorItems : [
+  const scopedItems = mantaSectorsOnly ? sectorItems : [
     ...(roadsOnly ? news : showManabi ? filteredNews : []),
     ...(showMonitoring ? manabiContext : []),
     ...(showRequests ? pendingAid : []),
   ].filter(item => (!roadsOnly || item.category === 'road' || item.category === 'bridge') &&
     (item.id === params.get('incidente') ||
-      (matchesProvince(item.province ?? 'Manabí') && matchesSearch(`${item.canton} ${item.title} ${item.summary}`))))
+      (isNearby(item) && matchesProvince(item.province ?? 'Manabí') && matchesSearch(`${item.canton} ${item.title} ${item.summary}`))))
+  const matchesTopic = ({ category: itemCategory }: { category: string }) => activeTopic === 'all' || topicFor(itemCategory) === activeTopic
+  const mapItems = scopedItems.filter(matchesTopic)
+  const filtered = scopedReports.filter(matchesTopic)
   const needsToConnect = mapItems.filter(item => item.requestedSupplies?.length || item.needs?.length || item.aidReceived?.length)
   const selectedNeed = params.get('red')
   const focusedNeed = needsToConnect.find(item => item.id === selectedNeed)
@@ -154,8 +180,17 @@ export function MapPage() {
     : !showManabi && !showMonitoring && !showZones && !showRainfall && showAid && showRequests ? 'aid'
     : !showManabi && !showMonitoring && showZones && showRainfall && !showAid && !showRequests ? 'rain'
     : undefined
+  const mapReports = mantaSectorsOnly ? [] : filtered.filter(report => roadsOnly ? report.category === 'blocked_road' : isAidPoint(report.category)
+    ? showAid && report.status === 'verified'
+    : view !== 'aid' && view !== 'rain')
+  const overviewSort = nearPosition ? rankByDistance(mapItems, nearPosition, item => item).map(({ entry }) => entry)
+    : [...mapItems].sort((left, right) => Date.parse(right.publishedAt) - Date.parse(left.publishedAt))
+  const overviewCounts = [...scopedItems, ...scopedReports.filter(report => !isAidPoint(report.category) &&
+    view !== 'aid' && view !== 'rain')]
+  const aidVisible = showAid && (activeTopic === 'all' || activeTopic === 'needs')
 
   function chooseView(next: 'all' | 'incidents' | 'aid' | 'rain') {
+    setOverviewTopic('all')
     if (specialView) {
       const nextParams = new URLSearchParams(params)
       nextParams.delete('capa')
@@ -191,9 +226,24 @@ export function MapPage() {
 
   function centerOnManabi() {
     setParams({ provincia: 'Manabí' })
-    setMapSearch('')
-    setManabiFocusRequest((request) => request + 1)
+    setProvinceFocusRequest(request => request + 1)
+    simplifyFocusedView()
     scrollToMap()
+  }
+
+  function simplifyFocusedView() {
+    setMapSearch('')
+    setOverviewTopic('all')
+    setCategory('')
+    setStatus('')
+    setManabiCategory('')
+    setShowManabi(true)
+    setShowMonitoring(true)
+    setShowRequests(true)
+    setShowAid(true)
+    setShowRainfall(false)
+    setShowZones(false)
+    setShowHeat(false)
   }
 
   function scrollToMap() {
@@ -211,12 +261,13 @@ export function MapPage() {
         <div className="button-row map-panel__actions">
           <Link className="button button--secondary" to="/vias">Estado de las vías</Link>
           <button type="button" className="button button--primary" disabled={locating} onClick={() => locate(() => {
-            setParams({})
+            setParams({ vista: 'cerca' })
+            simplifyFocusedView()
             scrollToMap()
           })}>
             <Crosshair size={17} aria-hidden="true" /> {locating ? 'Buscando ubicación…' : position ? 'Centrar en mi ubicación' : 'Usar mi ubicación'}
           </button>
-          <button type="button" className="button button--secondary" disabled={mapItems.length === 0} onClick={centerOnManabi}>
+          <button type="button" className="button button--secondary" onClick={centerOnManabi}>
             <Crosshair size={17} aria-hidden="true" /> Centrar en Manabí
           </button>
           {!specialView && <a className="button button--secondary map-panel__filters-link" href="#mapa-controles"><Layers3 size={17} aria-hidden="true" /> Capas y filtros</a>}
@@ -226,16 +277,19 @@ export function MapPage() {
       {locationError && <p className="field__hint" role="status">{locationError}</p>}
       {position && <div className="button-row map-panel__location-status">
         <p className="field__hint" role="status">El punto azul muestra tu ubicación en esta vista.</p>
-        <button type="button" className="button button--secondary" disabled={locating} onClick={removeLocation}>Quitar mi ubicación</button>
+        <button type="button" className="button button--secondary" disabled={locating} onClick={() => {
+          removeLocation()
+          if (nearPosition) { setOverviewTopic('all'); setParams({}) }
+        }}>Quitar mi ubicación</button>
       </div>}
       {offline && <p className="field__hint" role="status">Sin conexión. Las imágenes del mapa pueden estar incompletas.</p>}
       <div className="map-toolbar" role="search" aria-label="Buscar en el mapa">
         {!mantaSectorsOnly && <label className="field">
           <span className="field__label"><MapPin size={17} aria-hidden="true" /> Provincia</span>
-          <select className="select" value={regionFilter} onChange={event => setParams({
+          <select className="select" value={regionFilter} onChange={event => { setOverviewTopic('all'); setParams({
             ...(event.target.value ? { provincia: event.target.value } : {}),
             ...(roadsOnly ? { capa: 'vias' } : {}),
-          })}>
+          }) }}>
             <option value="">Todos los datos · vista inicial de Manabí</option>
             <option value="continental">Ecuador continental</option>
             <option value="ecuador">Todo Ecuador</option>
@@ -302,22 +356,44 @@ export function MapPage() {
       <div className="map-panel__workspace">
         <div className="map-panel__view">
           <div className="map-anchor" tabIndex={-1} ref={mapAnchor}>
-            <ReportMap reports={mantaSectorsOnly ? [] : filtered.filter(report => roadsOnly ? report.category === 'blocked_road' : isAidPoint(report.category)
-              ? showAid && report.status === 'verified'
-              : view !== 'aid' && view !== 'rain')}>
-              <ProvinceMapFocus province={provinceFocus} />
-              {position && <DeviceLocationMarker position={position} center={!specialView && !regionFilter && !params.has('incidente') && !params.has('ayuda') && !params.has('red')} />}
+            {overviewTitle && <section className="map-focus" aria-labelledby="map-focus-title">
+              <div className="map-focus__title">
+                <h2 id="map-focus-title">{overviewTitle}</h2>
+                <a href="#map-focus-list">Ver fichas sin acercar</a>
+              </div>
+              <div className="map-focus__topics" role="group" aria-label="Filtrar avisos de esta zona">
+                {Object.entries(overviewTopics).map(([topic, { label, Icon }]) => {
+                  const count = topic === 'all' ? overviewCounts.length : overviewCounts.filter(item => topicFor(item.category) === topic).length
+                  return <button type="button" className="button button--secondary" data-topic={topic} aria-pressed={activeTopic === topic}
+                    key={topic} onClick={() => setOverviewTopic(topic as OverviewTopic)}>
+                    <Icon size={17} aria-hidden="true" /><span>{label}</span><strong>{count}</strong>
+                  </button>
+                })}
+              </div>
+              {aidVisible && <FocusedAidIndex province={province?.name} near={nearPosition} radiusKm={nearbyRadius} summaryOnly />}
+            </section>}
+            <ReportMap reports={mapReports}>
+              <ProvinceMapFocus key={provinceFocusRequest} province={provinceFocus} />
+              {position && <DeviceLocationMarker position={position} focusZoom={nearPosition ? 13 : undefined}
+                center={!specialView && !regionFilter && !params.has('incidente') && !params.has('ayuda') && !params.has('red')} />}
               {!specialView && showZones && <FloodZonesLayer onStatus={setZoneStatus} />}
               {!specialView && showRainfall && rainfall.snapshot && <RainfallLayer data={rainfall.snapshot.data} province={province?.name} />}
               {!specialView && showHeat && <IncidentHeatLayer items={mapItems} reports={filtered} />}
-              <ManabiNewsLayer items={mapItems} focusRequest={mantaSectorsOnly ? (params.has('incidente') ? 0 : 1) : manabiFocusRequest}
+              <ManabiNewsLayer items={mapItems} focusRequest={mantaSectorsOnly ? (params.has('incidente') ? 0 : 1) : 0}
                 selectedId={params.get('incidente')} sectorAid={mantaSectorsOnly} />
               <MapIncidentFocus items={mapItems} />
-              {!mantaSectorsOnly && (roadsOnly || (showManabi && !manabiCategory)) && <RoadReferenceLayer province={province?.name} matches={matchesSearch} />}
-              {!specialView && showAid && <ManabiAidLayer followLink province={province?.name} />}
+              {!mantaSectorsOnly && (roadsOnly || (!overviewTitle && showManabi && !manabiCategory)) && <RoadReferenceLayer province={province?.name} matches={matchesSearch} />}
+              {!specialView && aidVisible && <ManabiAidLayer followLink province={province?.name} near={nearPosition} radiusKm={nearbyRadius} />}
               {showAid && focusedNeed && <AidConnectionsLayer need={focusedNeed} connections={connections} focus={!params.has('ayuda')} />}
             </ReportMap>
           </div>
+          {overviewTitle && <section className="map-focus__list" id="map-focus-list" aria-labelledby="map-focus-list-title">
+            <h2 className="panel__title" id="map-focus-list-title">Avisos de esta zona</h2>
+            {overviewSort.length > 0 ? <ManabiNewsIndex items={overviewSort} individual />
+              : <p className="field__hint">No hay noticias o avisos documentados para este filtro.</p>}
+            {mapReports.length > 0 && <a href="#map-list-title">Ver reportes ciudadanos de esta zona</a>}
+            {aidVisible && <FocusedAidIndex province={province?.name} near={nearPosition} radiusKm={nearbyRadius} />}
+          </section>}
           {!roadsOnly && focusedNeed && showAid && (
             <section className="map-panel__aid-results" aria-labelledby="aid-community-title">
               <header>
@@ -396,7 +472,6 @@ export function MapPage() {
             <label>
               <input type="checkbox" checked={showManabi} onChange={(event) => {
                 setShowManabi(event.target.checked)
-                setManabiFocusRequest(0)
               }} />
               Noticias verificadas
             </label>
@@ -465,7 +540,7 @@ export function MapPage() {
         </aside>}
       </div>
 
-      {!specialView && showManabi && (
+      {!specialView && !overviewTitle && showManabi && (
         <div className="stack">
           <p className="field__hint">
             Consulta la fecha de cada reporte y el{' '}
@@ -476,18 +551,18 @@ export function MapPage() {
         </div>
       )}
 
-      {!specialView && showMonitoring && (
+      {!specialView && !overviewTitle && showMonitoring && (
         <div className="stack">
           <p className="field__hint">Consulta el corte de cada ficha. La cobertura de ayuda y el nivel actual de los ríos requieren confirmación.</p>
           <ManabiNewsIndex items={manabiContext} heading="Consultar seguimiento y solicitudes de ayuda" />
           <Link to="/ayuda">Publicar una necesidad de ayuda</Link>
         </div>
       )}
-      {!specialView && showAid && <>
+      {!specialView && !overviewTitle && showAid && <>
         <ManabiAidIndex />
         <Link to="/ayuda#apoyo-comunitario">Consultar convocatorias de apoyo en Manta y Montecristi</Link>
       </>}
-      {!specialView && showRequests && (aidUnavailable
+      {!specialView && !overviewTitle && showRequests && (aidUnavailable
         ? <p className="field__hint" role="status">No se pudieron actualizar las solicitudes comunitarias.</p>
         : pendingAid.length > 0 && <ManabiNewsIndex items={pendingAid} heading="Solicitudes abiertas en AlertaViva" />)}
 
