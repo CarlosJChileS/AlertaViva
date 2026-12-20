@@ -12,9 +12,9 @@ const sources = [
 ]
 const maximumBytes = 2 * 1024 * 1024
 
-async function readSection(path) {
-  const response = await fetch(`${host}/${path}/`, { redirect: 'error', signal: AbortSignal.timeout(6500) })
-  if (!response.ok || !response.body) throw new Error(`Archivo no disponible: ${path}`)
+export async function readOfficialHtml(url) {
+  const response = await fetch(url, { redirect: 'error', signal: AbortSignal.timeout(6500) })
+  if (!response.ok || !response.body) throw new Error('No se pudo consultar el portal oficial')
   const reader = response.body.getReader()
   const decoder = new TextDecoder()
   let html = ''
@@ -29,10 +29,23 @@ async function readSection(path) {
     }
     html += decoder.decode(value, { stream: true })
   }
-  const { document } = parseHTML(html + decoder.decode())
+  return parseHTML(html + decoder.decode()).document
+}
+
+async function readSection(path) {
+  const document = await readOfficialHtml(`${host}/${path}/`)
   const section = document.querySelector('section.line-right')
   if (!section) throw new Error('El índice oficial cambió de estructura')
   return section
+}
+
+export async function latestRainReport() {
+  const documents = await readDocuments(...sources[0])
+  const reports = documents.flatMap(([, title, , url]) => {
+    const number = Number(title.match(/(?:sit\s*rep)\s+nacional\s*(?:no\.?\s*)?(\d+)/i)?.[1])
+    return Number.isFinite(number) ? [{ title, url, number }] : []
+  })
+  return reports.sort((a, b) => b.number - a.number)[0] ?? null
 }
 
 function clean(text) {

@@ -5,6 +5,18 @@ const nationalReport = 'https://www.gestionderiesgos.gob.ec/wp-content/uploads/2
 
 export const ecuadorNews: readonly ManabiNewsItem[] = [
   {
+    id: 'azuay-e59-giron-km41-2026-12-17',
+    title: 'E59 · paso controlado tras trabajos en Girón',
+    summary: 'El MIT informó que recuperó la mesa vial en el km 41 de la E59 Cuenca–Girón–Pasaje. El marcador sitúa El Pongo como referencia del sector señalado por Gestión de Riesgos.',
+    category: 'road', origin: 'official', canton: 'Girón · El Pongo', province: 'Azuay',
+    latitude: -3.14307, longitude: -79.08477, eventDate: '2026-12-17', publishedAt: '2026-12-17',
+    sources: [
+      { label: roadSources.mitRecovery.name, url: roadSources.mitRecovery.url },
+      { label: 'Gestión de Riesgos · ubicación del km 41', url: 'https://www.gestionderiesgos.gob.ec/wp-content/uploads/2026/12/SitRep_No_25_Lluvias_Azuay_29082026_al_13122026_15h40.pdf#page=7' },
+      { label: 'Referencia de El Pongo · Mapcarta', url: 'https://mapcarta.com/es/19659744' },
+    ],
+  },
+  {
     id: 'montanita-e15-cierre-2026-12-18',
     title: 'Cierre reportado de la E15 en Montañita',
     summary: 'El Ministerio informó de un cierre tras la creciente del río Chicharrón el 18 de diciembre. El punto corresponde a la localidad de Montañita como referencia. Consulta el estado vigente con ECU 911.',

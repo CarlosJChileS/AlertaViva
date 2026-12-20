@@ -26,4 +26,5 @@
 - **Lectura de noticias:** las publicaciones filtradas se muestran en bloques de 12. Los balances provinciales enlazan a su fuente y al mapa de la provincia.
 - **Seguimiento de incidentes:** Noticias y el mapa muestran estado, fecha y fuente cuando existe documentación del desenlace. Los casos sin una actualización registrada quedan pendientes de confirmación.
 - **Actualizaciones de incidentes:** el escáner RSS identifica candidatos sobre recuperación. Gestión puede publicar seguimientos con fecha, fuente, acciones y pendientes. La app consulta los seguimientos cada hora.
+- **Vías y refugios en Ecuador:** la consulta horaria muestra el último parte enlazado por el MIT y extrae activos y cierres del SitRep de la SNGR cuando el formato y los totales se verifican. El mapa mantiene referencias provinciales para alojamientos sin coordenadas confirmadas y marca los estados viales revisados.
 - **Entrega:** [Vercel](https://alertaviva.vercel.app) publica automáticamente desde `main`. Pendiente configurar SMTP para el registro público.

@@ -1,5 +1,6 @@
 import type { SourceMediaLink } from '@/components/media/SourceMedia'
 import type { AidSupply } from './aidConnections'
+import { nationalShelterSources } from './nationalShelters'
 
 const nationalReport = 'https://www.gestionderiesgos.gob.ec/wp-content/uploads/2026/12/SitRep_No_153_Lluvias_29082026_al_18122026_16h00.pdf'
 const mantaShelterReport = 'https://www.eluniverso.com/comunidad/ecuador/manta-habilita-un-segundo-albergue-para-damnificados-tras-devastadora-jornada-de-inundaciones-nota/'
@@ -18,6 +19,7 @@ type ManabiAidPoint = {
   reportedOn: string
   reviewedOn?: string
   evacuated?: boolean
+  closed?: boolean
   detail: string
   acceptedItems?: readonly string[]
   supplies?: readonly AidSupply[]
@@ -104,8 +106,9 @@ export const manabiAidPoints: readonly ManabiAidPoint[] = [
     longitude: -80.7198274,
     reportedOn: '2026-12-19',
     reviewedOn: '2026-12-19',
-    detail: 'Gestión de Riesgos informó que la primera fase del albergue estaba habilitada. El marcador usa el Colegio Réplica como referencia. El centro está frente al plantel.',
+    detail: 'Gestión de Riesgos registró 90 personas alojadas en el corte del 19 de diciembre a las 21:51. El cupo disponible y la recepción de nuevas familias siguen por confirmar. El centro está frente al Colegio Réplica.',
     sources: [
+      { label: 'Gestión de Riesgos · SitRep 155', url: nationalShelterSources.continuation },
       { label: 'Estado del albergue · El Universo', url: mantaShelterReport },
       { label: 'Dirección del centro · Municipio de Manta', url: 'https://manta.gob.ec/db/municipio/transparencia/lotaip/2022/mayo-2022/LOTAIP%20MES%20DE%20ABRIL%202022%20DIR.%20DE%20PART.%20CIUDADANA%20literal%20f1.-Formularios%20o%20formatos%20de%20solicitudes.pdf#page=10' },
       { label: 'Referencia del plantel · Escuelas Ecuador', url: 'https://escuelasecuador.com/manabi/manta/unidad-educativa-replica-manta-13H04537' },
@@ -118,11 +121,11 @@ export const manabiAidPoints: readonly ManabiAidPoint[] = [
     location: 'Manta · Los Esteros',
     latitude: -0.97854,
     longitude: -80.68677,
-    reportedOn: '2026-12-18',
+    reportedOn: '2026-12-19',
     reviewedOn: '2026-12-19',
-    detail: 'El informe nacional de las 16:00 registró familias alojadas en este refugio. La recepción de nuevas familias sigue por confirmar.',
+    detail: 'El corte del 19 de diciembre a las 21:51 registró 20 personas alojadas. La recepción de nuevas familias y el cupo disponible siguen por confirmar.',
     sources: [
-      { label: 'SNGR · alojamientos y refugios temporales', url: `${nationalReport}#page=7` },
+      { label: 'Gestión de Riesgos · SitRep 155', url: nationalShelterSources.continuation },
       { label: 'Referencia de ubicación · El Mercurio de Manta', url: 'https://mercuriomanta.com/lugar/casa-de-la-mujer-manta' },
     ],
   },
@@ -133,12 +136,13 @@ export const manabiAidPoints: readonly ManabiAidPoint[] = [
     location: 'San Vicente',
     latitude: -0.5911,
     longitude: -80.4094,
-    reportedOn: '2026-12-18',
+    reportedOn: '2026-12-19',
     reviewedOn: '2026-12-19',
-    evacuated: true,
-    detail: 'El mercado se usó como alojamiento temporal. Gestión de Riesgos informó que evacuó a personas de este punto el 18 de diciembre. El marcador es una referencia aproximada.',
+    closed: true,
+    detail: 'Gestión de Riesgos registró el cierre de este alojamiento el 19 de diciembre. El informe anterior documentó una evacuación. La reapertura como refugio sigue por confirmar.',
     media: [{ label: 'Foto del Mercado Municipal · El Universo, Francisco Verni Peralta', url: 'https://www.eluniverso.com/comunidad/ecuador/mas-de-690-personas-permanecen-en-alojamientos-temporales-de-guayas-y-manabi-por-las-lluvias-nota/' }],
     sources: [
+      { label: 'Gestión de Riesgos · cierre en el SitRep 155', url: nationalShelterSources.closures },
       { label: 'Declaraciones de Gestión de Riesgos sobre la evacuación · RTS', url: 'https://www.rts.com.ec/noticia/san-vicente-de-manabi-es-declarado-zona-de-desastre-tras-tres-emergencias-en-menos-de-un-mes/' },
       { label: 'SNGR · registro de alojamientos al corte de las 16:00', url: `${nationalReport}#page=7` },
       { label: 'Prefectura de Manabí', url: 'https://www.manabi.gob.ec/index.php/coe-provincial-activa-respuesta-interinstitucional-ante-la-emergencia-en-san-vicente/' },
@@ -152,11 +156,12 @@ export const manabiAidPoints: readonly ManabiAidPoint[] = [
     location: 'Sucre · km 8 de la vía a Tosagua',
     latitude: -0.65583,
     longitude: -80.39528,
-    reportedOn: '2026-12-18',
+    reportedOn: '2026-12-19',
     reviewedOn: '2026-12-19',
-    detail: 'La SNGR documentó el uso previo del campus como albergue. El 18 de diciembre se anunció un traslado preventivo hacia Bahía de Caráquez. La asignación de familias a este campus y la recepción actual requieren confirmación.',
+    detail: 'El corte de Gestión de Riesgos del 19 de diciembre a las 21:51 registró 136 personas alojadas. Confirma el ingreso y el cupo para nuevas familias.',
     media: [{ label: 'Foto del albergue habilitado · SNGR vía Metro Ecuador', url: 'https://www.metroecuador.com.ec/noticias/2026/12/09/habilitan-segundo-albergue-para-120-familias-afectadas-por-las-inundaciones-en-san-vicente/' }],
     sources: [
+      { label: 'Gestión de Riesgos · SitRep 155', url: nationalShelterSources.continuation },
       { label: 'Traslado anunciado hacia Bahía · El Universo', url: 'https://www.eluniverso.com/comunidad/ecuador/vicepresidenta-anuncia-evacuacion-preventiva-de-120-familias-de-san-vicente-hacia-albergue-en-bahia-de-caraquez-nota/' },
       { label: 'SNGR · habilitación previa del albergue PUCE', url: `${nationalReport}#page=15` },
       { label: 'El Universo · habilitación del albergue', url: 'https://www.eluniverso.com/comunidad/ecuador/san-vicente-habilitan-albergue-para-120-familias-afectadas-nota/' },

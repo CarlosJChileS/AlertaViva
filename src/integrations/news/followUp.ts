@@ -1,3 +1,5 @@
+import { roadSources } from '../nationalRoads'
+
 export const followUpLabels = {
   unknown: 'Sin seguimiento confirmado',
   responding: 'Atención reportada',
@@ -48,10 +50,22 @@ const followUps: Readonly<Partial<Record<string, FollowUp>>> = {
   },
   'san-vicente-alcatraz-bridge-damage-2026-12-05': {
     status: 'partial',
-    date: '2026-12-08',
-    action: 'Se reportó recuperación del paso tras retirar material. El MIT informó que trabajaba en un badén y una variante en Alcatraz.',
-    pending: 'Confirmar la reconstrucción definitiva del puente y el paso vigente por la variante.',
-    source: { label: 'MIT · respuesta en San Vicente', url: 'https://www.mit.gob.ec/el-presidente-daniel-noboa-visito-san-vicente-tras-fuertes-lluvias-en-manabi/' },
+    date: '2026-12-18',
+    action: 'El MIT confirmó que se restableció la circulación a la altura de Alcatraz. Continuaban los trabajos de recuperación y protección.',
+    pending: 'Confirmar el fin de las obras y el estado vigente de la E15. El cierre reportado el 19 de diciembre en Briceño corresponde a otro punto del corredor.',
+    source: { label: roadSources.mitAlcatraz.name, url: roadSources.mitAlcatraz.url },
+  },
+  'azuay-e59-giron-km41-2026-12-17': {
+    status: 'partial', date: '2026-12-17',
+    action: 'Se recuperó la plataforma vial y se restableció la circulación con paso controlado en el km 41.',
+    pending: 'Confirmar cuándo se eliminan las restricciones y comprobar el estado de los demás tramos.',
+    source: { label: roadSources.mitRecovery.name, url: roadSources.mitRecovery.url },
+  },
+  'manta-piedra-larga-deslizamiento-2026-12-18': {
+    status: 'responding', date: '2026-12-18',
+    action: 'El MIT reportó cierre por deslizamiento e identificó Manta–Colisa como ruta alterna en ese corte.',
+    pending: 'Confirmar el retiro del material, la reapertura del tramo y la disponibilidad actual de la alternativa.',
+    source: { label: roadSources.mitAlcatraz.name, url: roadSources.mitAlcatraz.url },
   },
   'puyango-proteccion-puente-2026-12-19': {
     status: 'responding',

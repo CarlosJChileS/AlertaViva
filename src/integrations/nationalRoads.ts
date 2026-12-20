@@ -15,9 +15,17 @@ export const roadSources = {
     name: 'Vistazo · 18 dic.',
     url: 'https://www.vistazo.com/amp/actualidad/2026-12-18-estado-de-vias-ecuador-carreteras-cerradas-restricciones-socavones-HE11374704',
   },
+  mitRecovery: {
+    name: 'MIT · Boletín 914, 17 dic.',
+    url: 'https://www.mit.gob.ec/mit-recupera-la-circulacion-en-corredores-estrategicos-y-registra-un-95-de-avance-en-la-via-aloag-santo-domingo/',
+  },
+  mitAlcatraz: {
+    name: 'MIT · Boletín 918, 18 dic.',
+    url: 'https://www.mit.gob.ec/gobierno-nacional-despliega-acciones-en-territorio-ante-las-emergencias-por-las-lluvias/',
+  },
 } as const
 
-export const roadStatuses = { closed: 'Cierre reportado', partial: 'Paso parcial reportado' } as const
+export const roadStatuses = { closed: 'Cierre reportado', partial: 'Paso parcial reportado', reopened: 'Circulación restablecida al corte' } as const
 
 type RoadNotice = readonly [
   province: string, road: string, status: keyof typeof roadStatuses, detail: string,
@@ -27,6 +35,7 @@ type RoadNotice = readonly [
 // Dated snapshots. Each status applies to the location and cut shown by its source.
 export const nationalRoads: readonly RoadNotice[] = [
   ['Azuay', 'Cuenca – Girón – Pasaje – Machala', 'partial', 'Mantenimiento vial en varios tramos.', 'metro'],
+  ['Azuay', 'E59 · Girón, sector El Pongo, km 41', 'partial', 'El MIT recuperó la mesa vial y habilitó paso controlado el 17 de diciembre. Falta confirmar circulación sin restricciones.', 'mitRecovery', undefined, 'azuay-e59-giron-km41-2026-12-17'],
   ['Azuay', 'Cuenca – Molleturo – Naranjal', 'partial', 'Deslizamiento en el km 95.', 'metro', 'El Triunfo – La Troncal – Cochancay'],
   ['Azuay', 'Paute – Guarumales – Méndez', 'partial', 'Restricciones en Sacre y el km 61.', 'metro'],
   ['Bolívar', 'Balsapamba – Chimbo por El Torneado', 'closed', 'Daño en un carril en Santa Lucía.', 'metro', 'E491 Chimbo – Guaranda por El Tejar'],
@@ -42,6 +51,7 @@ export const nationalRoads: readonly RoadNotice[] = [
   ['Esmeraldas', 'Esmeraldas – Camarones – El Edén – Colope', 'closed', 'Deslizamiento e inundación tras el desborde de un río.', 'vistazo'],
   ['Los Ríos', 'Babahoyo – Jujan (E25)', 'partial', 'Restricción en el km 55.', 'hora'],
   ['Manabí', 'Canoa – San Vicente', 'closed', 'Deslizamiento en el redondel de Briceño.', 'metro', undefined, 'canoa-san-vicente-briceno-cierre-2026-12-19'],
+  ['Manabí', 'E15 · Puente Alcatraz', 'reopened', 'El MIT confirmó la circulación en el punto el 18 de diciembre. Continuaban los trabajos de recuperación. El cierre posterior en Briceño corresponde a otro punto del corredor.', 'mitAlcatraz', undefined, 'san-vicente-alcatraz-bridge-damage-2026-12-05'],
   ['Manabí', 'Machalilla – Ayampe – límite con Santa Elena', 'closed', 'Socavón en el corredor.', 'metro'],
   ['Manabí', 'San Vicente – Chone', 'closed', 'Corte a la altura de Barquero.', 'metro', undefined, 'san-vicente-chone-barquero-2026-12-19'],
   ['Manabí', 'T de Buenos Aires – Manta', 'closed', 'Deslizamiento cerca del puente El Duende.', 'metro'],

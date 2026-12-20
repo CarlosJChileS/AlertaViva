@@ -19,6 +19,7 @@ import { ProvinceMapFocus, ReportMap } from '@/components/reports/ReportMap'
 import { DeviceLocationMarker } from '@/components/reports/DeviceLocationMarker'
 import { MapIncidentFocus } from '@/components/reports/MapIncidentFocus'
 import { RoadReferenceLayer } from '@/components/reports/RoadReferenceLayer'
+import { OfficialOperationsLinks } from '@/components/reports/OfficialOperationsLinks'
 import { AidConnectionsLayer } from '@/components/reports/AidConnectionsLayer'
 import { AidSituation } from '@/components/reports/AidSituation'
 import { IncidentHeatLayer, IncidentHeatLegend } from '@/components/reports/IncidentHeatLayer'
@@ -388,6 +389,8 @@ export function MapPage() {
           <ManabiNewsIndex items={sectorItems} heading="Ver avisos por sector" />
         </aside> : roadsOnly ? <aside className="map-panel__tools" aria-label="Fuentes viales">
           <p className="field__hint">Consulta la fecha del aviso y confirma el paso vigente antes de viajar.</p>
+          <p className="field__hint">El icono verde indica circulación restablecida al corte que figura en la ficha.</p>
+          <OfficialOperationsLinks kind="roads" />
           <Link to="/vias">Buscar todos los avisos viales</Link>
           <p><a href="https://www.ecu911.gob.ec/consulta-de-vias/" target="_blank" rel="noreferrer">Consultar vías en ECU 911</a></p>
         </aside> : <aside className="map-panel__tools" id="mapa-controles" tabIndex={-1} aria-label="Capas y filtros">

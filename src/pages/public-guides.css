@@ -69,3 +69,8 @@
   background: #fce3e1;
   color: #8c211a;
 }
+
+.public-guide__road-state--reopened {
+  background: #dff2e8;
+  color: #07543c;
+}

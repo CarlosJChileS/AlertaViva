@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { provinces, searchText } from '@/integrations/ecuador'
 import { mantaRoads, nationalRoads, roadSources, roadStatuses } from '@/integrations/nationalRoads'
+import { OfficialOperationsLinks } from '@/components/reports/OfficialOperationsLinks'
 import './public-guides.css'
 
 const ecu911 = 'https://www.ecu911.gob.ec/consulta-de-vias/'
@@ -28,8 +29,8 @@ export function RoadStatusPage() {
       <section aria-labelledby="national-roads">
         <h2 id="national-roads">Buscar novedades viales en Ecuador</h2>
         <p>Reportes del 17 al 19 de diciembre de 2026. Si un tramo no aparece, su estado puede ser desconocido. Consulta ECU 911 antes de salir.</p>
+        <OfficialOperationsLinks kind="roads" />
         <div className="public-guide__links">
-          <a href="https://www.mit.gob.ec/wp-content/uploads/downloads/2026/12/RVE_VIE18DIC.pdf" target="_blank" rel="noreferrer">Informe de la Red Vial Estatal · 18 de diciembre</a>
           <a href={roadSources.metro.url} target="_blank" rel="noreferrer">Reporte nacional · 19 de diciembre</a>
           <a href="#manta-roads">Avisos locales de Manta</a>
         </div>

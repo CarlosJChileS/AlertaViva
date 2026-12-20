@@ -7,6 +7,7 @@ import type { ManabiNewsCategory, ManabiNewsItem } from '@/integrations/news/man
 import { SourceMedia } from '@/components/media/SourceMedia'
 import { AidSituation } from './AidSituation'
 import { NewsFollowUp } from './NewsFollowUp'
+import { nationalRoads, roadSources, roadStatuses } from '@/integrations/nationalRoads'
 import { Link } from 'react-router-dom'
 
 export const newsCategoryLabels: Record<ManabiNewsCategory, string> = {
@@ -101,9 +102,9 @@ function displayDate(value: string) {
   return Number.isNaN(date.valueOf()) ? value : dateLabel.format(date)
 }
 
-function icon(category: ManabiNewsCategory, archive: boolean, aidStatus?: 'missing' | 'received') {
-  const color = aidStatus === 'missing' ? '#7e22ce' : aidStatus === 'received' ? '#047857' : newsCategoryColors[category]
-  const Icon = aidStatus === 'missing' ? HandHeart : aidStatus === 'received' ? CircleCheck : newsCategoryIcons[category]
+function icon(category: ManabiNewsCategory, archive: boolean, aidStatus?: 'missing' | 'received', reopened = false) {
+  const color = aidStatus === 'missing' ? '#7e22ce' : (aidStatus === 'received' || reopened) ? '#047857' : newsCategoryColors[category]
+  const Icon = aidStatus === 'missing' ? HandHeart : (aidStatus === 'received' || reopened) ? CircleCheck : newsCategoryIcons[category]
   return L.divIcon({
     className: `news-marker${archive ? ' news-marker--archive' : ''}`,
     html: `<span class="news-marker__symbol" style="background:${color}">${renderToStaticMarkup(<Icon size={18} aria-hidden="true" />)}</span>`,
@@ -141,10 +142,12 @@ function tracePositions(item: ManabiNewsItem) {
 
 function NewsDetails({ item, onShowGeometry }: { item: ManabiNewsItem; onShowGeometry?: () => void }) {
   const needsReview = item.relevanceThrough && calendar.format(new Date()) > item.relevanceThrough
+  const roadNotice = nationalRoads.find(road => road[6] === item.id)
   return (
     <div className="news-details">
       <p className="news-source-tag" style={{ color: newsCategoryColors[item.category] }}><NewsCategoryIcon category={item.category} />{' '}{item.origin === 'official' ? 'Fuente oficial' : item.origin === 'community' ? 'Solicitud documentada' : item.origin === 'request' ? 'Solicitud en AlertaViva' : 'Prensa'}{isArchive(item) ? ' · Archivo' : ''} · {newsCategoryLabels[item.category]}</p>
       <p><strong>{item.title}</strong></p>
+      {roadNotice && <p><strong>{roadStatuses[roadNotice[2]]}</strong> · <a href={roadSources[roadNotice[4]].url} target="_blank" rel="noreferrer">{roadSources[roadNotice[4]].name}</a></p>}
       {item.reviewed && <p>Verificada por AlertaViva</p>}
       {onShowGeometry && <button type="button" className="button button--secondary" onClick={onShowGeometry}>Acercar al trazado</button>}
       <p>{item.summary}</p>
@@ -224,7 +227,8 @@ export function ManabiNewsLayer({ items, focusRequest, selectedId, groupIcons = 
   }
 
   function markerIcon(item: ManabiNewsItem) {
-    return icon(item.category, isArchive(item), sectorAid ? item.needs?.length ? 'missing' : 'received' : undefined)
+    const reopened = nationalRoads.some(road => road[6] === item.id && road[2] === 'reopened')
+    return icon(item.category, isArchive(item), sectorAid ? item.needs?.length ? 'missing' : 'received' : undefined, reopened)
   }
 
   return (
