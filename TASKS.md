@@ -5,6 +5,7 @@
 - **Cobertura nacional:** selector de 24 provincias para mapas, refugios, acopios, servicios, solicitudes, noticias, vías y reportes. El directorio de alojamientos completa el corte SNGR 153 con referencias provinciales cuando falta una ubicación confirmada.
 - **Mapa vial:** vista de vías y puentes, con acceso a avisos agrupados por provincia y a fichas de cada tramo.
 - **Lectura del mapa por escala:** Inicio y Mapa agrupan avisos cercanos según el zoom. Cada grupo permite acercarse o consultar sus fichas sin desplazar los marcadores de sus coordenadas.
+- **Vista por cantones de Manabí:** Inicio carga los límites cantonales junto con vías, inundaciones y refugios. Los grupos se desglosan al acercarse y las fuentes en línea se vuelven a consultar cada hora.
 - **Vista por ciudad o cantón:** Inicio muestra iconos individuales y filtros por tema, con fichas de cada punto en una lista que no requiere zoom. Incluye ciudades de referencia provinciales y localidades con datos en AlertaViva.
 - **Vista enfocada en Mapa:** al centrar en Manabí o usar la ubicación, el mapa muestra un resumen por tema y fichas accesibles sin zoom. La vista de ubicación filtra a 15 km.
 - **Impacto provincial y geovisores:** Inicio abre centrado en Manabí. La vista nacional muestra límites provinciales y cifras del último SitRep validado con todos los totales, y al acercarse recupera el detalle local. Fuentes oficiales reúne el Registro Social, la Prefectura, el INEC y otros geovisores y muestra población censal por provincia y cantón de Manabí.

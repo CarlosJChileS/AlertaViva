@@ -432,7 +432,7 @@ export function MapPage() {
               {!specialView && showRainfall && rainfall.snapshot && <RainfallLayer data={rainfall.snapshot.data} province={province?.name} />}
               {!specialView && showHeat && <IncidentHeatLayer items={mapItems} reports={filtered} />}
               <ManabiNewsLayer items={mapItems} focusRequest={mantaSectorsOnly ? (params.has('incidente') ? 0 : 1) : 0}
-                selectedId={params.get('incidente')} sectorAid={mantaSectorsOnly} />
+                selectedId={params.get('incidente')} sectorAid={mantaSectorsOnly} showTopicIcons={province?.name === 'Manabí'} />
               <MapIncidentFocus items={mapItems} />
               {!mantaSectorsOnly && (roadsOnly || (!overviewTitle && showManabi && !manabiCategory)) && <RoadReferenceLayer province={province?.name} matches={matchesSearch} />}
               {!specialView && aidVisible && <ManabiAidLayer followLink={!canton} city={canton ? manabiCantonArea(canton) : undefined}

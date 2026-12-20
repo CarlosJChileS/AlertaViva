@@ -543,6 +543,8 @@
 .news-follow-up[data-status='responding'] { border-inline-start-color: #2563eb; }
 .citizen-map-marker { border-radius: 50%; }
 .news-marker__ring > span { display: grid; place-items: center; inline-size: 72%; block-size: 72%; border-radius: 50%; background: #142233; line-height: 1; }
+.news-marker__ring--topics > span { align-content: center; gap: .1rem; }
+.news-marker__topics { display: flex; gap: .12rem; }
 .news-marker--archive > span { filter: grayscale(0.62); }
 .map-point-list { display: grid; gap: .35rem; padding: 0; margin-block: .45rem; list-style: none; }
 .map-point-list details { padding: .65rem .8rem; border: 1px solid var(--color-border); border-radius: .6rem; background: var(--color-surface); }

@@ -113,8 +113,15 @@ function icon(category: ManabiNewsCategory, archive: boolean, aidStatus?: 'missi
   })
 }
 
-function groupIcon(items: readonly ManabiNewsItem[]) {
-  const size = items.length >= 20 ? 48 : items.length >= 8 ? 42 : 36
+function groupIcon(items: readonly ManabiNewsItem[], showTopicIcons: boolean) {
+  const hasRoad = items.some(({ category }) => category === 'road' || category === 'bridge')
+  const hasFlood = items.some(({ category }) => ['flood', 'overflow', 'river'].includes(category))
+  const topics = showTopicIcons ? [
+    ...(hasRoad ? [newsCategoryIcons.road] : []),
+    ...(hasFlood ? [newsCategoryIcons.flood] : []),
+  ] : []
+  const symbols = topics.map(Icon => renderToStaticMarkup(<Icon size={13} aria-hidden="true" />)).join('')
+  const size = topics.length > 1 ? 54 : (items.length >= 20 ? 48 : items.length >= 8 ? 42 : 36)
   const counts = new Map<string, number>()
   for (const { category } of items) {
     const color = newsCategoryColors[category]
@@ -129,7 +136,7 @@ function groupIcon(items: readonly ManabiNewsItem[]) {
   })
   return L.divIcon({
     className: `news-marker news-marker--group${items.every(isArchive) ? ' news-marker--archive' : ''}`,
-    html: `<span class="news-marker__ring" aria-hidden="true" style="background:conic-gradient(${segments.join(',')})"><span>${items.length}</span></span>`,
+    html: `<span class="news-marker__ring${symbols ? ' news-marker__ring--topics' : ''}" aria-hidden="true" style="background:conic-gradient(${segments.join(',')})"><span>${symbols ? `<span class="news-marker__topics">${symbols}</span>` : ''}${items.length}</span></span>`,
     iconSize: [size, size],
     iconAnchor: [size / 2, size / 2],
     popupAnchor: [0, -size / 2],
@@ -200,12 +207,13 @@ export function ManabiCategoryLegend({ items, showAid = false }: { items: readon
   </div>
 }
 
-export function ManabiNewsLayer({ items, focusRequest, selectedId, sectorAid = false, individual = false }: {
+export function ManabiNewsLayer({ items, focusRequest, selectedId, sectorAid = false, individual = false, showTopicIcons = false }: {
   items: readonly ManabiNewsItem[]
   focusRequest: number
   selectedId?: string | null
   sectorAid?: boolean
   individual?: boolean
+  showTopicIcons?: boolean
 }) {
   const map = useMapEvents({ zoomend: () => {
     setZoom(map.getZoom())
@@ -254,7 +262,7 @@ export function ManabiNewsLayer({ items, focusRequest, selectedId, sectorAid = f
           </FeatureGroup>
         )
       })}
-      {(individual || zoom >= 13 ? items.map(item => [{ item, position: [item.latitude, item.longitude] as LatLngTuple }])
+      {(individual || zoom >= (showTopicIcons ? 11 : 13) ? items.map(item => [{ item, position: [item.latitude, item.longitude] as LatLngTuple }])
         : groupNearbyNews(items, map, zoom, selectedId)).map(([first, ...neighbors]) => {
         const { item, position } = first
         const prefix = item.origin ? newsCategoryLabels[item.category] : 'Prensa'
@@ -278,7 +286,7 @@ export function ManabiNewsLayer({ items, focusRequest, selectedId, sectorAid = f
           <Marker
             key={groupId}
             position={position}
-            icon={groupIcon(group.map((member) => member.item))}
+            icon={groupIcon(group.map((member) => member.item), showTopicIcons)}
             title={title}
             alt={title}
             zIndexOffset={100}

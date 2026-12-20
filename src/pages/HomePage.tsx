@@ -12,6 +12,7 @@ import { WeatherPanel } from '@/integrations/weather/WeatherPanel'
 import { OfficialAlerts } from '@/integrations/official/OfficialAlerts'
 import { RainfallStatus } from '@/integrations/official/RainfallStatus'
 import { ReportList } from '@/components/reports/ReportList'
+import { RoadReferenceLayer } from '@/components/reports/RoadReferenceLayer'
 import { ReportMap } from '@/components/reports/ReportMap'
 import { DeviceLocationMarker } from '@/components/reports/DeviceLocationMarker'
 import { IncidentHeatLayer, IncidentHeatLegend } from '@/components/reports/IncidentHeatLayer'
@@ -36,7 +37,7 @@ import { distanceFrom } from '@/integrations/aidDistance'
 const dateLabel = new Intl.DateTimeFormat('es-EC', { day: 'numeric', month: 'short', timeZone: 'America/Guayaquil' })
 const priorityShelters = manabiAidPoints.filter(point => point.kind === 'shelter' && !point.evacuated && !point.closed).slice(0, 3)
 const mapTopics = {
-  summary: { label: 'Resumen', Icon: List },
+  summary: { label: 'Vista por cantones', Icon: List },
   all: { label: 'Todos los puntos', Icon: Layers },
   flood: { label: 'Inundaciones', Icon: Droplet },
   road: { label: 'Vías y puentes', Icon: Construction },
@@ -108,7 +109,8 @@ export function HomePage() {
     if (nearPosition && (distanceFrom(nearPosition, item) ?? Infinity) > 15) return false
     if (showProvince && (item.province ?? 'Manabí') !== 'Manabí') return false
     if (showProvince && canton && !matchesManabiCanton(canton, item.canton, item.province ?? 'Manabí')) return false
-    if (mapTopic === 'all' || mapTopic === 'summary') return true
+    if (mapTopic === 'all' || (summaryOnly && canton)) return true
+    if (summaryOnly) return ['road', 'bridge', 'flood', 'overflow', 'river'].includes(item.category)
     if (mapTopic === 'flood') return ['flood', 'overflow', 'river'].includes(item.category)
     if (mapTopic === 'road') return ['road', 'bridge'].includes(item.category)
     return mapTopic === 'needs' && (item.origin === 'request' || item.category === 'aidGap' || Boolean(item.needs?.length))
@@ -117,7 +119,9 @@ export function HomePage() {
     if (city && !belongsToMapCity(city, report.city ?? '', report.region ?? '')) return false
     if (nearPosition && (distanceFrom(nearPosition, report) ?? Infinity) > 15) return false
     if (showProvince && searchText(report.region ?? '') !== 'manabi') return false
-    if (mapTopic === 'all' || mapTopic === 'summary') return true
+    if (showProvince && canton && !matchesManabiCanton(canton, report.city ?? '', report.region ?? '')) return false
+    if (mapTopic === 'all' || (summaryOnly && canton)) return true
+    if (summaryOnly) return ['blocked_road', 'flood', 'flooded_street', 'river_overflow', 'community_shelter'].includes(report.category)
     if (mapTopic === 'flood') return ['flood', 'flooded_street', 'river_overflow'].includes(report.category)
     if (mapTopic === 'road') return report.category === 'blocked_road'
     return (mapTopic === 'shelter' && report.category === 'community_shelter') ||
@@ -286,22 +290,24 @@ export function HomePage() {
               : `Mostrando ${mapTopics[mapTopic].label.toLowerCase()}. Toca un punto para ver el lugar, la fecha y los detalles disponibles.`}
           </p>
           <a className="home-map__list-link" href={canton && summaryOnly ? '#canton-brief' : '#home-city-points'}>Ver fichas sin acercar</a>
-          <ReportMap key={city ? 'city' : nearPosition ? 'nearby' : 'region'} reports={summaryOnly ? [] : mapReports} preciseBounds>
+          <ReportMap key={city ? 'city' : nearPosition ? 'nearby' : 'region'} reports={mapReports} preciseBounds>
             {nearPosition && <DeviceLocationMarker position={nearPosition} center />}
             <FocusCity city={city} />
             {showProvince && <ManabiOutline filled={summaryOnly} />}
             {showProvince && <ManabiCantonsLayer selected={canton} counts={cantonCounts}
               showLabels={summaryOnly} onSelect={name => { setMapTopic('summary'); setCanton(name) }} />}
             {showHeatLayer && <IncidentHeatLayer items={mapNotices} reports={mapReports} />}
-            {(!summaryOnly || canton) && <ManabiNewsLayer items={mapNotices} focusRequest={0} individual={Boolean(city)} />}
-            {(!summaryOnly || canton) && aidVisible && <ManabiAidLayer kind={aidKind}
+            <ManabiNewsLayer items={mapNotices} focusRequest={0} individual={Boolean(city)} showTopicIcons={showProvince && summaryOnly} />
+            {showProvince && !canton && ['summary', 'all', 'road'].includes(mapTopic) &&
+              <RoadReferenceLayer province="Manabí" matches={() => true} />}
+            {aidVisible && <ManabiAidLayer kind={summaryOnly && !canton ? 'shelter' : aidKind}
               city={showProvince && canton ? manabiCantonArea(canton) : city} province={showProvince ? 'Manabí' : undefined} near={nearPosition} />}
           </ReportMap>
           {showProvince && <p className="field__hint"><a href={provinceBoundarySource} target="_blank" rel="noreferrer">Fuente del límite provincial · EEQ, DPA 2019</a></p>}
           {showHeatLayer && <p className="field__hint" id="home-heat-description">
             Concentración de publicaciones sobre lluvias y afectaciones con ubicación aproximada. No indica riesgo ni pronóstico de inundación.
           </p>}
-          {mapTopic === 'all' && <ManabiCategoryLegend items={mapNotices} showAid />}
+          {(summaryOnly || mapTopic === 'all') && <ManabiCategoryLegend items={mapNotices} showAid />}
           {showProvince && summaryOnly && canton ? <ManabiCantonPanel canton={canton} items={notices} />
             : <section className="home-map__details" id="home-city-points" aria-labelledby="home-city-points-title">
             <h3 id="home-city-points-title">{city ? `Puntos de ${city.name}` : nearPosition ? 'Puntos cerca de ti' : 'Avisos recientes de Manabí'}</h3>

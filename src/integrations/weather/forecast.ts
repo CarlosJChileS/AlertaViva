@@ -1,7 +1,7 @@
 import { requestWithTimeout } from '../request'
 
 export type Forecast = {
-  current: { time: string; temperature_2m: number; precipitation: number }
+  current: { time: string; interval?: number; temperature_2m: number; precipitation: number }
   days: Array<{
     date: string
     low: number
