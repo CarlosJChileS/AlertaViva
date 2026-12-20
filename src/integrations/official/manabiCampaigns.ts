@@ -42,11 +42,9 @@ export const manabiCampaigns: Campaign[] = [
     contact: { label: 'Contacto oficial de Mall del Pacífico', url: 'https://malldelpacifico.com.ec/contactos/' } },
   { category: 'donations', name: 'Fundación Río Manta', location: 'Miraflores, junto a la U. E. Luis Espinoza Martínez', details: 'Solicitan víveres e insumos. Horario por confirmar.' },
   { category: 'donations', name: 'Punto Costa Azul', location: 'Las Marías 1', details: 'Solicitan arroz, enlatados, granos, aceite, ropa y cobijas.' },
-  { category: 'donations', name: 'U. E. Stella Maris', location: 'Avenida 6 y calle 14, puerta 8', details: 'Solicitan agua y material de limpieza.', schedule: 'Apertura anunciada desde las 10:00.' },
   { category: 'donations', name: 'Club Rotario de Manta', location: 'Calle 15 y avenida 18', details: 'Solicitan ropa, alimentos, sábanas, colchones, kits de limpieza y medicinas para albergues.' },
   { category: 'donations', name: 'Unidad Educativa Israel', details: 'Solicitan clasificar los aportes por edades. Dirección por confirmar.', schedule: '19 de diciembre, 12:00 a 16:00. 20 de diciembre, 08:00 a 14:00.', endsAt: '2026-12-20T14:00:00-05:00' },
 
-  { category: 'coordination', name: 'JCI Manta', details: 'Coordina el punto de entrega y los aportes con la organización.' },
   { category: 'coordination', name: 'Colecta de ropa y fondos de San Pedro', location: 'San Pedro', details: 'Solicitan ropa infantil y de adultos, y aportes para preparar comida.' },
   { category: 'coordination', name: 'San Eloy Existe y MGTL Manabí', location: 'San Eloy, Montecristi', details: 'Solicitan agua, no perecibles, ropa limpia, artículos de aseo, pañales, medicinas básicas y alimento para mascotas.' },
   { category: 'coordination', name: 'Todos por Manta', details: 'Solicitan víveres y artículos de aseo.', schedule: 'Recogida y distribución anunciada para el 20 de diciembre.', endsAt: '2026-12-21T00:00:00-05:00' },

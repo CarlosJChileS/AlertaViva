@@ -29,6 +29,24 @@ type ManabiAidPoint = {
 
 export const manabiAidPoints: readonly ManabiAidPoint[] = [
   {
+    id: 'manta-stella-maris-jci',
+    kind: 'donation',
+    name: 'JCI Manta · Stella Maris',
+    location: 'Manta · avenida 6 y calle 14, puerta 8',
+    latitude: -0.94468,
+    longitude: -80.72541,
+    reportedOn: '2026-12-20',
+    reviewedOn: '2026-12-20',
+    recipientCanton: 'manta',
+    detail: 'Registro del afiche comunitario de JCI Manta para apoyar a las familias afectadas por El Niño. El afiche identifica la puerta 8 y no indica horario ni fecha de cierre. El marcador ubica el plantel de forma aproximada.',
+    acceptedItems: ['Alimentos no perecibles', 'Medicinas', 'Kits de ayuda'],
+    supplies: ['food'],
+    sources: [
+      { label: 'Dirección del plantel · Bachillerato Internacional', url: 'https://www.ibo.org/es/school/003483/' },
+      { label: 'Referencia cartográfica del plantel', url: 'https://ecuador.worldplaces.me/view-place/42799941-colegio-stella-maris.html' },
+    ],
+  },
+  {
     id: 'san-vicente-los-perales-acopio',
     kind: 'donation',
     name: 'Acopio reportado · Los Perales',

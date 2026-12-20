@@ -48,6 +48,28 @@ const mantaFoodAid = {
  */
 export const manabiNews: readonly ManabiNewsItem[] = [
   {
+    id: 'manta-miraflores-inundacion-2026-12-18',
+    title: 'Miraflores · inundación reportada',
+    summary: 'Gestión de Riesgos incluyó a Miraflores entre los sectores inundados el 18 de diciembre. El punto ubica el barrio de forma aproximada. El informe no detalla entregas ni necesidades pendientes para este barrio.',
+    category: 'flood', origin: 'official', canton: 'Manta · Miraflores', province: 'Manabí',
+    latitude: -0.95665, longitude: -80.71925, eventDate: '2026-12-18', publishedAt: '2026-12-18',
+    sources: [
+      { label: 'Gestión de Riesgos · SitRep 153, página 14', url: `${december18Report}#page=14` },
+      { label: 'Ubicación del barrio · OpenStreetMap/Mapcarta', url: 'https://mapcarta.com/es/19836700' },
+    ],
+  },
+  {
+    id: 'manta-azul-inundacion-2026-12-18',
+    title: 'Manta Azul · inundación reportada',
+    summary: 'Ecuavisa reportó calles inundadas en Manta Azul durante la tormenta del 18 de diciembre. El punto ubica la urbanización de forma aproximada. El estado actual de las calles y las necesidades de ayuda siguen por confirmar.',
+    category: 'flood', canton: 'Manta · Manta Azul', province: 'Manabí',
+    latitude: -0.96126, longitude: -80.76627, eventDate: '2026-12-18', publishedAt: '2026-12-18',
+    sources: [
+      { label: 'Ecuavisa · afectaciones por las lluvias en Manta', url: 'https://www.ecuavisa.com/ecuador/lluvias-en-manta-desbordan-dos-rios-y-abren-un-socavon-en-barbasquillo-20261218-0020.html' },
+      { label: 'Ubicación de la urbanización · OpenStreetMap/Mapcarta', url: 'https://mapcarta.com/es/N6775616955' },
+    ],
+  },
+  {
     id: 'manta-rescate-animales-2026-12-18',
     title: 'Rescate de mascotas tras las inundaciones en Manta y San Vicente',
     summary: 'Teleamazonas documentó evacuaciones de perros de un albergue de Manta y rescates ciudadanos en sectores inundados. El marcador sitúa Manta como referencia general. El reportaje recoge testimonios de redes y no establece un balance provincial de mascotas afectadas.',
