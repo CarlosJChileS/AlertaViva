@@ -1,4 +1,5 @@
 import type { NeedCategory, ReportCategory } from '@/lib/alertaviva'
+import { Activity, CloudLightning, Construction, Droplet, Flame, HandHeart, House, Mountain, Package, PawPrint, Plug, Sun, TentTree, TriangleAlert, Waves, type LucideIcon } from 'lucide-react'
 
 const reportLabels: Record<ReportCategory, string> = {
   flood: 'Inundación',
@@ -30,11 +31,11 @@ const needLabels: Record<NeedCategory, string> = {
   animal_aid: 'Ayuda animal',
 }
 
-const reportEmoji: Record<ReportCategory, string> = {
-  flood: '💧', flooded_street: '🌊', river_overflow: '🏞️', blocked_road: '🚧',
-  affected_home: '🏠', landslide: '⛰️', service_interruption: '🔌', affected_animals: '🐾',
-  earthquake_damage: '🏚️', volcanic_ash: '🌋', wildfire: '🔥', coastal_event: '🏖️',
-  storm_damage: '⛈️', drought_impact: '☀️', donation_center: '📦', community_shelter: '🏕️', aid_service: '🤝',
+const reportIcons: Record<ReportCategory, LucideIcon> = {
+  flood: Droplet, flooded_street: Waves, river_overflow: Waves, blocked_road: Construction,
+  affected_home: House, landslide: Mountain, service_interruption: Plug, affected_animals: PawPrint,
+  earthquake_damage: Activity, volcanic_ash: TriangleAlert, wildfire: Flame, coastal_event: Waves,
+  storm_damage: CloudLightning, drought_impact: Sun, donation_center: Package, community_shelter: TentTree, aid_service: HandHeart,
 }
 
 type CategoryLabelProps = {
@@ -58,11 +59,11 @@ export function CategoryLabel({
   kind = 'report',
   className = '',
 }: CategoryLabelProps) {
-  const emoji = kind === 'report' ? reportEmoji[category as ReportCategory] : undefined
+  const Icon = kind === 'report' ? reportIcons[category as ReportCategory] : undefined
   return <span className={`category-label ${className}`.trim()}>
-    {emoji && <span aria-hidden="true">{emoji}{' '}</span>}
+    {Icon && <><Icon size={16} aria-hidden="true" />{' '}</>}
     <span>{categoryLabel(category, kind)}</span>
   </span>
 }
 
-export { reportLabels, needLabels, reportEmoji }
+export { reportLabels, needLabels, reportIcons }

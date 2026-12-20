@@ -1,11 +1,13 @@
 import { useEffect, type ReactNode } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { MapPin } from 'lucide-react'
 import L, { type LatLngBoundsLiteral, type LatLngTuple } from 'leaflet'
 import { CircleMarker, MapContainer, Marker, Popup, TileLayer, useMap, useMapEvents, ZoomControl } from 'react-leaflet'
 import 'leaflet/dist/leaflet.css'
 import type { Report } from '@/lib/alertaviva'
 import { isAidPoint } from '@/lib/alertaviva'
 import { AidDirections } from './AidDirections'
-import { categoryLabel, CategoryLabel, reportEmoji } from '@/components/ui/CategoryLabel'
+import { categoryLabel, CategoryLabel, reportIcons } from '@/components/ui/CategoryLabel'
 import { SeverityBadge } from '@/components/ui/SeverityBadge'
 import type { Province } from '@/integrations/ecuador'
 
@@ -16,6 +18,11 @@ const severityColors: Record<Report['severity'], string> = {
   medium: '#b45309',
   high: '#c2410c',
   critical: '#b91c1c',
+}
+
+function CategoryIcon({ category }: { category: Report['category'] }) {
+  const Icon = reportIcons[category] ?? MapPin
+  return <Icon size={17} aria-hidden="true" />
 }
 
 type MapCanvasProps = {
@@ -65,7 +72,7 @@ export function ReportMap({ reports, compact, children }: {
             alt={categoryLabel(report.category)}
             icon={L.divIcon({
               className: 'news-marker citizen-map-marker',
-              html: `<span class="news-marker__symbol" style="background:${isAidPoint(report.category) ? '#047857' : severityColors[report.severity]}"><span class="news-marker__emoji" aria-hidden="true">${reportEmoji[report.category] ?? '📍'}</span></span>`,
+              html: `<span class="news-marker__symbol" style="background:${isAidPoint(report.category) ? '#047857' : severityColors[report.severity]}">${renderToStaticMarkup(<CategoryIcon category={report.category} />)}</span>`,
               iconSize: [28, 28],
               iconAnchor: [14, 14],
               popupAnchor: [0, -14],

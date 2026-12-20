@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { Activity, ArrowUpRight, CircleCheck, CloudLightning, CloudRain, Construction, Droplet, Eye, Flame, HandHeart, MapPin, Mountain, Plug, Sun, TriangleAlert, Waves, type LucideIcon } from 'lucide-react'
 import L, { type LatLngTuple, type Map as LeafletMap, type Point } from 'leaflet'
 import { FeatureGroup, Marker, Polyline, Popup, useMapEvents } from 'react-leaflet'
 import type { ManabiNewsCategory, ManabiNewsItem } from '@/integrations/news/manabi'
@@ -48,10 +50,15 @@ export const newsCategoryColors: Record<ManabiNewsCategory, string> = {
   other: '#006654',
 }
 
-const newsCategoryEmoji: Record<ManabiNewsCategory, string> = {
-  rain: '🌧️', bridge: '🌉', road: '🚧', flood: '💧', overflow: '🌊', landslide: '⛰️',
-  river: '📈', watch: '👀', aidGap: '🤝', service: '🔌', coast: '🏖️', earthquake: '🏚️',
-  volcanic: '🌋', wildfire: '🔥', tsunami: '⚠️', storm: '⛈️', drought: '☀️', other: '📍',
+const newsCategoryIcons: Record<ManabiNewsCategory, LucideIcon> = {
+  rain: CloudRain, bridge: Construction, road: Construction, flood: Droplet, overflow: Waves, landslide: Mountain,
+  river: ArrowUpRight, watch: Eye, aidGap: HandHeart, service: Plug, coast: Waves, earthquake: Activity,
+  volcanic: Mountain, wildfire: Flame, tsunami: TriangleAlert, storm: CloudLightning, drought: Sun, other: MapPin,
+}
+
+function NewsCategoryIcon({ category }: { category: ManabiNewsCategory }) {
+  const Icon = newsCategoryIcons[category]
+  return <Icon size={14} aria-hidden="true" />
 }
 const timeZone = 'America/Guayaquil'
 const calendar = new Intl.DateTimeFormat('sv-SE', { timeZone, dateStyle: 'short' })
@@ -95,10 +102,10 @@ function displayDate(value: string) {
 
 function icon(category: ManabiNewsCategory, archive: boolean, aidStatus?: 'missing' | 'received') {
   const color = aidStatus === 'missing' ? '#7e22ce' : aidStatus === 'received' ? '#047857' : newsCategoryColors[category]
-  const emoji = aidStatus === 'missing' ? '🤝' : aidStatus === 'received' ? '✅' : newsCategoryEmoji[category]
+  const Icon = aidStatus === 'missing' ? HandHeart : aidStatus === 'received' ? CircleCheck : newsCategoryIcons[category]
   return L.divIcon({
     className: `news-marker${archive ? ' news-marker--archive' : ''}`,
-    html: `<span class="news-marker__symbol" style="background:${color}"><span class="news-marker__emoji" aria-hidden="true">${emoji}</span></span>`,
+    html: `<span class="news-marker__symbol" style="background:${color}">${renderToStaticMarkup(<Icon size={18} aria-hidden="true" />)}</span>`,
     iconSize: [30, 30],
     iconAnchor: [15, 15],
     popupAnchor: [0, -14],
@@ -135,7 +142,7 @@ function NewsDetails({ item, onShowGeometry }: { item: ManabiNewsItem; onShowGeo
   const needsReview = item.relevanceThrough && calendar.format(new Date()) > item.relevanceThrough
   return (
     <div className="news-details">
-      <p className="news-source-tag" style={{ color: newsCategoryColors[item.category] }}><span aria-hidden="true">{newsCategoryEmoji[item.category]}</span>{' '}{item.origin === 'official' ? 'Fuente oficial' : item.origin === 'community' ? 'Solicitud documentada' : item.origin === 'request' ? 'Solicitud en AlertaViva' : 'Prensa'}{isArchive(item) ? ' · Archivo' : ''} · {newsCategoryLabels[item.category]}</p>
+      <p className="news-source-tag" style={{ color: newsCategoryColors[item.category] }}><NewsCategoryIcon category={item.category} />{' '}{item.origin === 'official' ? 'Fuente oficial' : item.origin === 'community' ? 'Solicitud documentada' : item.origin === 'request' ? 'Solicitud en AlertaViva' : 'Prensa'}{isArchive(item) ? ' · Archivo' : ''} · {newsCategoryLabels[item.category]}</p>
       <p><strong>{item.title}</strong></p>
       {item.reviewed && <p>Verificada por AlertaViva</p>}
       {onShowGeometry && <button type="button" className="button button--secondary" onClick={onShowGeometry}>Acercar al trazado</button>}
@@ -170,7 +177,7 @@ export function ManabiCategoryLegend({ items, showAid = false }: { items: readon
   const categories = new Set(items.map(item => item.category))
   return <div className="map-legend map-legend--categories" role="group" aria-label="Colores del mapa">
     {[...categories].map(category => (
-      <span key={category}><span className="map-color-swatch" aria-hidden="true" style={{ backgroundColor: newsCategoryColors[category] }} /><span aria-hidden="true">{newsCategoryEmoji[category]}</span><span>{newsCategoryLabels[category]}</span></span>
+      <span key={category} style={{ color: newsCategoryColors[category] }}><NewsCategoryIcon category={category} /><span>{newsCategoryLabels[category]}</span></span>
     ))}
     {showAid && <span><span className="map-color-swatch" aria-hidden="true" style={{ backgroundColor: '#1e40af' }} />Alojamientos temporales</span>}
     {showAid && <span><span className="map-color-swatch" aria-hidden="true" style={{ backgroundColor: '#047857' }} />Centros de acopio</span>}
