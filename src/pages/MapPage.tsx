@@ -78,7 +78,6 @@ export function MapPage() {
   const [showRainfall, setShowRainfall] = useState(true)
   const rainfall = useRegionalRainfall()
   const [showHeat, setShowHeat] = useState(false)
-  const [groupIcons, setGroupIcons] = useState(false)
   const [showManabi, setShowManabi] = useState(true)
   const [showAid, setShowAid] = useState(true)
   const [showMonitoring, setShowMonitoring] = useState(true)
@@ -278,10 +277,7 @@ export function MapPage() {
       </div>}
       <p className="field__hint">{roadsOnly
         ? 'Los recuadros con ↔ agrupan avisos por provincia. Abre cada aviso para consultar el tramo y su fuente.'
-        : 'Usa + o separa dos dedos para acercarte. Toca un ícono para abrir su ficha.'}</p>
-      <label className="field__hint">
-        <input type="checkbox" checked={groupIcons} onChange={event => setGroupIcons(event.target.checked)} /> Agrupar íconos cercanos
-      </label>
+        : 'Los círculos con número agrupan avisos cercanos. Toca uno para ver su resumen o acercarte. Los iconos individuales abren su ficha.'}</p>
       {!specialView && <div className="map-panel__aid-select">
         <label className="field">
           <span className="field__label"><HandHeart size={17} aria-hidden="true" /> Conectar comunidad con centros de acopio</span>
@@ -314,7 +310,7 @@ export function MapPage() {
               {!specialView && showRainfall && rainfall.snapshot && <RainfallLayer data={rainfall.snapshot.data} province={province?.name} />}
               {!specialView && showHeat && <IncidentHeatLayer items={mapItems} reports={filtered} />}
               <ManabiNewsLayer items={mapItems} focusRequest={mantaSectorsOnly ? (params.has('incidente') ? 0 : 1) : manabiFocusRequest}
-                selectedId={params.get('incidente')} groupIcons={groupIcons} sectorAid={mantaSectorsOnly} />
+                selectedId={params.get('incidente')} sectorAid={mantaSectorsOnly} />
               <MapIncidentFocus items={mapItems} />
               {!mantaSectorsOnly && (roadsOnly || (showManabi && !manabiCategory)) && <RoadReferenceLayer province={province?.name} matches={matchesSearch} />}
               {!specialView && showAid && <ManabiAidLayer followLink province={province?.name} />}

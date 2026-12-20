@@ -56,7 +56,6 @@ export function HomePage() {
   const [reports, setReports] = useState<Report[]>([])
   const [loading, setLoading] = useState(true)
   const [showHeat, setShowHeat] = useState(true)
-  const [groupIcons, setGroupIcons] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [offline, setOffline] = useState(!navigator.onLine)
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null)
@@ -176,13 +175,11 @@ export function HomePage() {
             </label>
             {showHeat && <IncidentHeatLegend />}
           </div>
-          <label className="field__hint">
-            <input type="checkbox" checked={groupIcons} onChange={event => setGroupIcons(event.target.checked)} /> Agrupar íconos cercanos
-          </label>
+          <p className="field__hint">Los círculos con número agrupan avisos cercanos. Toca uno para ver su resumen o acercarte.</p>
           <ReportMap reports={reports}>
             {position && <DeviceLocationMarker position={position} center />}
             {showHeat && <IncidentHeatLayer items={mapItems} reports={reports} />}
-            <ManabiNewsLayer items={[...mapItems, ...pendingAid.items]} focusRequest={0} groupIcons={groupIcons} />
+            <ManabiNewsLayer items={[...mapItems, ...pendingAid.items]} focusRequest={0} />
             <ManabiAidLayer />
           </ReportMap>
           {showHeat && <p className="field__hint" id="home-heat-description">

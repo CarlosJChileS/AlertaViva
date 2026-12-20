@@ -66,12 +66,11 @@ const timeZone = 'America/Guayaquil'
 const calendar = new Intl.DateTimeFormat('sv-SE', { timeZone, dateStyle: 'short' })
 const dateLabel = new Intl.DateTimeFormat('es-EC', { timeZone, dateStyle: 'medium' })
 const dayInMilliseconds = 86_400_000
-const markerSpacing = 33
-
 type ProjectedNews = { item: ManabiNewsItem; position: LatLngTuple; pixel: Point }
 
 function groupNearbyNews(items: readonly ManabiNewsItem[], map: LeafletMap, zoom: number, selectedId?: string | null) {
   const groups: ProjectedNews[][] = []
+  const markerSpacing = zoom <= 7 ? 64 : zoom <= 10 ? 51 : 36
   for (const item of items) {
     const position: LatLngTuple = [item.latitude, item.longitude]
     const pixel = map.project(position, zoom)
@@ -115,6 +114,7 @@ function icon(category: ManabiNewsCategory, archive: boolean, aidStatus?: 'missi
 }
 
 function groupIcon(items: readonly ManabiNewsItem[]) {
+  const size = items.length >= 20 ? 48 : items.length >= 8 ? 42 : 36
   const counts = new Map<string, number>()
   for (const { category } of items) {
     const color = newsCategoryColors[category]
@@ -130,9 +130,9 @@ function groupIcon(items: readonly ManabiNewsItem[]) {
   return L.divIcon({
     className: `news-marker news-marker--group${items.every(isArchive) ? ' news-marker--archive' : ''}`,
     html: `<span class="news-marker__ring" aria-hidden="true" style="background:conic-gradient(${segments.join(',')})"><span>${items.length}</span></span>`,
-    iconSize: [32, 32],
-    iconAnchor: [16, 16],
-    popupAnchor: [0, -15],
+    iconSize: [size, size],
+    iconAnchor: [size / 2, size / 2],
+    popupAnchor: [0, -size / 2],
   })
 }
 
@@ -189,19 +189,16 @@ export function ManabiCategoryLegend({ items, showAid = false }: { items: readon
   </div>
 }
 
-export function ManabiNewsLayer({ items, focusRequest, selectedId, groupIcons = false, sectorAid = false }: {
+export function ManabiNewsLayer({ items, focusRequest, selectedId, sectorAid = false }: {
   items: readonly ManabiNewsItem[]
   focusRequest: number
   selectedId?: string | null
-  groupIcons?: boolean
   sectorAid?: boolean
 }) {
   const map = useMapEvents({ zoomend: () => {
     setZoom(map.getZoom())
-    setExpandedGroup(null)
   } })
   const [zoom, setZoom] = useState(() => map.getZoom())
-  const [expandedGroup, setExpandedGroup] = useState<string | null>(null)
   const appliedFocus = useRef(0)
   useEffect(() => {
     if (!focusRequest) {
@@ -259,52 +256,29 @@ export function ManabiNewsLayer({ items, focusRequest, selectedId, groupIcons = 
 
         const group = [first, ...neighbors]
         const groupId = group.map((member) => member.item.id).join(',')
-        if (!groupIcons || expandedGroup === groupId) {
-          const iconsPerRing = 10
-          return (
-            <FeatureGroup key={groupId}>
-              {group.map(({ item: entry, position: original }, index) => {
-                const ring = Math.floor(index / iconsPerRing)
-                const count = Math.min(group.length - ring * iconsPerRing, iconsPerRing)
-                const angle = 2 * Math.PI * (index % iconsPerRing) / count - Math.PI / 2
-                const radius = Math.max(40, count * 5.5) + ring * 36
-                const display = map.unproject(first.pixel.add(L.point(radius * Math.cos(angle), radius * Math.sin(angle))), zoom)
-                const label = `${newsCategoryLabels[entry.category]}: ${entry.title}`
-                return (
-                  <FeatureGroup key={entry.id}>
-                    <Polyline positions={[original, display]} interactive={false} pathOptions={{ color: '#475569', weight: 1, opacity: .8 }} />
-                    <Marker position={display} icon={markerIcon(entry)} title={label} alt={label} zIndexOffset={350}>
-                      <Popup maxHeight={175} maxWidth={230}><NewsDetails item={entry} onShowGeometry={showGeometry(entry)} /></Popup>
-                    </Marker>
-                  </FeatureGroup>
-                )
-              })}
-              {groupIcons && <Marker position={position} icon={groupIcon(group.map(member => member.item))} title="Volver a agrupar íconos"
-                eventHandlers={{ click: () => setExpandedGroup(null) }} />}
-            </FeatureGroup>
-          )
-        }
         const bounds = L.latLngBounds(group.map((member) => member.position))
         const canZoom = zoom < 18 && !bounds.getSouthWest().equals(bounds.getNorthEast())
-        const title = `${group.length} registros del mapa`
+        const title = `${group.length} avisos en esta zona`
+        const categories = new Map<ManabiNewsCategory, number>()
+        for (const { item: entry } of group) categories.set(entry.category, (categories.get(entry.category) ?? 0) + 1)
         return (
           <Marker
             key={groupId}
             position={position}
             icon={groupIcon(group.map((member) => member.item))}
             title={title}
+            alt={title}
             zIndexOffset={100}
           >
-            <Popup maxHeight={175} maxWidth={230}>
+            <Popup maxHeight={245} maxWidth={250}>
               <div className="news-details news-group">
-                <p className="news-source-tag">{title}</p>
-                <button type="button" className="button button--secondary" onClick={() => {
-                  map.closePopup()
-                  setExpandedGroup(groupId)
-                }}>Separar íconos</button>
+                <p><strong>{title}</strong></p>
+                <p className="field__hint">{[...categories].sort(([, left], [, right]) => right - left)
+                  .map(([category, count]) => `${count} ${newsCategoryLabels[category].toLowerCase()}`).join(' · ')}</p>
                 {canZoom && <button type="button" className="button button--secondary" onClick={() => {
                   map.closePopup()
-                  map.fitBounds(bounds, { padding: [44, 44], maxZoom: 18, animate: false })
+                  const targetZoom = Math.min(18, Math.max(zoom + 1, map.getBoundsZoom(bounds, false, L.point(88, 88))))
+                  map.setView(bounds.getCenter(), targetZoom, { animate: false })
                 }}>Acercar al grupo</button>}
                 {group.map(({ item: entry }) => (
                   <details key={entry.id}>
