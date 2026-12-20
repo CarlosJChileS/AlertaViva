@@ -30,6 +30,13 @@ const needLabels: Record<NeedCategory, string> = {
   animal_aid: 'Ayuda animal',
 }
 
+const reportEmoji: Record<ReportCategory, string> = {
+  flood: '💧', flooded_street: '🌊', river_overflow: '🏞️', blocked_road: '🚧',
+  affected_home: '🏠', landslide: '⛰️', service_interruption: '🔌', affected_animals: '🐾',
+  earthquake_damage: '🏚️', volcanic_ash: '🌋', wildfire: '🔥', coastal_event: '🏖️',
+  storm_damage: '⛈️', drought_impact: '☀️', donation_center: '📦', community_shelter: '🏕️', aid_service: '🤝',
+}
+
 type CategoryLabelProps = {
   category: ReportCategory | NeedCategory
   kind?: 'report' | 'need'
@@ -51,7 +58,11 @@ export function CategoryLabel({
   kind = 'report',
   className = '',
 }: CategoryLabelProps) {
-  return <span className={`category-label ${className}`.trim()}>{categoryLabel(category, kind)}</span>
+  const emoji = kind === 'report' ? reportEmoji[category as ReportCategory] : undefined
+  return <span className={`category-label ${className}`.trim()}>
+    {emoji && <span aria-hidden="true">{emoji}{' '}</span>}
+    <span>{categoryLabel(category, kind)}</span>
+  </span>
 }
 
-export { reportLabels, needLabels }
+export { reportLabels, needLabels, reportEmoji }

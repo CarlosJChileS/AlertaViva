@@ -48,27 +48,11 @@ export const newsCategoryColors: Record<ManabiNewsCategory, string> = {
   other: '#006654',
 }
 
-const symbolPaths: Record<ManabiNewsCategory, string> = {
-  rain: 'M5 12a3 3 0 1 1 1-5.83A4.5 4.5 0 0 1 14.5 8H15a2.5 2.5 0 1 1 0 5M7 14l-1 2m5-2-1 2m5-2-1 2',
-  bridge: 'M3 14h14M5 14V6m10 8V6M5 8c3 4 7 4 10 0m-5 3v3',
-  road: 'M7 3L4 17m9-14 3 14M10 4v2m0 3v2m0 3v2',
-  flood: 'M3 7c2 0 2 2 4 2s2-2 4-2 2 2 4 2h2M3 12c2 0 2 2 4 2s2-2 4-2 2 2 4 2h2',
-  overflow: 'M5 9 2 6m0 4V6h4m9 3 3-3m0 4V6h-4M3 13c2 0 2 2 4 2s2-2 4-2 2 2 4 2h2',
-  landslide: 'M3 16l6-12 5 9m-2 3h5m-2-5 1 1m1 2 1 1',
-  river: 'M3 13c2 0 2 2 4 2s2-2 4-2 2 2 4 2h2M10 10V3M7 6l3-3 3 3',
-  watch: 'M2 10s3-5 8-5 8 5 8 5-3 5-8 5-8-5-8-5Zm8-2a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z',
-  aidGap: 'M10 16S3 12 3 7a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 5-7 9-7 9Z',
-  service: 'M10 3 5 11h4l-1 6 7-9h-5l1-5Z',
-  coast: 'M2 12h3a3 3 0 0 0 3-3c0-4 6-5 8-2-3-1-4 3-2 4h4m-16 4h16',
-  earthquake: 'M2 11h4l2-6 3 11 2-8 2 3h3',
-  volcanic: 'M2 16 7 8l3 3 3-3 5 8H2m7-11 2-2m2 3 3-2',
-  wildfire: 'M10 2c1 4 5 6 5 10a5 5 0 0 1-10 0c0-3 2-5 3-6 0 2 1 3 2 4 1-2 1-5 0-8z',
-  tsunami: 'M2 13h3a3 3 0 0 0 3-3c0-4 6-5 8-2-3-1-4 3-2 4h4M2 17h16',
-  storm: 'M11 2 5 11h5l-1 7 6-9h-5l1-7z',
-  drought: 'M10 2c-2 4-5 6-5 10a5 5 0 0 0 10 0c0-4-3-6-5-10zM2 18h16',
-  other: 'M10 4v7m0 4h.01',
+const newsCategoryEmoji: Record<ManabiNewsCategory, string> = {
+  rain: '🌧️', bridge: '🌉', road: '🚧', flood: '💧', overflow: '🌊', landslide: '⛰️',
+  river: '📈', watch: '👀', aidGap: '🤝', service: '🔌', coast: '🏖️', earthquake: '🏚️',
+  volcanic: '🌋', wildfire: '🔥', tsunami: '⚠️', storm: '⛈️', drought: '☀️', other: '📍',
 }
-
 const timeZone = 'America/Guayaquil'
 const calendar = new Intl.DateTimeFormat('sv-SE', { timeZone, dateStyle: 'short' })
 const dateLabel = new Intl.DateTimeFormat('es-EC', { timeZone, dateStyle: 'medium' })
@@ -111,10 +95,10 @@ function displayDate(value: string) {
 
 function icon(category: ManabiNewsCategory, archive: boolean, aidStatus?: 'missing' | 'received') {
   const color = aidStatus === 'missing' ? '#7e22ce' : aidStatus === 'received' ? '#047857' : newsCategoryColors[category]
-  const shape = aidStatus === 'missing' ? 'M10 4v7m0 4h.01' : aidStatus === 'received' ? 'm4 10 4 4 8-8' : symbolPaths[category]
+  const emoji = aidStatus === 'missing' ? '🤝' : aidStatus === 'received' ? '✅' : newsCategoryEmoji[category]
   return L.divIcon({
     className: `news-marker${archive ? ' news-marker--archive' : ''}`,
-    html: `<span class="news-marker__symbol" style="background:${color}"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="${shape}"/></svg></span>`,
+    html: `<span class="news-marker__symbol" style="background:${color}"><span class="news-marker__emoji" aria-hidden="true">${emoji}</span></span>`,
     iconSize: [30, 30],
     iconAnchor: [15, 15],
     popupAnchor: [0, -14],
@@ -151,7 +135,7 @@ function NewsDetails({ item, onShowGeometry }: { item: ManabiNewsItem; onShowGeo
   const needsReview = item.relevanceThrough && calendar.format(new Date()) > item.relevanceThrough
   return (
     <div className="news-details">
-      <p className="news-source-tag" style={{ color: newsCategoryColors[item.category] }}>{item.origin === 'official' ? 'Fuente oficial' : item.origin === 'community' ? 'Solicitud documentada' : item.origin === 'request' ? 'Solicitud en AlertaViva' : 'Prensa'}{isArchive(item) ? ' · Archivo' : ''} · {newsCategoryLabels[item.category]}</p>
+      <p className="news-source-tag" style={{ color: newsCategoryColors[item.category] }}><span aria-hidden="true">{newsCategoryEmoji[item.category]}</span>{' '}{item.origin === 'official' ? 'Fuente oficial' : item.origin === 'community' ? 'Solicitud documentada' : item.origin === 'request' ? 'Solicitud en AlertaViva' : 'Prensa'}{isArchive(item) ? ' · Archivo' : ''} · {newsCategoryLabels[item.category]}</p>
       <p><strong>{item.title}</strong></p>
       {item.reviewed && <p>Verificada por AlertaViva</p>}
       {onShowGeometry && <button type="button" className="button button--secondary" onClick={onShowGeometry}>Acercar al trazado</button>}
@@ -186,7 +170,7 @@ export function ManabiCategoryLegend({ items, showAid = false }: { items: readon
   const categories = new Set(items.map(item => item.category))
   return <div className="map-legend map-legend--categories" role="group" aria-label="Colores del mapa">
     {[...categories].map(category => (
-      <span key={category}><span className="map-color-swatch" aria-hidden="true" style={{ backgroundColor: newsCategoryColors[category] }} />{newsCategoryLabels[category]}</span>
+      <span key={category}><span className="map-color-swatch" aria-hidden="true" style={{ backgroundColor: newsCategoryColors[category] }} /><span aria-hidden="true">{newsCategoryEmoji[category]}</span><span>{newsCategoryLabels[category]}</span></span>
     ))}
     {showAid && <span><span className="map-color-swatch" aria-hidden="true" style={{ backgroundColor: '#1e40af' }} />Alojamientos temporales</span>}
     {showAid && <span><span className="map-color-swatch" aria-hidden="true" style={{ backgroundColor: '#047857' }} />Centros de acopio</span>}

@@ -1,11 +1,11 @@
 import { useEffect, type ReactNode } from 'react'
 import L, { type LatLngBoundsLiteral, type LatLngTuple } from 'leaflet'
-import { CircleMarker, MapContainer, Popup, TileLayer, useMap, useMapEvents, ZoomControl } from 'react-leaflet'
+import { CircleMarker, MapContainer, Marker, Popup, TileLayer, useMap, useMapEvents, ZoomControl } from 'react-leaflet'
 import 'leaflet/dist/leaflet.css'
 import type { Report } from '@/lib/alertaviva'
 import { isAidPoint } from '@/lib/alertaviva'
 import { AidDirections } from './AidDirections'
-import { CategoryLabel } from '@/components/ui/CategoryLabel'
+import { categoryLabel, CategoryLabel, reportEmoji } from '@/components/ui/CategoryLabel'
 import { SeverityBadge } from '@/components/ui/SeverityBadge'
 import type { Province } from '@/integrations/ecuador'
 
@@ -58,11 +58,18 @@ export function ReportMap({ reports, compact, children }: {
       {children}
       {reports.filter(({ latitude, longitude }) => Number.isFinite(latitude) && Number.isFinite(longitude))
         .map((report) => (
-          <CircleMarker
+          <Marker
             key={report.id}
-            center={[report.latitude, report.longitude]}
-            pathOptions={{ color: '#fff', weight: 2, fillColor: isAidPoint(report.category) ? '#047857' : severityColors[report.severity], fillOpacity: 1 }}
-            radius={report.severity === 'critical' ? 10 : 8}
+            position={[report.latitude, report.longitude]}
+            title={categoryLabel(report.category)}
+            alt={categoryLabel(report.category)}
+            icon={L.divIcon({
+              className: 'news-marker citizen-map-marker',
+              html: `<span class="news-marker__symbol" style="background:${isAidPoint(report.category) ? '#047857' : severityColors[report.severity]}"><span class="news-marker__emoji" aria-hidden="true">${reportEmoji[report.category] ?? '📍'}</span></span>`,
+              iconSize: [28, 28],
+              iconAnchor: [14, 14],
+              popupAnchor: [0, -14],
+            })}
           >
             <Popup>
               <strong><CategoryLabel category={report.category} /></strong>
@@ -74,7 +81,7 @@ export function ReportMap({ reports, compact, children }: {
               </>}
               {report.is_demo && <span className="demo-badge">Demostración</span>}
             </Popup>
-          </CircleMarker>
+          </Marker>
         ))}
     </MapCanvas>
   )
