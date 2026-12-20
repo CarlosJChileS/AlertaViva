@@ -23,7 +23,8 @@ export function ProfilePage() {
   const nextPage = useLocation().state?.returnTo
   const returnAction = nextPage === '/reportar'
     ? { to: '/reportar', label: 'Volver a reportar' }
-    : nextPage === '/ayuda' ? { to: '/ayuda', label: 'Volver a Ayuda' } : null
+    : nextPage === '/ayuda' ? { to: '/ayuda', label: 'Volver a Ayuda' }
+    : nextPage === '/voluntariado' ? { to: '/voluntariado', label: 'Volver a Voluntariado' } : null
   const [session, setSession] = useState<Session | null>(null)
   const [profile, setProfile] = useState<Profile | null>(null)
   const [loading, setLoading] = useState(true)

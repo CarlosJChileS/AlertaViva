@@ -13,6 +13,7 @@ const RoadStatusPage = lazy(() => import('@/pages/RoadStatusPage').then((module)
 const PreventionPage = lazy(() => import('@/pages/PreventionPage').then((module) => ({ default: module.PreventionPage })))
 const ReportPage = lazy(() => import('@/pages/ReportPage').then((module) => ({ default: module.ReportPage })))
 const HelpPage = lazy(() => import('@/pages/HelpPage').then((module) => ({ default: module.HelpPage })))
+const VolunteerPage = lazy(() => import('@/pages/VolunteerPage').then((module) => ({ default: module.VolunteerPage })))
 const ProfilePage = lazy(() => import('@/pages/ProfilePage').then((module) => ({ default: module.ProfilePage })))
 const ModerationPage = lazy(() => import('@/pages/ModerationPage').then((module) => ({ default: module.ModerationPage })))
 
@@ -81,6 +82,7 @@ export default function App() {
         <Route path="prevencion" element={<PreventionPage />} />
         <Route path="reportar" element={<ReportPage key={sessionIdentity} />} />
         <Route path="ayuda" element={<HelpPage key={sessionIdentity} />} />
+        <Route path="voluntariado" element={<VolunteerPage key={sessionIdentity} signedIn={sessionIdentity !== 'visitor'} />} />
         <Route path="perfil" element={<ProfilePage />} />
         <Route path="gestion" element={<ModerationPage key={sessionIdentity} />} />
         <Route path="*" element={<Navigate to="/" replace />} />

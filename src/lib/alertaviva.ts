@@ -113,6 +113,54 @@ export async function isDemoSession(): Promise<boolean> {
   return unwrap(await client().rpc('is_demo_session')) === true
 }
 
+export const volunteerCategories = {
+  collection: 'Acopio y clasificación',
+  distribution: 'Distribución coordinada',
+  remote: 'Apoyo a distancia',
+  animals: 'Apoyo a animales',
+  cleanup: 'Limpieza coordinada',
+} as const
+
+export type VolunteerGroupInput = {
+  name: string
+  province: string
+  canton: string
+  category: keyof typeof volunteerCategories
+  activity: string
+  schedule: string | null
+  capacity: number
+}
+
+export type VolunteerGroup = VolunteerGroupInput & {
+  id: string
+  member_count: number
+  is_open: boolean
+  is_owner: boolean
+  joined: boolean
+}
+
+export async function listVolunteerGroups(province: string): Promise<VolunteerGroup[]> {
+  return unwrap(await client().rpc('list_volunteer_groups', { p_province: province || null })) ?? []
+}
+
+export async function saveVolunteerGroup(input: VolunteerGroupInput, id?: string) {
+  const groups = client().from('volunteer_groups')
+  if (id) unwrap(await groups.update(input).eq('id', id).select('id').single())
+  else unwrap(await groups.insert(input))
+}
+
+export async function setVolunteerGroupOpen(id: string, isOpen: boolean) {
+  unwrap(await client().from('volunteer_groups').update({ is_open: isOpen }).eq('id', id).select('id').single())
+}
+
+export async function setVolunteerMembership(id: string, joined: boolean) {
+  const memberships = client().from('volunteer_memberships')
+  if (joined) {
+    const response = await memberships.insert({ group_id: id })
+    if (response.error?.code !== '23505') unwrap(response)
+  } else unwrap(await memberships.delete().eq('group_id', id))
+}
+
 export async function setProfileRole(profileId: string, role: Profile['role']): Promise<Profile> {
   return unwrap(await client().rpc('set_profile_role', { p_profile_id: profileId, p_role: role }))
 }

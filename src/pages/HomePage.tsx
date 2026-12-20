@@ -147,6 +147,7 @@ export function HomePage() {
           <Link className="button button--secondary" to={`/ayuda?tipo=donation&zona=${provinceQuery}#puntos-de-ayuda`}>Acopios</Link>
           <Link className="button button--secondary" to={`/ayuda?zona=${provinceQuery}#apoyo-comunitario`}>Servicios y apoyo</Link>
           <Link className="button button--secondary" to={`/ayuda?zona=${provinceQuery}#solicitudes-de-ayuda`}>Solicitudes abiertas</Link>
+          <Link className="button button--secondary" to={`/voluntariado?provincia=${provinceQuery}`}>Voluntariado</Link>
           <Link className="button button--secondary" to={`/noticias?provincia=${provinceQuery}`}>Noticias</Link>
           <Link className="button button--secondary" to={`/vias?provincia=${provinceQuery}`}>Vías</Link>
           <Link className="button button--secondary" to={`/reportar?provincia=${provinceQuery}`}>Reportar</Link>

@@ -245,6 +245,7 @@ export function HelpPage() {
           <a href="#noticias-de-ayuda"><Newspaper size={23} aria-hidden="true" /><strong>Noticias de ayuda</strong><span>Revisa entregas y necesidades documentadas.</span></a>
         </nav>
         <div className="button-row">
+          <Link className="button button--secondary" to={`/voluntariado${zone ? `?provincia=${encodeURIComponent(zone)}` : ''}`}><HandHeart size={17} aria-hidden="true" /> Grupos de voluntariado</Link>
           <Link className="button button--secondary" to="/ayuda?tipo=shelter#puntos-de-ayuda"><TentTree size={17} aria-hidden="true" /> Encontrar refugio</Link>
           <Link className="button button--secondary" to="/reportar?categoria=donation_center"><PackageOpen size={17} aria-hidden="true" /> Proponer un punto de ayuda</Link>
           <Link className="button button--secondary" to="/ayuda?apoyo=services#apoyo-comunitario"><HandHeart size={17} aria-hidden="true" /> Servicios sin costo</Link>

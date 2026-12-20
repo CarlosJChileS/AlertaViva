@@ -1,5 +1,24 @@
 import { expect, test } from '@playwright/test'
 
+test('the volunteer directory filters community groups and links to local aid', async ({ page }) => {
+  await page.route('**/rest/v1/rpc/list_volunteer_groups', async route => {
+    const { p_province: province } = route.request().postDataJSON()
+    await route.fulfill({ json: province === 'Manabí' ? [{
+      id: 'test-group', name: 'Brigada de acopio', province: 'Manabí', canton: 'Manta', category: 'collection',
+      activity: 'Clasificar los insumos en el centro de acopio.', schedule: null,
+      capacity: 5, member_count: 3, is_open: true, is_owner: false, joined: false,
+    }] : [] })
+  })
+  await page.goto('/ayuda?zona=Manab%C3%AD')
+  await page.getByRole('link', { name: 'Grupos de voluntariado', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Grupos de voluntariado' })).toBeVisible()
+  await expect(page.getByText('2 cupos disponibles')).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Ver acopios de la zona' })).toHaveAttribute('href', /zona=Manab%C3%AD/)
+  await expect(page.getByRole('link', { name: /Inicia sesión para crear/ })).toHaveAttribute('href', '/perfil')
+  await page.getByRole('combobox', { name: 'Provincia', exact: true }).selectOption('Galápagos')
+  await expect(page.getByText('Sin grupos para esta búsqueda.')).toBeVisible()
+})
+
 test('aid uses the shared location to rank centers and requests without limiting provinces', async ({ page, context }) => {
   await context.grantPermissions(['geolocation'])
   await context.setGeolocation({ latitude: -0.60136, longitude: -80.4074 })
