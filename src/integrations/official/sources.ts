@@ -1,7 +1,7 @@
 export const scannedOfficialSources = {
   sngr: ['Secretaría Nacional de Gestión de Riesgos', 'Emergencias y asistencia humanitaria', 'https://www.gestionderiesgos.gob.ec/'],
   ecu911: ['ECU 911', 'Emergencias y estado de vías', 'https://www.ecu911.gob.ec/consulta-de-vias/'],
-  mit: ['Ministerio de Infraestructura y Transporte', 'Red vial estatal y cierres', 'https://www.mit.gob.ec/'],
+  mit: ['Ministerio de Infraestructura y Tecnología', 'Red vial estatal y cierres', 'https://www.mit.gob.ec/'],
   inamhi: ['INAMHI', 'Lluvias, crecidas y advertencias meteorológicas', 'https://servicios.inamhi.gob.ec/alertas/'],
   msp: ['Ministerio de Salud Pública', 'Salud pública y respuesta a emergencias', 'https://www.salud.gob.ec/'],
   mdh: ['Ministerio de Desarrollo Humano', 'Ayuda y atención a familias', 'https://www.desarrollohumano.gob.ec/'],
