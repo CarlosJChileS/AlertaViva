@@ -2,10 +2,11 @@ import { useEffect, type ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { MapPin } from 'lucide-react'
 import L, { type LatLngBounds, type LatLngBoundsExpression, type LatLngBoundsLiteral, type LatLngTuple } from 'leaflet'
-import { CircleMarker, MapContainer, Marker, Popup, TileLayer, useMap, useMapEvents, ZoomControl } from 'react-leaflet'
+import { CircleMarker, MapContainer, TileLayer, useMap, useMapEvents, ZoomControl } from 'react-leaflet'
 import 'leaflet/dist/leaflet.css'
 import type { Report } from '@/lib/alertaviva'
 import { isAidPoint } from '@/lib/alertaviva'
+import { GroupedMapPoint, GroupedMapPoints } from './GroupedMapPoints'
 import { AidDirections } from './AidDirections'
 import { categoryLabel, CategoryLabel, reportIcons } from '@/components/ui/CategoryLabel'
 import { SeverityBadge } from '@/components/ui/SeverityBadge'
@@ -65,23 +66,26 @@ export function ReportMap({ reports, compact, children, preciseBounds = false }:
 }) {
   return (
     <MapCanvas label="Mapa de reportes ciudadanos" compact={compact} bounds={manabiInitialBounds} zoomSnap={preciseBounds ? 0.25 : 1}>
-      {children}
-      {reports.filter(({ latitude, longitude }) => Number.isFinite(latitude) && Number.isFinite(longitude))
-        .map((report) => (
-          <Marker
-            key={report.id}
-            position={[report.latitude, report.longitude]}
-            title={categoryLabel(report.category)}
-            alt={categoryLabel(report.category)}
-            icon={L.divIcon({
-              className: 'news-marker citizen-map-marker',
-              html: `<span class="news-marker__symbol" style="background:${isAidPoint(report.category) ? '#047857' : severityColors[report.severity]}">${renderToStaticMarkup(<CategoryIcon category={report.category} />)}</span>`,
-              iconSize: [28, 28],
-              iconAnchor: [14, 14],
-              popupAnchor: [0, -14],
-            })}
-          >
-            <Popup>
+      <GroupedMapPoints>
+        {children}
+        {reports.filter(({ latitude, longitude }) => Number.isFinite(latitude) && Number.isFinite(longitude))
+          .map((report) => (
+            <GroupedMapPoint
+              key={report.id}
+              position={[report.latitude, report.longitude]}
+              title={categoryLabel(report.category)}
+              topic={report.category === 'blocked_road' ? 'roads' : report.category === 'community_shelter' ? 'shelters'
+                : report.category === 'donation_center' ? 'supplies'
+                : ['flood', 'river_overflow', 'flooded_street'].includes(report.category) ? 'floods' : undefined}
+              color={isAidPoint(report.category) ? '#047857' : severityColors[report.severity]}
+              icon={L.divIcon({
+                className: 'news-marker citizen-map-marker',
+                html: `<span class="news-marker__symbol" style="background:${isAidPoint(report.category) ? '#047857' : severityColors[report.severity]}">${renderToStaticMarkup(<CategoryIcon category={report.category} />)}</span>`,
+                iconSize: [28, 28],
+                iconAnchor: [14, 14],
+                popupAnchor: [0, -14],
+              })}
+            >
               <strong><CategoryLabel category={report.category} /></strong>
               <div className="map-popup__severity"><SeverityBadge severity={report.severity} /></div>
               <p>{report.description}</p>
@@ -90,9 +94,9 @@ export function ReportMap({ reports, compact, children, preciseBounds = false }:
                 <AidDirections latitude={report.latitude} longitude={report.longitude} name={report.city ?? 'este punto de ayuda'} />
               </>}
               {report.is_demo && <span className="demo-badge">Demostración</span>}
-            </Popup>
-          </Marker>
-        ))}
+            </GroupedMapPoint>
+          ))}
+      </GroupedMapPoints>
     </MapCanvas>
   )
 }

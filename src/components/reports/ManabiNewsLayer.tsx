@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { Activity, ArrowUpRight, CircleCheck, CloudLightning, CloudRain, Construction, Droplet, Eye, Flame, HandHeart, MapPin, Mountain, Package, Plug, Sun, TriangleAlert, Waves, type LucideIcon } from 'lucide-react'
-import L, { type LatLngTuple, type Map as LeafletMap, type Point } from 'leaflet'
-import { FeatureGroup, Marker, Polyline, Popup, useMapEvents } from 'react-leaflet'
+import L, { type LatLngTuple } from 'leaflet'
+import { FeatureGroup, Polyline, Popup, useMap } from 'react-leaflet'
 import type { ManabiNewsCategory, ManabiNewsItem } from '@/integrations/news/manabi'
 import { SourceMedia } from '@/components/media/SourceMedia'
+import { GroupedMapPoint } from './GroupedMapPoints'
 import { AidSituation } from './AidSituation'
 import { NewsFollowUp } from './NewsFollowUp'
 import { nationalRoads, roadSources, roadStatuses } from '@/integrations/nationalRoads'
@@ -66,24 +67,6 @@ const timeZone = 'America/Guayaquil'
 const calendar = new Intl.DateTimeFormat('sv-SE', { timeZone, dateStyle: 'short' })
 const dateLabel = new Intl.DateTimeFormat('es-EC', { timeZone, dateStyle: 'medium' })
 const dayInMilliseconds = 86_400_000
-type ProjectedNews = { item: ManabiNewsItem; position: LatLngTuple; pixel: Point }
-
-function groupNearbyNews(items: readonly ManabiNewsItem[], map: LeafletMap, zoom: number, selectedId?: string | null) {
-  const groups: ProjectedNews[][] = []
-  const markerSpacing = zoom <= 7 ? 64 : zoom <= 10 ? 51 : 36
-  for (const item of items) {
-    const position: LatLngTuple = [item.latitude, item.longitude]
-    const pixel = map.project(position, zoom)
-    const projected = { item, position, pixel }
-    // Compare against the visible anchor so a chain cannot merge distant subjects.
-    const group = item.id === selectedId ? undefined : groups.find(([anchor]) =>
-      anchor.item.id !== selectedId && anchor.pixel.distanceTo(pixel) < markerSpacing)
-    if (group) group.push(projected)
-    else groups.push([projected])
-  }
-  return groups
-}
-
 function parseDate(value: string) {
   return new Date(/^\d{4}-\d{2}-\d{2}$/.test(value) ? `${value}T12:00:00-05:00` : value)
 }
@@ -110,36 +93,6 @@ function icon(category: ManabiNewsCategory, archive: boolean, aidStatus?: 'missi
     iconSize: [30, 30],
     iconAnchor: [15, 15],
     popupAnchor: [0, -14],
-  })
-}
-
-function groupIcon(items: readonly ManabiNewsItem[], showTopicIcons: boolean) {
-  const hasRoad = items.some(({ category }) => category === 'road' || category === 'bridge')
-  const hasFlood = items.some(({ category }) => ['flood', 'overflow', 'river'].includes(category))
-  const topics = showTopicIcons ? [
-    ...(hasRoad ? [newsCategoryIcons.road] : []),
-    ...(hasFlood ? [newsCategoryIcons.flood] : []),
-  ] : []
-  const symbols = topics.map(Icon => renderToStaticMarkup(<Icon size={13} aria-hidden="true" />)).join('')
-  const size = topics.length > 1 ? 54 : (items.length >= 20 ? 48 : items.length >= 8 ? 42 : 36)
-  const counts = new Map<string, number>()
-  for (const { category } of items) {
-    const color = newsCategoryColors[category]
-    counts.set(color, (counts.get(color) ?? 0) + 1)
-  }
-  let start = 0
-  const segments = [...counts].map(([color, count]) => {
-    const end = start + count * 100 / items.length
-    const segment = `${color} ${start}% ${end}%`
-    start = end
-    return segment
-  })
-  return L.divIcon({
-    className: `news-marker news-marker--group${items.every(isArchive) ? ' news-marker--archive' : ''}`,
-    html: `<span class="news-marker__ring${symbols ? ' news-marker__ring--topics' : ''}" aria-hidden="true" style="background:conic-gradient(${segments.join(',')})"><span>${symbols ? `<span class="news-marker__topics">${symbols}</span>` : ''}${items.length}</span></span>`,
-    iconSize: [size, size],
-    iconAnchor: [size / 2, size / 2],
-    popupAnchor: [0, -size / 2],
   })
 }
 
@@ -207,19 +160,14 @@ export function ManabiCategoryLegend({ items, showAid = false }: { items: readon
   </div>
 }
 
-export function ManabiNewsLayer({ items, focusRequest, selectedId, sectorAid = false, individual = false, showTopicIcons = false, showRoutes = true }: {
+export function ManabiNewsLayer({ items, focusRequest, selectedId, sectorAid = false, showRoutes = true }: {
   items: readonly ManabiNewsItem[]
   focusRequest: number
   selectedId?: string | null
   sectorAid?: boolean
-  individual?: boolean
-  showTopicIcons?: boolean
   showRoutes?: boolean
 }) {
-  const map = useMapEvents({ zoomend: () => {
-    setZoom(map.getZoom())
-  } })
-  const [zoom, setZoom] = useState(() => map.getZoom())
+  const map = useMap()
   const appliedFocus = useRef(0)
   useEffect(() => {
     if (!focusRequest) {
@@ -263,55 +211,15 @@ export function ManabiNewsLayer({ items, focusRequest, selectedId, sectorAid = f
           </FeatureGroup>
         )
       })}
-      {(individual || zoom >= (showTopicIcons ? 11 : 13) ? items.map(item => [{ item, position: [item.latitude, item.longitude] as LatLngTuple }])
-        : groupNearbyNews(items, map, zoom, selectedId)).map(([first, ...neighbors]) => {
-        const { item, position } = first
+      {items.map(item => {
         const prefix = item.origin ? newsCategoryLabels[item.category] : 'Prensa'
-        if (neighbors.length === 0) {
-          return (
-            <Marker key={item.id} position={position} icon={markerIcon(item)}
-              title={`${prefix}: ${item.title}`} alt={`${prefix}: ${item.title}`} zIndexOffset={item.id === selectedId ? 200 : 100}>
-              <Popup maxHeight={175} maxWidth={230}><NewsDetails item={item} onShowGeometry={showGeometry(item)} /></Popup>
-            </Marker>
-          )
-        }
-
-        const group = [first, ...neighbors]
-        const groupId = group.map((member) => member.item.id).join(',')
-        const bounds = L.latLngBounds(group.map((member) => member.position))
-        const canZoom = zoom < 18 && !bounds.getSouthWest().equals(bounds.getNorthEast())
-        const title = `${group.length} avisos en esta zona`
-        const categories = new Map<ManabiNewsCategory, number>()
-        for (const { item: entry } of group) categories.set(entry.category, (categories.get(entry.category) ?? 0) + 1)
-        return (
-          <Marker
-            key={groupId}
-            position={position}
-            icon={groupIcon(group.map((member) => member.item), showTopicIcons)}
-            title={title}
-            alt={title}
-            zIndexOffset={100}
-          >
-            <Popup maxHeight={245} maxWidth={250}>
-              <div className="news-details news-group">
-                <p><strong>{title}</strong></p>
-                <p className="field__hint">{[...categories].sort(([, left], [, right]) => right - left)
-                  .map(([category, count]) => `${count} ${newsCategoryLabels[category].toLowerCase()}`).join(' · ')}</p>
-                {canZoom && <button type="button" className="button button--secondary" onClick={() => {
-                  map.closePopup()
-                  const targetZoom = Math.min(18, Math.max(zoom + 1, map.getBoundsZoom(bounds, false, L.point(88, 88))))
-                  map.setView(bounds.getCenter(), targetZoom, { animate: false })
-                }}>Acercar al grupo</button>}
-                {group.map(({ item: entry }) => (
-                  <details key={entry.id}>
-                    <summary>{entry.title}</summary>
-                    <NewsDetails item={entry} onShowGeometry={showGeometry(entry)} />
-                  </details>
-                ))}
-              </div>
-            </Popup>
-          </Marker>
-        )
+        const topic = item.category === 'road' || item.category === 'bridge' ? 'roads'
+          : ['flood', 'overflow', 'river'].includes(item.category) ? 'floods' : undefined
+        return <GroupedMapPoint key={item.id} position={[item.latitude, item.longitude]} icon={markerIcon(item)}
+          title={`${prefix}: ${item.title}`} topic={topic} color={sectorAid ? item.needs?.length ? '#7e22ce' : '#047857' : newsCategoryColors[item.category]}
+          priority={item.id === selectedId ? 200 : 100}>
+          <NewsDetails item={item} onShowGeometry={showGeometry(item)} />
+        </GroupedMapPoint>
       })}
     </>
   )

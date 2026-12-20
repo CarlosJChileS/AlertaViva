@@ -1,6 +1,7 @@
+import { useState } from 'react'
 import type { Feature, FeatureCollection, MultiPolygon, Polygon } from 'geojson'
 import { divIcon, geoJSON, type LatLngTuple } from 'leaflet'
-import { GeoJSON, Marker } from 'react-leaflet'
+import { GeoJSON, Marker, useMapEvents } from 'react-leaflet'
 import cantonBoundaries from '@/integrations/official/manabiCantonBoundaries.json'
 import type { ManabiCantonName } from '@/integrations/official/manabiCantons'
 import { searchText } from '@/integrations/ecuador'
@@ -28,19 +29,22 @@ export function ManabiCantonsLayer({ selected, counts, onSelect, showLabels = tr
   onSelect: (name: ManabiCantonName) => void
   showLabels?: boolean
 }) {
+  const map = useMapEvents({ zoomend: () => setZoom(map.getZoom()) })
+  const [zoom, setZoom] = useState(() => map.getZoom())
+  const detail = Boolean(selected) || zoom > 9
   return <>
     <GeoJSON data={shapes} style={feature => ({
-      color: feature?.properties.name === selected ? '#7c2d12' : '#8a5a39',
-      weight: feature?.properties.name === selected ? 3 : 1.4,
-      fillColor: feature?.properties.name === selected ? '#fb923c' : '#fbbf24',
-      fillOpacity: feature?.properties.name === selected ? .31 : .12,
+      color: feature?.properties.name === selected ? '#78350f' : '#8a5a39',
+      weight: feature?.properties.name === selected ? 2.5 : detail ? 1 : 1.4,
+      fillColor: '#fbbf24',
+      fillOpacity: detail ? 0 : .07,
       className: 'manabi-canton-boundary',
     })} onEachFeature={(feature: Feature<Polygon | MultiPolygon, Properties>, layer) => {
       const name = feature.properties.name
       layer.bindTooltip(name)
       layer.on('click', () => onSelect(name))
     }} />
-    {showLabels && shapes.features.filter(({ properties }) => featured.includes(properties.name) || properties.name === selected)
+    {showLabels && !detail && shapes.features.filter(({ properties }) => featured.includes(properties.name) || properties.name === selected)
       .map(({ properties: { name, position } }) => {
         const count = counts[name] ?? 0
         const label = `${name} · ${count} avisos`

@@ -1,5 +1,5 @@
 import L from 'leaflet'
-import { Marker, Popup } from 'react-leaflet'
+import { GroupedMapPoint } from './GroupedMapPoints'
 import { provinces } from '@/integrations/ecuador'
 import { mantaRoads, nationalRoads, roadSources, roadStatuses } from '@/integrations/nationalRoads'
 
@@ -25,13 +25,12 @@ export function RoadReferenceLayer({ province, matches }: {
       if (!notices.length) return null
       const title = `${name} · ${notices.length} avisos viales por ubicar`
       return (
-        <Marker key={name} position={[latitude, longitude]} title={title} alt={title} zIndexOffset={250}
+        <GroupedMapPoint key={name} position={[latitude, longitude]} title={title} topic="roads" color="#92400e"
           icon={L.divIcon({
             className: 'road-reference-marker',
             html: `<span aria-hidden="true">↔ ${notices.length}</span>`,
             iconSize: [48, 30], iconAnchor: [24, 48], popupAnchor: [0, -48],
           })}>
-          <Popup maxHeight={230} maxWidth={270}>
             <div className="news-details">
               <p><strong>{title}</strong></p>
               <p>{city} es una referencia geográfica. Los avisos de esta lista carecen de un punto confirmado para el incidente.</p>
@@ -43,8 +42,7 @@ export function RoadReferenceLayer({ province, matches }: {
                 </details>
               ))}
             </div>
-          </Popup>
-        </Marker>
+        </GroupedMapPoint>
       )
     }
     return area.name === 'Manabí'

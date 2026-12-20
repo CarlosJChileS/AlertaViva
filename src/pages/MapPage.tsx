@@ -21,7 +21,7 @@ import { DeviceLocationMarker } from '@/components/reports/DeviceLocationMarker'
 import { MapIncidentFocus } from '@/components/reports/MapIncidentFocus'
 import { RoadReferenceLayer } from '@/components/reports/RoadReferenceLayer'
 import { OfficialOperationsLinks, useOfficialOperations } from '@/components/reports/OfficialOperationsLinks'
-import { getProvinceBounds, ProvinceImpactLayer, ProvinceImpactSummary } from '@/components/reports/ProvinceImpactLayer'
+import { getProvinceBounds, ProvinceImpactLayer, ProvinceImpactSummary, ProvinceOutline } from '@/components/reports/ProvinceImpactLayer'
 import { manabiCantonArea, ManabiCantonsLayer } from '@/components/reports/ManabiCantonsLayer'
 import { CantonSelector, cantonNoticeCounts, ManabiCantonPanel } from '@/components/reports/ManabiCantonPanel'
 import { AidConnectionsLayer } from '@/components/reports/AidConnectionsLayer'
@@ -382,7 +382,7 @@ export function MapPage() {
       </div>}
       <p className="field__hint">{roadsOnly
         ? 'Los recuadros con ↔ agrupan avisos por provincia. Abre cada aviso para consultar el tramo y su fuente.'
-        : 'Los círculos con número agrupan avisos cercanos. Toca uno para ver su resumen o acercarte. Los iconos individuales abren su ficha.'}</p>
+        : 'Los círculos con número agrupan avisos cercanos. Toca uno para abrir las fichas de ese grupo. Los iconos individuales abren su ficha.'}</p>
       {!specialView && <Link to="/#home-map">Ver puntos por ciudad o cantón</Link>}
       {!specialView && <div className="map-panel__aid-select">
         <label className="field">
@@ -441,6 +441,7 @@ export function MapPage() {
               <MapZoomObserver onZoom={setMapZoom} />
               {cantonArea ? <MapBoundsFocus bounds={cantonArea.bounds} /> : <ProvinceMapFocus key={provinceFocusRequest} province={provinceFocus} bounds={provinceFocus && typeof provinceFocus !== 'string' ? getProvinceBounds(provinceFocus.name) : undefined} />}
               {nationalOverview && <ProvinceImpactLayer snapshot={impactSnapshot} onSelect={openProvince} showImpact={showImpactColors} />}
+              {!specialView && province && !canton && <ProvinceOutline name={province.name} />}
               {!specialView && province?.name === 'Manabí' && <ManabiCantonsLayer
                 selected={canton} counts={cantonCounts} showLabels={!canton && mapZoom <= 9} onSelect={selectManabiCanton} />}
               {position && <DeviceLocationMarker position={position} focusZoom={nearPosition ? 13 : undefined} center={Boolean(nearPosition)} />}
@@ -449,7 +450,7 @@ export function MapPage() {
               {!specialView && !nationalOverview && showRainfall && rainfall.snapshot && <RainfallLayer data={rainfall.snapshot.data} province={province?.name} />}
               {!specialView && !nationalOverview && showHeat && <IncidentHeatLayer items={mapItems} reports={filtered} />}
               <ManabiNewsLayer items={mapItems} focusRequest={mantaSectorsOnly ? (params.has('incidente') ? 0 : 1) : 0}
-                selectedId={params.get('incidente')} sectorAid={mantaSectorsOnly} individual={Boolean(cantonArea)} showTopicIcons={nationalOverview || Boolean(province)} showRoutes={!nationalOverview} />
+                selectedId={params.get('incidente')} sectorAid={mantaSectorsOnly} showRoutes={!nationalOverview} />
               <MapIncidentFocus items={mapItems} />
               {roadReferencesVisible && <RoadReferenceLayer province={province?.name} matches={matchesSearch} />}
               {!specialView && aidVisible && <ManabiAidLayer followLink={!canton} city={cantonArea}

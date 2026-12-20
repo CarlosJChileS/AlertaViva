@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
-import { divIcon, type LatLngTuple, type Marker as LeafletMarker } from 'leaflet'
-import { Marker, Popup, useMap } from 'react-leaflet'
+import { useEffect, useState } from 'react'
+import { divIcon, type LatLngTuple } from 'leaflet'
+import { useMap } from 'react-leaflet'
 import { Link, useSearchParams } from 'react-router-dom'
 import { manabiAidPoints, manabiAidSourcesReviewedOn } from '@/integrations/official/manabiAid'
 import { documentedShelterClosures, nationalShelterCut, nationalShelterReferences, nationalShelterSources, shelterSourceFor } from '@/integrations/official/nationalShelters'
@@ -8,6 +8,7 @@ import { OfficialOperationsLinks, useOfficialOperations, type ShelterReportRow }
 import { SourceMedia } from '@/components/media/SourceMedia'
 import { MapPin, Search, TentTree } from 'lucide-react'
 import { provinces } from '@/integrations/ecuador'
+import { GroupedMapPoint } from './GroupedMapPoints'
 import { AidDirections } from './AidDirections'
 import { useDeviceLocation } from '@/integrations/useDeviceLocation'
 import { distanceFrom, distanceLabel, rankByDistance, type DistanceOrder } from '@/integrations/aidDistance'
@@ -123,25 +124,25 @@ function AidPointDetails({ point, inlineMedia = false, showMapLink = false }: { 
 
 function AidMarker({ point, selected }: { point: AidPoint; selected: boolean }) {
   const map = useMap()
-  const marker = useRef<LeafletMarker>(null)
   const { latitude, longitude } = point
 
   useEffect(() => {
     if (!selected) return
     map.setView([latitude, longitude], 16, { animate: false })
-    marker.current?.openPopup()
   }, [latitude, longitude, map, selected])
 
   return (
-    <Marker
-      ref={marker}
+    <GroupedMapPoint
+      autoOpen={selected}
+      priority={selected ? 300 : undefined}
+      topic={point.kind === 'donation' ? 'supplies' : 'shelters'}
+      color={point.kind === 'donation' ? '#047857' : '#1e40af'}
       position={[latitude, longitude]}
       icon={point.closed || point.evacuated ? evacuatedIcon : point.kind === 'donation' ? donationIcon : shelterIcon}
       title={`Punto de ayuda: ${point.name}`}
-      alt={`Punto de ayuda: ${point.name}`}
     >
-      <Popup maxHeight={220} maxWidth={230}><AidPointDetails point={point} /></Popup>
-    </Marker>
+      <AidPointDetails point={point} />
+    </GroupedMapPoint>
   )
 }
 
@@ -215,13 +216,12 @@ export function ManabiAidLayer({ followLink = false, province, kind, city, near,
       if (!references.length && !closures.length) return null
       const title = references.length ? `${area.name} · ${references.length} alojamientos documentados` : `${area.name} · cierres de alojamientos`
       return (
-        <Marker key={area.name} position={[area.latitude, area.longitude]} title={title} alt={title}
+        <GroupedMapPoint key={area.name} position={[area.latitude, area.longitude]} title={title} topic="shelters" color="#1e40af"
           icon={divIcon({
             className: 'shelter-reference-marker',
             html: `<span aria-hidden="true">${references.length ? `+ ${references.length}` : `× ${closures.length}`}</span>`,
             iconSize: [46, 28], iconAnchor: [23, 14], popupAnchor: [0, -15],
           })}>
-          <Popup maxWidth={260} maxHeight={220}>
             <strong>{title}</strong>
             <p>Referencia provincial en {area.city}. Los destinos individuales requieren confirmar su ubicación.</p>
             <p>Corte de Gestión de Riesgos: {cut}. Confirma la apertura y el cupo.</p>
@@ -231,8 +231,7 @@ export function ManabiAidLayer({ followLink = false, province, kind, city, near,
               <ul>{closures.map(row => <li key={`${row.place}-${row.name}-${row.closedOn}`}><a href={row.source} target="_blank" rel="noreferrer">{row.name}</a> · {row.place} · {row.closedOn}</li>)}</ul>
             </>}
             <Link to={`/ayuda?${new URLSearchParams({ zona: area.name, tipo: 'shelter' })}#puntos-de-ayuda`}>Ver los refugios de {area.name}</Link>
-          </Popup>
-        </Marker>
+        </GroupedMapPoint>
       )
     })}
   </>

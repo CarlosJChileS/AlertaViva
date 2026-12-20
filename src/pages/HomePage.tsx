@@ -271,7 +271,7 @@ export function HomePage() {
           </div>}
           <p className="field__hint" role="status">
             {summaryOnly && showProvince ? 'Toca un cantón para acercarte o un icono para ver su ficha.'
-              : city ? `Vista de ${city.name} con iconos individuales. Si dos puntos se superponen, abre sus fichas en la lista.`
+              : city ? `Vista de ${city.name} con iconos y fichas. Toca un grupo para consultar sus avisos.`
               : mapTopic === 'all' ? 'Toca un icono para ver su ficha. Un círculo con número reúne varios avisos cercanos.'
               : `Mostrando ${mapTopics[mapTopic].label.toLowerCase()}. Toca un punto para ver el lugar, la fecha y los detalles disponibles.`}
           </p>
@@ -279,11 +279,11 @@ export function HomePage() {
           <ReportMap key={city ? 'city' : nearPosition ? 'nearby' : 'region'} reports={mapReports} preciseBounds>
             {nearPosition && <DeviceLocationMarker position={nearPosition} center />}
             <MapBoundsFocus bounds={cantonArea?.bounds ?? city?.bounds ?? (showProvince ? getProvinceBounds('Manabí') : undefined)} />
-            {showProvince && <ManabiOutline filled={summaryOnly} />}
+            {showProvince && <ManabiOutline filled={summaryOnly && !cantonArea} />}
             {showProvince && <ManabiCantonsLayer selected={canton} counts={cantonCounts}
               showLabels={summaryOnly && !cantonArea} onSelect={name => { setMapTopic('summary'); setCanton(name) }} />}
             {showHeatLayer && <IncidentHeatLayer items={mapNotices} reports={mapReports} />}
-            <ManabiNewsLayer items={mapNotices} focusRequest={0} individual={Boolean(city || cantonArea)} showTopicIcons={showProvince && summaryOnly} />
+            <ManabiNewsLayer items={mapNotices} focusRequest={0} />
             {showProvince && !canton && ['summary', 'all', 'road'].includes(mapTopic) &&
               <RoadReferenceLayer province="Manabí" matches={() => true} />}
             {aidVisible && <ManabiAidLayer kind={summaryOnly && !canton ? 'shelter' : aidKind}

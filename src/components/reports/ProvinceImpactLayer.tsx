@@ -1,6 +1,7 @@
+import { useState } from 'react'
 import type { Feature, FeatureCollection, MultiPolygon, Polygon } from 'geojson'
 import { geoJSON, type LatLngBounds, type PathOptions } from 'leaflet'
-import { GeoJSON } from 'react-leaflet'
+import { GeoJSON, useMapEvents } from 'react-leaflet'
 import type { Province } from '@/integrations/ecuador'
 import boundaries from '@/integrations/official/provinceBoundaries.json'
 import { formatPopulation } from '@/integrations/official/population'
@@ -20,12 +21,13 @@ const provinceBounds = new Map<Province['name'], LatLngBounds>()
 const manabiBoundary = data.features.find(item => item.properties.name === 'Manabí')!
 
 export function ManabiOutline({ filled }: { filled: boolean }) {
+  const map = useMapEvents({ zoomend: () => setZoom(map.getZoom()) })
+  const [zoom, setZoom] = useState(() => map.getZoom())
   return <GeoJSON data={manabiBoundary} style={{
-    color: '#7c2d12', weight: 3, fillColor: '#fbbf24', fillOpacity: filled ? .22 : .06,
+    color: '#8a5a39', weight: zoom > 9 ? 1 : 2,
+    fillColor: '#fbbf24', fillOpacity: filled && zoom <= 9 ? .09 : 0,
     className: 'home-manabi-outline',
-  }} interactive={false} onEachFeature={(_, layer) => {
-    layer.bindTooltip('Manabí', { direction: 'center', permanent: true, className: 'province-overview-label' })
-  }} />
+  }} interactive={false} />
 }
 
 export function getProvinceBounds(name: Province['name']) {
@@ -50,7 +52,7 @@ export function ProvinceImpactLayer({ snapshot, onSelect, showImpact }: {
       color: name === 'Manabí' ? '#9a3412' : '#463560',
       weight: name === 'Manabí' ? 3 : 1.25,
       fillColor: people === undefined ? '#e2e8f0' : limits.find(range => people <= range.max)?.color,
-      fillOpacity: showImpact ? .68 : .04,
+      fillOpacity: showImpact ? .46 : .04,
     }
   }
   return <GeoJSON key={`${snapshot.source}-${showImpact}`} data={data} style={feature => style(feature?.properties.name)}
@@ -62,6 +64,13 @@ export function ProvinceImpactLayer({ snapshot, onSelect, showImpact }: {
       layer.bindTooltip(label, { permanent: name === 'Manabí' && showImpact, direction: 'center', className: 'province-overview-label' })
       layer.on('click', () => onSelect(name))
     }} />
+}
+
+export function ProvinceOutline({ name }: { name: Province['name'] }) {
+  const feature = data.features.find(item => item.properties.name === name)
+  if (!feature) return null
+  return <GeoJSON key={name} data={feature} interactive={false}
+    style={{ className: 'selected-province-outline', color: '#475569', weight: 1.5, fillOpacity: 0 }} />
 }
 
 export function ProvinceImpactSummary({ snapshot, onSelect, showImpact }: {
