@@ -58,12 +58,19 @@ test('roads map shows located incidents and provincial notices with sources', as
 test('map clusters let visitors separate and regroup overlapping icons', async ({ page }) => {
   await page.goto('/mapa?provincia=Manab%C3%AD')
   const groups = page.locator('.news-marker--group')
+  const grouping = page.getByRole('checkbox', { name: 'Agrupar íconos cercanos' })
+  await expect(grouping).not.toBeChecked()
+  await expect(page.locator('.news-marker__symbol').first()).toBeVisible()
+  await expect(groups).toHaveCount(0)
+  await grouping.check()
   await expect(groups.first()).toBeVisible()
   await groups.first().click()
   await page.getByRole('button', { name: 'Separar íconos' }).click()
   await expect(page.getByTitle('Volver a agrupar íconos')).toBeVisible()
   await page.getByTitle('Volver a agrupar íconos').click()
   await expect(page.getByTitle('Volver a agrupar íconos')).toHaveCount(0)
+  await grouping.uncheck()
+  await expect(groups).toHaveCount(0)
 })
 
 test('road guidance distinguishes dated findings and links to the mapped incident', async ({ page }) => {
@@ -108,6 +115,8 @@ test('home map shows news and help points without community reports', async ({ p
   await page.goto('/')
   const section = page.getByRole('region', { name: 'Incidentes recientes en el mapa' })
   await expect(section.locator('.news-marker').first()).toBeVisible()
+  await expect(section.getByRole('checkbox', { name: 'Agrupar íconos cercanos' })).not.toBeChecked()
+  await expect(section.locator('.news-marker--group')).toHaveCount(0)
   await expect(section.getByTitle(/Punto de ayuda:.*Mercado Municipal/)).toBeVisible()
   await expect(section.getByRole('link', { name: 'Ver todas las capas del mapa' })).toBeVisible()
   const heat = section.getByRole('checkbox', { name: 'Mapa de calor de reportes' })

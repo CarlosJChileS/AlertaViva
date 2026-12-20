@@ -191,10 +191,11 @@ export function ManabiCategoryLegend({ items, showAid = false }: { items: readon
   </div>
 }
 
-export function ManabiNewsLayer({ items, focusRequest, selectedId }: {
+export function ManabiNewsLayer({ items, focusRequest, selectedId, groupIcons = false }: {
   items: readonly ManabiNewsItem[]
   focusRequest: number
   selectedId?: string | null
+  groupIcons?: boolean
 }) {
   const map = useMapEvents({ zoomend: () => {
     setZoom(map.getZoom())
@@ -254,12 +255,15 @@ export function ManabiNewsLayer({ items, focusRequest, selectedId }: {
 
         const group = [first, ...neighbors]
         const groupId = group.map((member) => member.item.id).join(',')
-        if (expandedGroup === groupId) {
-          const radius = Math.max(40, group.length * 6)
+        if (!groupIcons || expandedGroup === groupId) {
+          const iconsPerRing = 10
           return (
             <FeatureGroup key={groupId}>
               {group.map(({ item: entry, position: original }, index) => {
-                const angle = 2 * Math.PI * index / group.length - Math.PI / 2
+                const ring = Math.floor(index / iconsPerRing)
+                const count = Math.min(group.length - ring * iconsPerRing, iconsPerRing)
+                const angle = 2 * Math.PI * (index % iconsPerRing) / count - Math.PI / 2
+                const radius = Math.max(40, count * 5.5) + ring * 36
                 const display = map.unproject(first.pixel.add(L.point(radius * Math.cos(angle), radius * Math.sin(angle))), zoom)
                 const label = `${newsCategoryLabels[entry.category]}: ${entry.title}`
                 return (
@@ -271,8 +275,8 @@ export function ManabiNewsLayer({ items, focusRequest, selectedId }: {
                   </FeatureGroup>
                 )
               })}
-              <Marker position={position} icon={groupIcon(group.map(member => member.item))} title="Volver a agrupar íconos"
-                eventHandlers={{ click: () => setExpandedGroup(null) }} />
+              {groupIcons && <Marker position={position} icon={groupIcon(group.map(member => member.item))} title="Volver a agrupar íconos"
+                eventHandlers={{ click: () => setExpandedGroup(null) }} />}
             </FeatureGroup>
           )
         }

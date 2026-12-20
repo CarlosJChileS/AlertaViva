@@ -29,7 +29,7 @@ export function RoadReferenceLayer({ province, matches }: {
           icon={L.divIcon({
             className: 'road-reference-marker',
             html: `<span aria-hidden="true">↔ ${notices.length}</span>`,
-            iconSize: [48, 30], iconAnchor: [24, 15], popupAnchor: [0, -16],
+            iconSize: [48, 30], iconAnchor: [24, 48], popupAnchor: [0, -48],
           })}>
           <Popup maxHeight={230} maxWidth={270}>
             <div className="news-details">
