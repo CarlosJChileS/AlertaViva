@@ -88,6 +88,7 @@ export function MapPage() {
   const regionFilter = params.get('provincia') ?? ''
   const [mapZoom, setMapZoom] = useState(6)
   const [showCensus, setShowCensus] = useState(false)
+  const [showImpactColors, setShowImpactColors] = useState(false)
   const impactSnapshot = useOfficialOperations().snapshot?.data.shelters?.impacts ?? fallbackProvinceImpacts
   const nationalOverview = !specialView && (regionFilter === 'ecuador' || regionFilter === 'continental') &&
     !params.has('incidente') && !params.has('ayuda') && !params.has('red') && mapZoom <= 8
@@ -305,6 +306,12 @@ export function MapPage() {
           <button type="button" className="button button--secondary" onClick={centerOnManabi}>
             <Crosshair size={17} aria-hidden="true" /> Centrar en Manabí
           </button>
+          {!specialView && <button type="button" className="button button--secondary" onClick={() => {
+            setParams({ provincia: 'ecuador' })
+            setProvinceFocusRequest(request => request + 1)
+            simplifyFocusedView()
+            scrollToMap()
+          }}>Ver todo Ecuador</button>}
           {!specialView && !nationalOverview && <a className="button button--secondary map-panel__filters-link" href="#mapa-controles"><Layers3 size={17} aria-hidden="true" /> Capas y filtros</a>}
         </div>
       </header>
@@ -391,7 +398,7 @@ export function MapPage() {
       <div className="map-panel__workspace">
         <div className="map-panel__view">
           <div className="map-anchor" tabIndex={-1} ref={mapAnchor}>
-            {nationalOverview && <ProvinceImpactSummary snapshot={impactSnapshot} onSelect={openProvince} />}
+            {nationalOverview && <ProvinceImpactSummary snapshot={impactSnapshot} onSelect={openProvince} showImpact={showImpactColors} />}
             {!specialView && province?.name === 'Manabí' && <div className="map-focus">
               <CantonSelector selected={canton} onSelect={selectManabiCanton} />
               <p className="field__hint">Toca un cantón o elígelo en la lista para acercarte. Toca un icono para ver su ficha.</p>
@@ -418,25 +425,24 @@ export function MapPage() {
               </div>
               {aidVisible && <FocusedAidIndex province={province?.name} near={nearPosition} radiusKm={nearbyRadius} summaryOnly />}
             </section>}
-            <ReportMap reports={nationalOverview ? [] : mapReports}>
+            <ReportMap reports={mapReports}>
               <MapZoomObserver onZoom={setMapZoom} />
               {cantonArea ? <MapBoundsFocus bounds={cantonArea.bounds} /> : <ProvinceMapFocus key={provinceFocusRequest} province={provinceFocus} bounds={provinceFocus && typeof provinceFocus !== 'string' ? getProvinceBounds(provinceFocus.name) : undefined} />}
-              {nationalOverview ? <ProvinceImpactLayer snapshot={impactSnapshot} onSelect={openProvince} /> : <>
+              {nationalOverview && <ProvinceImpactLayer snapshot={impactSnapshot} onSelect={openProvince} showImpact={showImpactColors} />}
               {!specialView && province?.name === 'Manabí' && <ManabiCantonsLayer
                 selected={canton} counts={cantonCounts} showLabels={!canton && mapZoom <= 9} onSelect={selectManabiCanton} />}
               {position && <DeviceLocationMarker position={position} focusZoom={nearPosition ? 13 : undefined} center={Boolean(nearPosition)} />}
-              {showCensus && <WMSTileLayer url={censusBoundariesWms} layers="0,1,2" format="image/png" transparent attribution="INEC · Cartografía censal 2022" />}
-              {!specialView && showZones && <FloodZonesLayer onStatus={setZoneStatus} />}
-              {!specialView && showRainfall && rainfall.snapshot && <RainfallLayer data={rainfall.snapshot.data} province={province?.name} />}
-              {!specialView && showHeat && <IncidentHeatLayer items={mapItems} reports={filtered} />}
+              {!nationalOverview && showCensus && <WMSTileLayer url={censusBoundariesWms} layers="0,1,2" format="image/png" transparent attribution="INEC · Cartografía censal 2022" />}
+              {!specialView && !nationalOverview && showZones && <FloodZonesLayer onStatus={setZoneStatus} />}
+              {!specialView && !nationalOverview && showRainfall && rainfall.snapshot && <RainfallLayer data={rainfall.snapshot.data} province={province?.name} />}
+              {!specialView && !nationalOverview && showHeat && <IncidentHeatLayer items={mapItems} reports={filtered} />}
               <ManabiNewsLayer items={mapItems} focusRequest={mantaSectorsOnly ? (params.has('incidente') ? 0 : 1) : 0}
-                selectedId={params.get('incidente')} sectorAid={mantaSectorsOnly} individual={Boolean(cantonArea)} showTopicIcons={province?.name === 'Manabí'} />
+                selectedId={params.get('incidente')} sectorAid={mantaSectorsOnly} individual={Boolean(cantonArea)} showTopicIcons={nationalOverview || province?.name === 'Manabí'} showRoutes={!nationalOverview} />
               <MapIncidentFocus items={mapItems} />
               {!mantaSectorsOnly && (roadsOnly || (!canton && !overviewTitle && showManabi && !manabiCategory)) && <RoadReferenceLayer province={province?.name} matches={matchesSearch} />}
               {!specialView && aidVisible && <ManabiAidLayer followLink={!canton} city={cantonArea}
                 province={province?.name} near={nearPosition} radiusKm={nearbyRadius} />}
               {showAid && focusedNeed && <AidConnectionsLayer need={focusedNeed} connections={connections} focus={!params.has('ayuda')} />}
-              </>}
             </ReportMap>
           </div>
           {canton && <ManabiCantonPanel canton={canton} items={cantonItems} />}
@@ -476,7 +482,9 @@ export function MapPage() {
               </section>
             </section>
           )}
-          {nationalOverview ? null : mantaSectorsOnly ? <section className="map-panel__legend" aria-label="Íconos de ayuda en Manta">
+          {nationalOverview ? <section className="map-panel__legend" aria-label="Iconos del mapa nacional">
+            <ManabiCategoryLegend items={mapItems} showAid={showAid} />
+          </section> : mantaSectorsOnly ? <section className="map-panel__legend" aria-label="Íconos de ayuda en Manta">
             <p><strong>Morado</strong> · Faltantes reportados</p>
             <p><strong>Verde</strong> · Entrega reportada sin faltantes anotados</p>
           </section> : <section className="map-panel__legend" aria-labelledby="map-key-title">
@@ -511,7 +519,10 @@ export function MapPage() {
         </div>
         {nationalOverview ? <aside className="map-panel__tools" aria-label="Fuentes del mapa provincial">
           <h2 className="panel__title">Consultar el detalle</h2>
-          <p>Selecciona una provincia o acerca el mapa para ver incidentes y puntos de ayuda.</p>
+          <p>Toca un icono para consultar su ficha o una provincia para acercarte.</p>
+          <label>
+            <input type="checkbox" checked={showImpactColors} onChange={event => setShowImpactColors(event.target.checked)} /> Colorear provincias por impacto de lluvias
+          </label>
           <Link to="/fuentes-oficiales">Cartografía y geovisores oficiales</Link>
         </aside> : mantaSectorsOnly ? <aside className="map-panel__tools" aria-label="Sectores de Manta">
           <p>Ubicaciones aproximadas de avisos comunitarios del 20 de diciembre. Confirma qué sigue haciendo falta antes de entregar.</p>

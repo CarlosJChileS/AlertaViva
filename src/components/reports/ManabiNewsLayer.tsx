@@ -207,13 +207,14 @@ export function ManabiCategoryLegend({ items, showAid = false }: { items: readon
   </div>
 }
 
-export function ManabiNewsLayer({ items, focusRequest, selectedId, sectorAid = false, individual = false, showTopicIcons = false }: {
+export function ManabiNewsLayer({ items, focusRequest, selectedId, sectorAid = false, individual = false, showTopicIcons = false, showRoutes = true }: {
   items: readonly ManabiNewsItem[]
   focusRequest: number
   selectedId?: string | null
   sectorAid?: boolean
   individual?: boolean
   showTopicIcons?: boolean
+  showRoutes?: boolean
 }) {
   const map = useMapEvents({ zoomend: () => {
     setZoom(map.getZoom())
@@ -250,7 +251,7 @@ export function ManabiNewsLayer({ items, focusRequest, selectedId, sectorAid = f
 
   return (
     <>
-      {items.map((item) => {
+      {showRoutes && items.map((item) => {
         const positions = tracePositions(item)
         if (!positions || positions.length < 2) return null
         return (

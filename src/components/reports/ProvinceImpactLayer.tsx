@@ -38,9 +38,10 @@ export function getProvinceBounds(name: Province['name']) {
   return bounds
 }
 
-export function ProvinceImpactLayer({ snapshot, onSelect }: {
+export function ProvinceImpactLayer({ snapshot, onSelect, showImpact }: {
   snapshot: ProvinceImpactSnapshot
   onSelect: (province: Province['name']) => void
+  showImpact: boolean
 }) {
   function style(name?: Province['name']): PathOptions {
     const people = name ? snapshot.rows[name]?.people : undefined
@@ -49,23 +50,24 @@ export function ProvinceImpactLayer({ snapshot, onSelect }: {
       color: name === 'Manabí' ? '#9a3412' : '#463560',
       weight: name === 'Manabí' ? 3 : 1.25,
       fillColor: people === undefined ? '#e2e8f0' : limits.find(range => people <= range.max)?.color,
-      fillOpacity: .68,
+      fillOpacity: showImpact ? .68 : .04,
     }
   }
-  return <GeoJSON key={snapshot.source} data={data} style={feature => style(feature?.properties.name)}
+  return <GeoJSON key={`${snapshot.source}-${showImpact}`} data={data} style={feature => style(feature?.properties.name)}
     onEachFeature={(feature: Feature<Polygon | MultiPolygon, Properties>, layer) => {
       const name = feature.properties.name
       const people = snapshot.rows[name]?.people
       const label = document.createElement('span')
       label.textContent = people === undefined ? name : `${name} · ${formatPopulation(people)} personas`
-      layer.bindTooltip(label, { permanent: name === 'Manabí', direction: 'center', className: 'province-overview-label' })
+      layer.bindTooltip(label, { permanent: name === 'Manabí' && showImpact, direction: 'center', className: 'province-overview-label' })
       layer.on('click', () => onSelect(name))
     }} />
 }
 
-export function ProvinceImpactSummary({ snapshot, onSelect }: {
+export function ProvinceImpactSummary({ snapshot, onSelect, showImpact }: {
   snapshot: ProvinceImpactSnapshot
   onSelect: (province: Province['name']) => void
+  showImpact: boolean
 }) {
   const affected = (Object.entries(snapshot.rows) as [Province['name'], { people: number; events: number }][])
     .sort(([, left], [, right]) => right.people - left.people)
@@ -76,7 +78,7 @@ export function ProvinceImpactSummary({ snapshot, onSelect }: {
       <h2 id="province-overview-title">Impacto de las lluvias por provincia</h2>
       <a href={snapshot.source} target="_blank" rel="noreferrer">Corte oficial · {snapshot.cut}</a>
     </div>
-    <p className="field__hint">El color indica personas impactadas por lluvias acumuladas en el corte. Toca una provincia para ver sus avisos, vías y refugios.</p>
+    <p className="field__hint">Toca una provincia para ver sus avisos, vías y refugios. El resumen muestra las personas impactadas según el corte oficial.</p>
     <div className="province-overview__areas">
       {featured.map(([name, { people }]) => <button type="button" className="button button--secondary"
         data-priority={name === 'Manabí' || undefined} onClick={() => onSelect(name)} key={name}>
@@ -84,9 +86,9 @@ export function ProvinceImpactSummary({ snapshot, onSelect }: {
         <strong>{formatPopulation(people)}</strong>
       </button>)}
     </div>
-    <ul className="province-overview__scale" aria-label="Escala de personas impactadas">
+    {showImpact && <ul className="province-overview__scale" aria-label="Escala de personas impactadas">
       {limits.map(({ label, color }) => <li key={label}><span aria-hidden="true" style={{ background: color }} />{label}</li>)}
-    </ul>
+    </ul>}
     <p className="field__hint"><a href={provinceBoundarySource} target="_blank" rel="noreferrer">Límites de referencia · EEQ, DPA 2019</a></p>
   </section>
 }
