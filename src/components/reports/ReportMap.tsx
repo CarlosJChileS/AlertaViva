@@ -32,14 +32,16 @@ type MapCanvasProps = {
   zoom?: number
   compact?: boolean
   bounds?: LatLngBoundsLiteral
+  zoomSnap?: number
 }
 
-export function MapCanvas({ label, children, center = ecuadorCenter, zoom = 6, compact, bounds }: MapCanvasProps) {
+export function MapCanvas({ label, children, center = ecuadorCenter, zoom = 6, compact, bounds, zoomSnap = 1 }: MapCanvasProps) {
   return (
     <div className={`map-frame${compact ? ' map-frame--compact' : ''}`} role="region" aria-label={label}>
       <MapContainer
         {...(bounds ? { bounds, boundsOptions: { padding: [18, 18], maxZoom: 8 } } : { center, zoom })}
         scrollWheelZoom={false}
+        zoomSnap={zoomSnap}
         touchZoom
         zoomControl={false}
       >
@@ -55,13 +57,14 @@ export function MapCanvas({ label, children, center = ecuadorCenter, zoom = 6, c
   )
 }
 
-export function ReportMap({ reports, compact, children }: {
+export function ReportMap({ reports, compact, children, preciseBounds = false }: {
   reports: Report[]
   compact?: boolean
   children?: ReactNode
+  preciseBounds?: boolean
 }) {
   return (
-    <MapCanvas label="Mapa de reportes ciudadanos" compact={compact} bounds={manabiInitialBounds}>
+    <MapCanvas label="Mapa de reportes ciudadanos" compact={compact} bounds={manabiInitialBounds} zoomSnap={preciseBounds ? 0.25 : 1}>
       {children}
       {reports.filter(({ latitude, longitude }) => Number.isFinite(latitude) && Number.isFinite(longitude))
         .map((report) => (

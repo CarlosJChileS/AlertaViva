@@ -17,6 +17,16 @@ const limits = [
   { max: Infinity, label: 'Más de 80.000', color: '#442266' },
 ]
 const provinceBounds = new Map<Province['name'], LatLngBounds>()
+const manabiBoundary = data.features.find(item => item.properties.name === 'Manabí')!
+
+export function ManabiOutline({ filled }: { filled: boolean }) {
+  return <GeoJSON data={manabiBoundary} style={{
+    color: '#7c2d12', weight: 3, fillColor: '#fbbf24', fillOpacity: filled ? .22 : .06,
+    className: 'home-manabi-outline',
+  }} interactive={false} onEachFeature={(_, layer) => {
+    layer.bindTooltip('Manabí', { direction: 'center', permanent: true, className: 'province-overview-label' })
+  }} />
+}
 
 export function getProvinceBounds(name: Province['name']) {
   const cached = provinceBounds.get(name)
