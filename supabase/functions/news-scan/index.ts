@@ -6,9 +6,9 @@ const feeds = [
   { source: 'el-diario', url: 'https://www.eldiario.ec/rss/global.xml', domain: 'eldiario.ec' },
   { source: 'manabi-noticias', url: 'https://manabinoticias.com/feed/', domain: 'manabinoticias.com' },
   { source: 'ecu911', url: 'https://www.ecu911.gob.ec/feed/', domain: 'ecu911.gob.ec' },
-  { source: 'mit', url: 'https://www.mit.gob.ec/feed/', domain: 'mit.gob.ec' },
-  { source: 'msp', url: 'https://www.salud.gob.ec/feed/', domain: 'salud.gob.ec' },
-  { source: 'mdh', url: 'https://www.desarrollohumano.gob.ec/feed/', domain: 'desarrollohumano.gob.ec' },
+  { source: 'mit', url: 'https://www.mit.gob.ec/feed/', fallback: 'https://alertaviva.vercel.app/api/sngr-feed?source=mit', domain: 'mit.gob.ec' },
+  { source: 'msp', url: 'https://www.salud.gob.ec/feed/', fallback: 'https://alertaviva.vercel.app/api/sngr-feed?source=msp', domain: 'salud.gob.ec' },
+  { source: 'mdh', url: 'https://www.desarrollohumano.gob.ec/feed/', fallback: 'https://alertaviva.vercel.app/api/sngr-feed?source=mdh', domain: 'desarrollohumano.gob.ec' },
   { source: 'cnel', url: 'https://www.cnelep.gob.ec/feed/', domain: 'cnelep.gob.ec' },
   { source: 'inamhi', url: 'https://www.inamhi.gob.ec/feed/', domain: 'inamhi.gob.ec' },
   { source: 'gad-manta', url: 'https://manta.gob.ec/feed/', domain: 'manta.gob.ec' },
@@ -80,7 +80,7 @@ async function fetchFeed(url: string, timeout: number): Promise<string> {
 
 async function scanFeed(feed: Feed, now: number): Promise<Candidate[]> {
   const xml = await fetchFeed(feed.url, 9000).catch(error => {
-    if (feed.source === 'sngr') return fetchFeed(feed.fallback, 11_000)
+    if ('fallback' in feed) return fetchFeed(feed.fallback, 11_000)
     throw error
   })
   if (/<!DOCTYPE/i.test(xml)) throw new FeedReadError('unsupported feed format')

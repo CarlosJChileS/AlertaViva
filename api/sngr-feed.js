@@ -3,6 +3,11 @@ const sources = [
   'https://www.gestionderiesgos.gob.ec/feed/',
 ]
 const maximumBytes = 1024 * 1024
+const ministryFeeds = new Map([
+  ['mit', 'https://www.mit.gob.ec/feed/'],
+  ['msp', 'https://www.salud.gob.ec/feed/'],
+  ['mdh', 'https://www.desarrollohumano.gob.ec/feed/'],
+])
 
 async function readFeed(url) {
   const response = await fetch(url, { redirect: 'error', signal: AbortSignal.timeout(4500) })
@@ -26,8 +31,11 @@ async function readFeed(url) {
   return xml
 }
 
-export async function GET() {
-  for (const source of sources) {
+export async function GET(request) {
+  const sourceId = new URL(request.url).searchParams.get('source')
+  const ministryFeed = ministryFeeds.get(sourceId)
+  if (sourceId !== null && !ministryFeed) return Response.json({ error: 'Fuente desconocida.' }, { status: 404 })
+  for (const source of ministryFeed ? [ministryFeed] : sources) {
     try {
       return new Response(await readFeed(source), {
         headers: {
@@ -40,5 +48,5 @@ export async function GET() {
       // Try the other official channel if this endpoint is unavailable.
     }
   }
-  return Response.json({ error: 'El canal de Gestión de Riesgos no respondió.' }, { status: 502 })
+  return Response.json({ error: 'El canal oficial no respondió.' }, { status: 502 })
 }
