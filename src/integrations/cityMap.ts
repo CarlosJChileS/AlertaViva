@@ -1,11 +1,11 @@
-import { provinces, searchText } from './ecuador'
+import { provinces, searchText, type Province } from './ecuador'
 
 type LocatedPlace = { name: string; province: string; latitude: number; longitude: number }
 
 export type MapCity = {
   key: string
   name: string
-  province: string
+  province: Province['name']
   bounds: [[number, number], [number, number]]
 }
 

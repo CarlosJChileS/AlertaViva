@@ -168,6 +168,29 @@ test('public landing page loads and exposes core navigation', async ({ page }) =
   expect(pageErrors).toEqual([])
 })
 
+test('national map highlights Manabí and opens provincial incident detail', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByText('Vista inicial de Manabí.', { exact: true })).toBeVisible()
+  await page.getByRole('link', { name: 'Ver Ecuador por provincias' }).click()
+  const overview = page.getByRole('region', { name: 'Impacto de las lluvias por provincia' })
+  await expect(overview.getByRole('button', { name: /Manabí.*64.936/ })).toBeVisible()
+  await expect(page.locator('.province-impact-boundary')).toHaveCount(24)
+  await expect(page.locator('.news-marker')).toHaveCount(0)
+  await overview.getByRole('button', { name: /Manabí.*64.936/ }).click()
+  await expect(page.getByRole('region', { name: 'Manabí', exact: true }).getByText(/1.592.840 habitantes/)).toBeVisible()
+  await expect(page.locator('.news-marker').first()).toBeVisible()
+})
+
+test('official sources show census totals and link the official geoviewers', async ({ page }) => {
+  await page.goto('/fuentes-oficiales?provincia=Manab%C3%AD#poblacion')
+  const census = page.getByRole('region', { name: 'Población residente · Censo 2022' })
+  await expect(census.getByRole('status')).toContainText('1.592.840')
+  await census.getByLabel('Cantón de Manabí').selectOption('Manta')
+  await expect(census.getByRole('status')).toContainText('271.145')
+  await expect(page.getByRole('link', { name: 'Consultar Registro Social', exact: true })).toHaveAttribute('href', 'https://geovisor.registrosocial.gob.ec/')
+  await expect(page.getByRole('link', { name: 'Consultar Prefectura de Manabí · Geovisor', exact: true })).toHaveAttribute('href', 'https://geovisor.manabi.gob.ec/')
+})
+
 test('home map shows news and help points without community reports', async ({ page }) => {
   await page.route('**/rest/v1/citizen_reports?**', route => route.fulfill({ json: [] }))
   await page.goto('/')

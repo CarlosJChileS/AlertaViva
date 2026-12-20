@@ -26,6 +26,7 @@ import { useDeviceLocation } from '@/integrations/useDeviceLocation'
 import { usePendingAid } from '@/components/reports/usePendingAid'
 import { provinces } from '@/integrations/ecuador'
 import { belongsToMapCity, buildMapCities, type MapCity } from '@/integrations/cityMap'
+import { censusManabiSource, censusProvincePopulation, formatPopulation, manabiCantonPopulation } from '@/integrations/official/population'
 
 const dateLabel = new Intl.DateTimeFormat('es-EC', { day: 'numeric', month: 'short', timeZone: 'America/Guayaquil' })
 const priorityShelters = manabiAidPoints.filter(point => point.kind === 'shelter' && !point.evacuated && !point.closed).slice(0, 3)
@@ -80,12 +81,14 @@ export function HomePage() {
   const [showHeat, setShowHeat] = useState(true)
   const [mapTopic, setMapTopic] = useState<MapTopic>('all')
   const [cityKey, setCityKey] = useState('')
+  const [focusOnDevice, setFocusOnDevice] = useState(false)
   const cities = useMemo(() => buildMapCities([
     ...manabiAidPoints.map(point => ({ ...point, name: point.location, province: point.province ?? 'Manabí' })),
     ...mapItems.map(item => ({ ...item, name: item.canton, province: item.province ?? 'Manabí' })),
     ...reports.flatMap(report => report.city && report.region ? [{ ...report, name: report.city, province: report.region }] : []),
   ]), [mapItems, reports])
   const city = cities.find(option => option.key === cityKey)
+  const cantonPopulation = city?.province === 'Manabí' ? manabiCantonPopulation(city.name) : undefined
   const showHeatLayer = showHeat && !city && (mapTopic === 'all' || mapTopic === 'flood')
   const aidKind = mapTopic === 'shelter' || mapTopic === 'donation' ? mapTopic : undefined
   const mapNotices = [...mapItems, ...pendingAid.items].filter(item => {
@@ -211,18 +214,28 @@ export function HomePage() {
             <h2 id="home-map-title" className="section__title">Incidentes recientes en el mapa</h2>
             <Link to="/mapa">Ver todas las capas del mapa</Link>
           </div>
+          <div className="button-row">
+            <Link className="button button--secondary" to="/mapa?provincia=ecuador">Ver Ecuador por provincias</Link>
+            <Link className="button button--secondary" to="/fuentes-oficiales?provincia=Manab%C3%AD#poblacion">Población y geovisores</Link>
+          </div>
+          <p className="field__hint">{city
+            ? cantonPopulation === undefined
+              ? <>{city.name} · Provincia de {city.province}, {formatPopulation(censusProvincePopulation[city.province])} habitantes. <Link to={`/fuentes-oficiales?provincia=${encodeURIComponent(city.province)}#poblacion`}>Censo 2022</Link></>
+              : <>Cantón {city.name} · {formatPopulation(cantonPopulation)} habitantes. <a href={censusManabiSource} target="_blank" rel="noreferrer">Censo 2022</a></>
+            : focusOnDevice && position ? 'Vista centrada en tu ubicación.' : 'Vista inicial de Manabí.'}</p>
           <label className="field">
             <span className="field__label"><MapPin size={17} aria-hidden="true" /> Ver por ciudad o cantón</span>
-            <select className="select" value={cityKey} onChange={event => setCityKey(event.target.value)}>
-              <option value="">Vista general</option>
+            <select className="select" value={cityKey} onChange={event => { setCityKey(event.target.value); setFocusOnDevice(false) }}>
+              <option value="">Vista general de Manabí</option>
               {cities.map(option => <option key={option.key} value={option.key}>{option.name} · {option.province}</option>)}
             </select>
           </label>
           <div className="button-row" role="group" aria-label="Ubicación en el mapa de Inicio">
-            <button type="button" className="button button--secondary" disabled={locating} onClick={() => { setCityKey(''); void locate() }}>
+            <button type="button" className="button button--secondary" disabled={locating}
+              onClick={() => locate(() => { setCityKey(''); setFocusOnDevice(true) })}>
               <Crosshair size={17} aria-hidden="true" /> {locating ? 'Buscando ubicación…' : position ? 'Centrar en mi ubicación' : 'Usar mi ubicación'}
             </button>
-            {position && <button type="button" className="button button--secondary" disabled={locating} onClick={removeLocation}>Quitar mi ubicación</button>}
+            {position && <button type="button" className="button button--secondary" disabled={locating} onClick={() => { removeLocation(); setFocusOnDevice(false) }}>Quitar mi ubicación</button>}
           </div>
           {locationError && <p className="field__hint" role="status">{locationError}</p>}
           {position && <p className="field__hint" role="status">El punto azul indica tu ubicación en esta vista.</p>}
@@ -247,8 +260,8 @@ export function HomePage() {
               : `Mostrando ${mapTopics[mapTopic].label.toLowerCase()}. Toca un punto para ver el lugar, la fecha y los detalles disponibles.`}
           </p>
           {city && <a href="#home-city-points">Ir a la lista de puntos de {city.name}</a>}
-          <ReportMap key={city ? 'city' : 'region'} reports={mapReports}>
-            {position && <DeviceLocationMarker position={position} center={!city} />}
+          <ReportMap key={city ? 'city' : focusOnDevice && position ? 'nearby' : 'region'} reports={mapReports}>
+            {position && <DeviceLocationMarker position={position} center={!city && focusOnDevice} />}
             <FocusCity city={city} />
             {showHeatLayer && <IncidentHeatLayer items={mapNotices} reports={mapReports} />}
             <ManabiNewsLayer items={mapNotices} focusRequest={0} individual={Boolean(city)} />

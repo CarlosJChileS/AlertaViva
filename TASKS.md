@@ -7,6 +7,7 @@
 - **Lectura del mapa por escala:** Inicio y Mapa agrupan avisos cercanos según el zoom. Cada grupo permite acercarse o consultar sus fichas sin desplazar los marcadores de sus coordenadas.
 - **Vista por ciudad o cantón:** Inicio muestra iconos individuales y filtros por tema, con fichas de cada punto en una lista que no requiere zoom. Incluye ciudades de referencia provinciales y localidades con datos en AlertaViva.
 - **Vista enfocada en Mapa:** al centrar en Manabí o usar la ubicación, el mapa muestra un resumen por tema y fichas accesibles sin zoom. La vista de ubicación filtra a 15 km.
+- **Impacto provincial y geovisores:** Inicio abre centrado en Manabí. La vista nacional muestra límites provinciales y cifras del último SitRep validado con todos los totales, y al acercarse recupera el detalle local. Fuentes oficiales reúne el Registro Social, la Prefectura, el INEC y otros geovisores y muestra población censal por provincia y cantón de Manabí.
 
 - **Supabase:** migraciones aplicadas. Pruebas remotas en ámbitos público y de demostración aprobadas, incluidas RLS, Realtime, Storage y roles.
 - **Interfaz:** mapa, reportes, ayuda, moderación y PWA integrados. Compilación y pruebas funcionales de navegador aprobadas.

@@ -28,11 +28,20 @@ async function loadPdf(url) {
   }
 }
 
-export async function readShelterRoster(report) {
+export async function readSituationReport(report) {
   const pdf = await getDocumentProxy(await loadPdf(report.url), { isEvalSupported: false })
   const { text: pages } = await extractText(pdf, { mergePages: false })
   const document = pages.join('\n')
   const cut = document.match(/Fuente: Unidades de Monitoreo SNGR[^\n]*?(\d{2}\/\d{2}\/\d{4})\s*-\s*(\d{2}:\d{2})/i)
+  if (!cut) throw new Error('El informe no indica un corte reconocible')
+  const cutLabel = `${cut[1]} a las ${cut[2]}`
+  return {
+    roster: readShelterRoster(pages, document, report.url, cutLabel),
+    impacts: readProvinceImpacts(pages, report.url, cutLabel),
+  }
+}
+
+function readShelterRoster(pages, document, url, cut) {
   const expectedOpen = Number(document.match(/se han activado\s+(\d+)\s+alojamientos temporales/i)?.[1])
   const expectedClosed = Number(document.match(/se han cerrado\s+(\d+)\s+alojamientos temporales/i)?.[1])
   const active = []
@@ -50,17 +59,34 @@ export async function readShelterRoster(report) {
         const name = rawName.replace(/\s+/g, ' ').trim()
         const key = searchText(place)
         const prov = provincesByLength.find(([prefix]) => key.startsWith(searchText(prefix) + ' '))
-        if (!prov || Number(number) !== rows.length + 1 || !name || name.length > 180) throw new Error('Fila de alojamiento inesperada')
+        if (!prov || Number(number) !== rows.length + 1 || !name || name.length > 180) return null
         rows.push({
           province: prov[1], place: place.slice(prov[0].length).trim(), name, openedOn,
           ...(rows === closed ? { closedOn: end } : { people: Number(end.split(/\s+/)[1]) }),
-          source: `${report.url}#page=${page + 1}`,
+          source: `${url}#page=${page + 1}`,
         })
       }
     }
   }
-  if (!cut || !active.length || active.length !== expectedOpen || closed.length !== expectedClosed) {
-    throw new Error('El listado de alojamientos no coincide con el total oficial')
+  if (!active.length || active.length !== expectedOpen || closed.length !== expectedClosed) return null
+  return { cut, active, closed }
+}
+
+function readProvinceImpacts(pages, url, cut) {
+  const page = pages.findIndex(text => /Detalle de afectaciones por provincias/i.test(text))
+  if (page < 0) return null
+  const text = pages[page].split(/Detalle de afectaciones por provincias/i)[1]
+  const readCount = value => value === '-' ? 0 : Number(value.replaceAll('.', ''))
+  const rows = {}
+  for (const [, rawProvince, events, , , people] of text.matchAll(/^\d{1,2}\s+([\p{L}\s]+?)\s+(\d[\d.]*)\s+([\d.]+|-)\s+([\d.]+|-)\s+([\d.]+|-)(?=\s)/gmu)) {
+    const label = searchText(rawProvince.replace(/\s+/g, ' ').trim())
+    const province = provincesByLength.find(([name]) => searchText(name) === label)?.[1]
+    if (province) rows[province] = { events: readCount(events), people: readCount(people) }
   }
-  return { cut: `${cut[1]} a las ${cut[2]}`, active, closed }
+  const total = text.match(/^\d{1,2}\s+Total general\s+([\d.]+)\s+([\d.]+|-)\s+([\d.]+|-)\s+([\d.]+)/im)
+  const values = Object.values(rows)
+  if (!total || values.length !== provinces.length ||
+    values.reduce((sum, row) => sum + row.events, 0) !== readCount(total[1]) ||
+    values.reduce((sum, row) => sum + row.people, 0) !== readCount(total[4])) return null
+  return { cut, source: `${url}#page=${page + 1}`, rows }
 }

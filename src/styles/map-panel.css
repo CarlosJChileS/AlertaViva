@@ -57,6 +57,15 @@
 .map-focus__topics [data-topic='needs'] { --topic-color: #7e22ce; }
 .map-focus__topics .button[aria-pressed='true'] { border-color: var(--topic-color, #155a50); background: var(--color-page); }
 .map-focus p { margin: 0; }
+.province-overview__areas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: .45rem; }
+.province-overview__areas .button { justify-content: space-between; gap: .35rem; text-align: start; min-height: 3rem; }
+.province-overview__areas .button[data-priority='true'] { background: #fff4e4; color: #713013; border-color: #b95225; }
+.province-overview__areas small { display: block; font-size: .65rem; }
+.province-overview__areas strong { font-variant-numeric: tabular-nums; }
+.province-overview__scale { display: flex; flex-wrap: wrap; gap: .25rem .65rem; margin: 0; padding: 0; list-style: none; font-size: .75rem; }
+.province-overview__scale li { display: flex; align-items: center; gap: .25rem; }
+.province-overview__scale li span { inline-size: .8rem; block-size: .8rem; border: 1px solid #66587a; border-radius: .15rem; }
+.province-overview-label.leaflet-tooltip { pointer-events: none; font-weight: 700; color: #713013; }
 .map-focus__list, .map-focus__aid { scroll-margin-top: calc(var(--header-height) + 1rem); margin-block: .8rem; }
 
 @media (min-width: 640px) {

@@ -15,6 +15,9 @@
   border-inline-start: .35rem solid #16857d;
 }
 
+.census-panel { scroll-margin-top: calc(var(--header-height) + 1rem); }
+.census-panel > p strong { font-size: clamp(1.4rem, 4vw, 2rem); font-variant-numeric: tabular-nums; }
+
 .public-guide h1,
 .public-guide h2,
 .public-guide h3 {

@@ -1,5 +1,5 @@
 import { latestRainReport, readOfficialHtml } from '../src/integrations/official/riskArchive.mjs'
-import { readShelterRoster } from '../src/integrations/official/shelterReport.mjs'
+import { readSituationReport } from '../src/integrations/official/shelterReport.mjs'
 
 const mit = 'https://www.mit.gob.ec'
 
@@ -25,13 +25,13 @@ export async function GET() {
   }
   if (!result.roads && !result.shelters) return Response.json({ error: 'Fuentes oficiales no disponibles' }, { status: 502 })
   return Response.json(result, {
-    headers: { 'Cache-Control': `public, max-age=0, s-maxage=${result.roads && result.shelters?.roster ? 3600 : 300}` },
+    headers: { 'Cache-Control': `public, max-age=0, s-maxage=${result.roads && result.shelters?.roster && result.shelters.impacts ? 3600 : 300}` },
   })
 }
 
 async function latestShelters() {
   const report = await latestRainReport()
   if (!report) return null
-  const roster = await readShelterRoster(report).catch(() => null)
-  return { ...report, roster }
+  const data = await readSituationReport(report).catch(() => null)
+  return { ...report, roster: data?.roster ?? null, impacts: data?.impacts ?? null }
 }

@@ -1,7 +1,7 @@
 import { useEffect, type ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { MapPin } from 'lucide-react'
-import L, { type LatLngBoundsLiteral, type LatLngTuple } from 'leaflet'
+import L, { type LatLngBounds, type LatLngBoundsLiteral, type LatLngTuple } from 'leaflet'
 import { CircleMarker, MapContainer, Marker, Popup, TileLayer, useMap, useMapEvents, ZoomControl } from 'react-leaflet'
 import 'leaflet/dist/leaflet.css'
 import type { Report } from '@/lib/alertaviva'
@@ -12,7 +12,7 @@ import { SeverityBadge } from '@/components/ui/SeverityBadge'
 import type { Province } from '@/integrations/ecuador'
 
 const ecuadorCenter: LatLngTuple = [-1.75, -79.05]
-const manabiInitialBounds: LatLngBoundsLiteral = [[-1.75, -80.99], [0.10, -79.37]]
+const manabiInitialBounds: LatLngBoundsLiteral = [[-1.95, -80.92], [0.39, -79.40]]
 const severityColors: Record<Report['severity'], string> = {
   low: '#2563eb',
   medium: '#b45309',
@@ -94,19 +94,21 @@ export function ReportMap({ reports, compact, children }: {
   )
 }
 
-export function ProvinceMapFocus({ province }: { province: Province | 'ecuador' | 'continental' | undefined }) {
+export function ProvinceMapFocus({ province, bounds }: { province: Province | 'ecuador' | 'continental' | undefined; bounds?: LatLngBounds }) {
   const map = useMap()
   useEffect(() => {
     if (province === 'ecuador') {
       map.fitBounds([[-5.1, -92.1], [1.7, -75]], { padding: [12, 12], maxZoom: 7, animate: false })
     } else if (province === 'continental') {
       map.fitBounds([[-5.1, -81.3], [1.7, -75]], { padding: [16, 16], maxZoom: 8, animate: false })
+    } else if (province && bounds) {
+      map.fitBounds(bounds, { padding: [18, 18], maxZoom: 10, animate: false })
     } else if (province?.name === 'Galápagos') {
       map.fitBounds([[-1.3, -92], [1.7, -89]], { padding: [16, 16], animate: false })
     } else if (province) {
       map.setView([province.latitude, province.longitude], 8, { animate: false })
     }
-  }, [map, province])
+  }, [map, province, bounds])
   return null
 }
 

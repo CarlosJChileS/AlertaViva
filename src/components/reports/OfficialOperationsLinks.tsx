@@ -1,9 +1,10 @@
 import { formatSourceTime, usePublicSnapshot } from '@/integrations/usePublicSnapshot'
+import type { ProvinceImpactSnapshot } from '@/integrations/official/provinceImpacts'
 
 export type ShelterReportRow = { province: string; place: string; name: string; openedOn: string; closedOn?: string; people?: number; source: string }
 type Reports = {
   roads: { title: string; url: string } | null
-  shelters: { title: string; url: string; roster: { cut: string; active: ShelterReportRow[]; closed: ShelterReportRow[] } | null } | null
+  shelters: { title: string; url: string; roster: { cut: string; active: ShelterReportRow[]; closed: ShelterReportRow[] } | null; impacts?: ProvinceImpactSnapshot | null } | null
   checkedAt: number
 }
 
