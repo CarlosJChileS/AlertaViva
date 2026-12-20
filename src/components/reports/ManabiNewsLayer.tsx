@@ -109,10 +109,12 @@ function displayDate(value: string) {
   return Number.isNaN(date.valueOf()) ? value : dateLabel.format(date)
 }
 
-function icon(category: ManabiNewsCategory, archive: boolean) {
+function icon(category: ManabiNewsCategory, archive: boolean, aidStatus?: 'missing' | 'received') {
+  const color = aidStatus === 'missing' ? '#7e22ce' : aidStatus === 'received' ? '#047857' : newsCategoryColors[category]
+  const shape = aidStatus === 'missing' ? 'M10 4v7m0 4h.01' : aidStatus === 'received' ? 'm4 10 4 4 8-8' : symbolPaths[category]
   return L.divIcon({
     className: `news-marker${archive ? ' news-marker--archive' : ''}`,
-    html: `<span class="news-marker__symbol" style="background:${newsCategoryColors[category]}"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="${symbolPaths[category]}"/></svg></span>`,
+    html: `<span class="news-marker__symbol" style="background:${color}"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="${shape}"/></svg></span>`,
     iconSize: [30, 30],
     iconAnchor: [15, 15],
     popupAnchor: [0, -14],
@@ -191,11 +193,12 @@ export function ManabiCategoryLegend({ items, showAid = false }: { items: readon
   </div>
 }
 
-export function ManabiNewsLayer({ items, focusRequest, selectedId, groupIcons = false }: {
+export function ManabiNewsLayer({ items, focusRequest, selectedId, groupIcons = false, sectorAid = false }: {
   items: readonly ManabiNewsItem[]
   focusRequest: number
   selectedId?: string | null
   groupIcons?: boolean
+  sectorAid?: boolean
 }) {
   const map = useMapEvents({ zoomend: () => {
     setZoom(map.getZoom())
@@ -227,6 +230,10 @@ export function ManabiNewsLayer({ items, focusRequest, selectedId, groupIcons = 
     }
   }
 
+  function markerIcon(item: ManabiNewsItem) {
+    return icon(item.category, isArchive(item), sectorAid ? item.needs?.length ? 'missing' : 'received' : undefined)
+  }
+
   return (
     <>
       {items.map((item) => {
@@ -246,7 +253,7 @@ export function ManabiNewsLayer({ items, focusRequest, selectedId, groupIcons = 
         const prefix = item.origin ? newsCategoryLabels[item.category] : 'Prensa'
         if (neighbors.length === 0) {
           return (
-            <Marker key={item.id} position={position} icon={icon(item.category, isArchive(item))}
+            <Marker key={item.id} position={position} icon={markerIcon(item)}
               title={`${prefix}: ${item.title}`} alt={`${prefix}: ${item.title}`} zIndexOffset={item.id === selectedId ? 200 : 100}>
               <Popup maxHeight={175} maxWidth={230}><NewsDetails item={item} onShowGeometry={showGeometry(item)} /></Popup>
             </Marker>
@@ -269,7 +276,7 @@ export function ManabiNewsLayer({ items, focusRequest, selectedId, groupIcons = 
                 return (
                   <FeatureGroup key={entry.id}>
                     <Polyline positions={[original, display]} interactive={false} pathOptions={{ color: '#475569', weight: 1, opacity: .8 }} />
-                    <Marker position={display} icon={icon(entry.category, isArchive(entry))} title={label} alt={label} zIndexOffset={350}>
+                    <Marker position={display} icon={markerIcon(entry)} title={label} alt={label} zIndexOffset={350}>
                       <Popup maxHeight={175} maxWidth={230}><NewsDetails item={entry} onShowGeometry={showGeometry(entry)} /></Popup>
                     </Marker>
                   </FeatureGroup>

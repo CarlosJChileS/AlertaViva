@@ -10,11 +10,11 @@ export function AidSituation({ item }: { item: ManabiNewsItem }) {
   return (
     <div className="aid-situation">
       <div className="aid-situation__needs">
-        <strong>Necesidades documentadas</strong>
+        <strong>{item.origin === 'community' ? 'Necesidades reportadas' : 'Necesidades documentadas'}</strong>
         {needs?.length ? <ul>{needs.map(need => <li key={need}>{need}</li>)}</ul> : <p>Sin inventario reciente de faltantes.</p>}
       </div>
       <div className="aid-situation__received">
-        <strong>Ayuda recibida documentada</strong>
+        <strong>{item.origin === 'community' ? 'Ayuda recibida según el aviso' : 'Ayuda recibida documentada'}</strong>
         {item.aidReceived?.length ? <ul>{item.aidReceived.map(({ date, detail, source }) => (
           <li key={`${date}-${source.url}`}>
             <time dateTime={date}>{dateLabel.format(new Date(`${date}T12:00:00-05:00`))}</time>{' · '}{detail}{' '}

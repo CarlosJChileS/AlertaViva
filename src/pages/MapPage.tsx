@@ -32,6 +32,7 @@ import { floodZonesUrl } from '@/integrations/official/risk'
 import { RainfallLayer, RainfallSummary, useRegionalRainfall } from '@/integrations/official/RainfallStatus'
 import type { ManabiNewsCategory } from '@/integrations/news/manabi'
 import { manabiContext, manabiPress } from '@/integrations/manabiCatalog'
+import { mantaSectorAid } from '@/integrations/official/mantaSectorAid'
 import { usePublishedNews } from '@/integrations/news/usePublishedNews'
 import { aidSupplyLabels, findAidConnections } from '@/integrations/official/aidConnections'
 import { provinces, searchText } from '@/integrations/ecuador'
@@ -51,10 +52,13 @@ export function MapPage() {
   const { position, locating, locationError, locate, removeLocation } = useDeviceLocation()
   const [params, setParams] = useSearchParams()
   const roadsOnly = params.get('capa') === 'vias'
+  const mantaSectorsOnly = params.get('capa') === 'sectores-manta'
+  const specialView = roadsOnly || mantaSectorsOnly
+  const sectorStatus = params.get('estado')
   const regionFilter = params.get('provincia') ?? ''
   const province = provinces.find(({ name }) => name === regionFilter)
   const requestedArea = regionFilter === 'ecuador' || regionFilter === 'continental' ? regionFilter : province
-  const provinceFocus = params.has('incidente') || params.has('ayuda') || params.has('red') ? undefined : requestedArea
+  const provinceFocus = mantaSectorsOnly || params.has('incidente') || params.has('ayuda') || params.has('red') ? undefined : requestedArea
   const [mapSearch, setMapSearch] = useState('')
   const terms = searchText(mapSearch).split(/\s+/).filter(Boolean)
   const matchesProvince = (value?: string | null) => !province || searchText(value ?? '') === searchText(province.name)
@@ -128,7 +132,10 @@ export function MapPage() {
   )
   const news = useMemo(() => [...manabiPress, ...published], [published])
   const filteredNews = news.filter(item => !manabiCategory || item.category === manabiCategory)
-  const mapItems = [
+  const sectorItems = mantaSectorAid.filter(item =>
+    (sectorStatus === 'falta' ? Boolean(item.needs?.length) : sectorStatus === 'llego' ? Boolean(item.aidReceived?.length) : true) &&
+    matchesSearch(`${item.title} ${item.canton} ${item.needs?.join(' ')}`))
+  const mapItems = mantaSectorsOnly ? sectorItems : [
     ...(roadsOnly ? news : showManabi ? filteredNews : []),
     ...(showMonitoring ? manabiContext : []),
     ...(showRequests ? pendingAid : []),
@@ -149,9 +156,10 @@ export function MapPage() {
     : undefined
 
   function chooseView(next: 'all' | 'incidents' | 'aid' | 'rain') {
-    if (roadsOnly) {
+    if (specialView) {
       const nextParams = new URLSearchParams(params)
       nextParams.delete('capa')
+      nextParams.delete('estado')
       setParams(nextParams)
     }
     setShowManabi(next === 'all' || next === 'incidents')
@@ -211,7 +219,7 @@ export function MapPage() {
           <button type="button" className="button button--secondary" disabled={mapItems.length === 0} onClick={centerOnManabi}>
             <Crosshair size={17} aria-hidden="true" /> Centrar en Manabí
           </button>
-          {!roadsOnly && <a className="button button--secondary map-panel__filters-link" href="#mapa-controles"><Layers3 size={17} aria-hidden="true" /> Capas y filtros</a>}
+          {!specialView && <a className="button button--secondary map-panel__filters-link" href="#mapa-controles"><Layers3 size={17} aria-hidden="true" /> Capas y filtros</a>}
         </div>
       </header>
 
@@ -222,7 +230,7 @@ export function MapPage() {
       </div>}
       {offline && <p className="field__hint" role="status">Sin conexión. Las imágenes del mapa pueden estar incompletas.</p>}
       <div className="map-toolbar" role="search" aria-label="Buscar en el mapa">
-        <label className="field">
+        {!mantaSectorsOnly && <label className="field">
           <span className="field__label"><MapPin size={17} aria-hidden="true" /> Provincia</span>
           <select className="select" value={regionFilter} onChange={event => setParams({
             ...(event.target.value ? { provincia: event.target.value } : {}),
@@ -233,36 +241,47 @@ export function MapPage() {
             <option value="ecuador">Todo Ecuador</option>
             {provinces.map(({ name }) => <option key={name}>{name}</option>)}
           </select>
-        </label>
+        </label>}
         <label className="field">
           <span className="field__label"><Search size={17} aria-hidden="true" /> Buscar en el mapa</span>
           <input className="input" type="search" value={mapSearch} onChange={event => setMapSearch(event.target.value)} placeholder="Cantón, río, vía o afectación" />
         </label>
-        {(province || mapSearch) && <p className="field__hint" role="status">{mapItems.length + filtered.length} resultados de incidentes y solicitudes. Los refugios y acopios tienen su propia capa.</p>}
+        {mantaSectorsOnly ? <p className="field__hint" role="status">{sectorItems.length} sectores en esta vista.</p>
+          : (province || mapSearch) && <p className="field__hint" role="status">{mapItems.length + filtered.length} resultados de incidentes y solicitudes. Los refugios y acopios tienen su propia capa.</p>}
         {mapSearch && mapItems.length > 0 && <ul className="map-toolbar__results" aria-label="Resultados en el mapa">
           {mapItems.slice(0, 6).map(item => <li key={item.id}>
-            <Link to={`/mapa?${new URLSearchParams({ ...(province ? { provincia: province.name } : {}), ...(roadsOnly ? { capa: 'vias' } : {}), incidente: item.id })}`}
+            <Link to={`/mapa?${new URLSearchParams({ ...(province ? { provincia: province.name } : {}), ...(specialView ? { capa: roadsOnly ? 'vias' : 'sectores-manta' } : {}), ...(mantaSectorsOnly && sectorStatus ? { estado: sectorStatus } : {}), incidente: item.id })}`}
               onClick={scrollToMap}><MapPin size={15} aria-hidden="true" /> {item.title}</Link>
           </li>)}
         </ul>}
       </div>
       <div className="map-panel__quick" role="group" aria-label="Vistas rápidas del mapa">
-        <button type="button" className="button button--secondary" aria-pressed={!roadsOnly && view === 'all'} onClick={() => chooseView('all')}><Layers3 size={17} aria-hidden="true" /> Todo</button>
-        <button type="button" className="button button--secondary" aria-pressed={!roadsOnly && view === 'incidents'} onClick={() => chooseView('incidents')}><TriangleAlert size={17} aria-hidden="true" /> Incidentes</button>
-        <button type="button" className="button button--secondary" aria-pressed={!roadsOnly && view === 'aid'} onClick={() => chooseView('aid')}><HandHeart size={17} aria-hidden="true" /> Buscar ayuda</button>
-        <button type="button" className="button button--secondary" aria-pressed={!roadsOnly && view === 'rain'} onClick={() => chooseView('rain')}><CloudRain size={17} aria-hidden="true" /> Lluvias</button>
+        <button type="button" className="button button--secondary" aria-pressed={!specialView && view === 'all'} onClick={() => chooseView('all')}><Layers3 size={17} aria-hidden="true" /> Todo</button>
+        <button type="button" className="button button--secondary" aria-pressed={!specialView && view === 'incidents'} onClick={() => chooseView('incidents')}><TriangleAlert size={17} aria-hidden="true" /> Incidentes</button>
+        <button type="button" className="button button--secondary" aria-pressed={!specialView && view === 'aid'} onClick={() => chooseView('aid')}><HandHeart size={17} aria-hidden="true" /> Buscar ayuda</button>
+        <button type="button" className="button button--secondary" aria-pressed={!specialView && view === 'rain'} onClick={() => chooseView('rain')}><CloudRain size={17} aria-hidden="true" /> Lluvias</button>
         <button type="button" className="button button--secondary" aria-pressed={roadsOnly} onClick={() => {
           setParams({ capa: 'vias', provincia: province?.name ?? 'ecuador' })
           scrollToMap()
         }}>Vías y puentes</button>
+        <button type="button" className="button button--secondary" aria-pressed={mantaSectorsOnly} onClick={() => {
+          setMapSearch('')
+          setParams({ capa: 'sectores-manta' })
+        }}>Ayuda por sector en Manta</button>
       </div>
+      {mantaSectorsOnly && <div className="button-row" role="group" aria-label="Estado de ayuda por sector">
+        {[['', 'Todos los sectores'], ['falta', 'Dónde falta ayuda'], ['llego', 'Dónde llegó ayuda']].map(([value, label]) =>
+          <button key={label} type="button" className="button button--secondary" aria-pressed={(sectorStatus ?? '') === value} onClick={() =>
+            setParams({ capa: 'sectores-manta', ...(value ? { estado: value } : {}) })
+          }>{label}</button>)}
+      </div>}
       <p className="field__hint">{roadsOnly
         ? 'Los recuadros con ↔ agrupan avisos por provincia. Abre cada aviso para consultar el tramo y su fuente.'
         : 'Usa + o separa dos dedos para acercarte. Toca un ícono para abrir su ficha.'}</p>
       <label className="field__hint">
         <input type="checkbox" checked={groupIcons} onChange={event => setGroupIcons(event.target.checked)} /> Agrupar íconos cercanos
       </label>
-      {!roadsOnly && <div className="map-panel__aid-select">
+      {!specialView && <div className="map-panel__aid-select">
         <label className="field">
           <span className="field__label"><HandHeart size={17} aria-hidden="true" /> Conectar comunidad con centros de acopio</span>
           <select className="select" value={focusedNeed?.id ?? ''} onChange={event => {
@@ -285,18 +304,19 @@ export function MapPage() {
       <div className="map-panel__workspace">
         <div className="map-panel__view">
           <div className="map-anchor" tabIndex={-1} ref={mapAnchor}>
-            <ReportMap reports={filtered.filter(report => roadsOnly ? report.category === 'blocked_road' : isAidPoint(report.category)
+            <ReportMap reports={mantaSectorsOnly ? [] : filtered.filter(report => roadsOnly ? report.category === 'blocked_road' : isAidPoint(report.category)
               ? showAid && report.status === 'verified'
               : view !== 'aid' && view !== 'rain')}>
               <ProvinceMapFocus province={provinceFocus} />
-              {position && <DeviceLocationMarker position={position} center={!regionFilter && !params.has('incidente') && !params.has('ayuda') && !params.has('red')} />}
-              {!roadsOnly && showZones && <FloodZonesLayer onStatus={setZoneStatus} />}
-              {!roadsOnly && showRainfall && rainfall.snapshot && <RainfallLayer data={rainfall.snapshot.data} province={province?.name} />}
-              {!roadsOnly && showHeat && <IncidentHeatLayer items={mapItems} reports={filtered} />}
-              <ManabiNewsLayer items={mapItems} focusRequest={manabiFocusRequest} selectedId={params.get('incidente')} groupIcons={groupIcons} />
+              {position && <DeviceLocationMarker position={position} center={!specialView && !regionFilter && !params.has('incidente') && !params.has('ayuda') && !params.has('red')} />}
+              {!specialView && showZones && <FloodZonesLayer onStatus={setZoneStatus} />}
+              {!specialView && showRainfall && rainfall.snapshot && <RainfallLayer data={rainfall.snapshot.data} province={province?.name} />}
+              {!specialView && showHeat && <IncidentHeatLayer items={mapItems} reports={filtered} />}
+              <ManabiNewsLayer items={mapItems} focusRequest={mantaSectorsOnly ? (params.has('incidente') ? 0 : 1) : manabiFocusRequest}
+                selectedId={params.get('incidente')} groupIcons={groupIcons} sectorAid={mantaSectorsOnly} />
               <MapIncidentFocus items={mapItems} />
-              {(roadsOnly || (showManabi && !manabiCategory)) && <RoadReferenceLayer province={province?.name} matches={matchesSearch} />}
-              {!roadsOnly && showAid && <ManabiAidLayer followLink province={province?.name} />}
+              {!mantaSectorsOnly && (roadsOnly || (showManabi && !manabiCategory)) && <RoadReferenceLayer province={province?.name} matches={matchesSearch} />}
+              {!specialView && showAid && <ManabiAidLayer followLink province={province?.name} />}
               {showAid && focusedNeed && <AidConnectionsLayer need={focusedNeed} connections={connections} focus={!params.has('ayuda')} />}
             </ReportMap>
           </div>
@@ -329,7 +349,10 @@ export function MapPage() {
               </section>
             </section>
           )}
-          <section className="map-panel__legend" aria-labelledby="map-key-title">
+          {mantaSectorsOnly ? <section className="map-panel__legend" aria-label="Íconos de ayuda en Manta">
+            <p><strong>Morado</strong> · Faltantes reportados</p>
+            <p><strong>Verde</strong> · Entrega reportada sin faltantes anotados</p>
+          </section> : <section className="map-panel__legend" aria-labelledby="map-key-title">
             <h2 id="map-key-title" className="panel__title">Leyenda del mapa</h2>
             <ManabiCategoryLegend items={mapItems} showAid={showAid} />
             {showRainfall && <p className="field__hint">Los círculos azules indican estaciones del INAMHI y los morados agrupan reportes de lluvia de CZ4.</p>}
@@ -357,9 +380,13 @@ export function MapPage() {
               {filteredNews.some((item) => Boolean(item.geometry)) && <span data-news-symbol="route">Trazado de referencia</span>}
               <span data-news-symbol="archive">Archivo · más de 14 días</span>
             </div>}
-          </section>
+          </section>}
         </div>
-        {roadsOnly ? <aside className="map-panel__tools" aria-label="Fuentes viales">
+        {mantaSectorsOnly ? <aside className="map-panel__tools" aria-label="Sectores de Manta">
+          <p>Ubicaciones aproximadas de avisos comunitarios del 20 de diciembre. Confirma qué sigue haciendo falta antes de entregar.</p>
+          <a href="https://ayuda-manta.vercel.app/" target="_blank" rel="noreferrer">Consultar avisos recientes en Ayuda Manta</a>
+          <ManabiNewsIndex items={sectorItems} heading="Ver avisos por sector" />
+        </aside> : roadsOnly ? <aside className="map-panel__tools" aria-label="Fuentes viales">
           <p className="field__hint">Consulta la fecha del aviso y confirma el paso vigente antes de viajar.</p>
           <Link to="/vias">Buscar todos los avisos viales</Link>
           <p><a href="https://www.ecu911.gob.ec/consulta-de-vias/" target="_blank" rel="noreferrer">Consultar vías en ECU 911</a></p>
@@ -438,7 +465,7 @@ export function MapPage() {
         </aside>}
       </div>
 
-      {!roadsOnly && showManabi && (
+      {!specialView && showManabi && (
         <div className="stack">
           <p className="field__hint">
             Consulta la fecha de cada reporte y el{' '}
@@ -449,22 +476,22 @@ export function MapPage() {
         </div>
       )}
 
-      {!roadsOnly && showMonitoring && (
+      {!specialView && showMonitoring && (
         <div className="stack">
           <p className="field__hint">Consulta el corte de cada ficha. La cobertura de ayuda y el nivel actual de los ríos requieren confirmación.</p>
           <ManabiNewsIndex items={manabiContext} heading="Consultar seguimiento y solicitudes de ayuda" />
           <Link to="/ayuda">Publicar una necesidad de ayuda</Link>
         </div>
       )}
-      {!roadsOnly && showAid && <>
+      {!specialView && showAid && <>
         <ManabiAidIndex />
         <Link to="/ayuda#apoyo-comunitario">Consultar convocatorias de apoyo en Manta y Montecristi</Link>
       </>}
-      {!roadsOnly && showRequests && (aidUnavailable
+      {!specialView && showRequests && (aidUnavailable
         ? <p className="field__hint" role="status">No se pudieron actualizar las solicitudes comunitarias.</p>
         : pendingAid.length > 0 && <ManabiNewsIndex items={pendingAid} heading="Solicitudes abiertas en AlertaViva" />)}
 
-      <section className="section" aria-labelledby="map-list-title">
+      {!mantaSectorsOnly && <section className="section" aria-labelledby="map-list-title">
         <h2 id="map-list-title" className="section__title">Lista de reportes</h2>
         <p className="section__subtitle">
           La corroboración comunitaria no representa una confirmación oficial.
@@ -483,7 +510,7 @@ export function MapPage() {
           confirmingId={confirmingId}
           onConfirm={handleConfirm}
         />
-      </section>
+      </section>}
     </div>
   )
 }

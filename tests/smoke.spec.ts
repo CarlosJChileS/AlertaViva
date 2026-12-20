@@ -1,5 +1,23 @@
 import { expect, test } from '@playwright/test'
 
+test('Manta sector map marks community needs and reported deliveries separately', async ({ page }) => {
+  await page.goto('/ayuda')
+  await page.getByRole('link', { name: 'Mapa de ayuda por sector en Manta' }).click()
+  await expect(page.getByText('8 sectores en esta vista.')).toBeVisible()
+  const marker = page.getByTitle(/4 de Noviembre · zona baja · necesidades reportadas/)
+  await marker.click()
+  const detail = page.locator('.leaflet-popup')
+  await expect(detail.getByText(/dificultad para entrar o salir/)).toBeVisible()
+  await expect(detail.getByText(/Maquinaria y volquetas para retirar lodo/)).toBeVisible()
+  await expect(detail.getByRole('link', { name: /Ayuda Manta/ })).toHaveAttribute('href', 'https://ayuda-manta.vercel.app/')
+  await page.getByRole('button', { name: 'Dónde llegó ayuda' }).click()
+  await expect(page.getByText('4 sectores en esta vista.')).toBeVisible()
+  await expect(marker).toHaveCount(0)
+  await expect(page.getByTitle(/Riveras del Río · calle 3 · ayuda reportada/)).toBeVisible()
+  await page.getByRole('button', { name: 'Dónde falta ayuda' }).click()
+  await expect(page.getByText('7 sectores en esta vista.')).toBeVisible()
+})
+
 test('the volunteer directory filters community groups and links to local aid', async ({ page }) => {
   await page.route('**/rest/v1/rpc/list_volunteer_groups', async route => {
     const { p_province: province } = route.request().postDataJSON()
