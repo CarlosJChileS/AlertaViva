@@ -1,5 +1,31 @@
 import { expect, test } from '@playwright/test'
 
+test('aid uses the shared location to rank centers and requests without limiting provinces', async ({ page, context }) => {
+  await context.grantPermissions(['geolocation'])
+  await context.setGeolocation({ latitude: -0.60136, longitude: -80.4074 })
+  await page.route('**/rest/v1/humanitarian_requests?**', route => route.fulfill({ json: [
+    { id: 'request-loja', category: 'food', description: 'Alimentos en Loja', city: 'Loja', region: 'Loja',
+      latitude: -4, longitude: -79.2, status: 'open', quantity: 10, unit: 'cajas', committed_quantity: 0, delivered_quantity: 0 },
+    { id: 'request-san-vicente', category: 'water', description: 'Agua en San Vicente', city: 'San Vicente', region: 'Manabí',
+      latitude: -0.60136, longitude: -80.4074, status: 'open', quantity: 20, unit: 'litros', committed_quantity: 0, delivered_quantity: 0 },
+  ] }))
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Usar mi ubicación', exact: true }).click()
+  await expect(page.getByTitle('Tu ubicación aproximada')).toBeVisible()
+  await page.getByRole('navigation', { name: 'Encontrar ayuda' }).getByRole('link', { name: /Dónde donar/ }).click()
+  const centers = page.locator('#puntos-de-ayuda > ul > li')
+  await expect(centers.first()).toContainText('Los Perales')
+  await expect(centers.first()).toContainText('A menos de 100 m en línea recta')
+  const requests = page.locator('.report-card')
+  await expect(requests.first()).toContainText('Agua en San Vicente')
+  await page.getByLabel('Ordenar ayuda por distancia').selectOption('farthest')
+  await expect(requests.first()).toContainText('Alimentos en Loja')
+  await expect(centers.first()).not.toContainText('Los Perales')
+  await page.getByRole('button', { name: 'Quitar mi ubicación' }).click()
+  await expect(centers.first()).toContainText('Los Perales')
+  await expect(centers.first()).not.toContainText('en línea recta')
+})
+
 test('province entry links connect national sections and show dated shelter references', async ({ page }) => {
   await page.goto('/')
   const selector = page.getByRole('region', { name: 'Consulta por provincia' })

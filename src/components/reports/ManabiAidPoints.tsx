@@ -8,6 +8,8 @@ import { SourceMedia } from '@/components/media/SourceMedia'
 import { MapPin, Search, TentTree } from 'lucide-react'
 import { provinces } from '@/integrations/ecuador'
 import { AidDirections } from './AidDirections'
+import { useDeviceLocation } from '@/integrations/useDeviceLocation'
+import { distanceFrom, distanceLabel, rankByDistance, type DistanceOrder } from '@/integrations/aidDistance'
 
 const shelterIcon = divIcon({
   className: '',
@@ -38,6 +40,8 @@ const dateFormat = new Intl.DateTimeFormat('es-EC', { dateStyle: 'long', timeZon
 const localCalendar = new Intl.DateTimeFormat('sv-SE', { dateStyle: 'short', timeZone: 'America/Guayaquil' })
 
 function AidPointDetails({ point, inlineMedia = false, showMapLink = false }: { point: AidPoint; inlineMedia?: boolean; showMapLink?: boolean }) {
+  const { position } = useDeviceLocation()
+  const distance = distanceFrom(position, point)
   const campaignEnded = point.receptionThrough && localCalendar.format(new Date()) > point.receptionThrough
   const reviewedOn = point.reviewedOn ?? manabiAidSourcesReviewedOn
   return (
@@ -46,6 +50,7 @@ function AidPointDetails({ point, inlineMedia = false, showMapLink = false }: { 
       <p>{point.kind === 'shelter' ? 'Alojamiento temporal reportado' : 'Centro de acopio para donaciones'}</p>
       {point.evacuated && <p><strong>Evacuación reportada · reapertura sin confirmar</strong></p>}
       <p>{point.location}</p>
+      {distance !== undefined && <p className="field__hint">{distanceLabel(distance)}</p>}
       {point.province && <p className="field__hint">{point.province}</p>}
       {showMapLink && <div><Link className="button button--secondary" to={`/mapa?ayuda=${encodeURIComponent(point.id)}`}
         aria-label={`Ver en el mapa: ${point.name}`}>Ver en el mapa</Link></div>}
@@ -128,7 +133,8 @@ export function ManabiAidLayer({ followLink = false, province }: { followLink?: 
 
 const normalizeSearch = (value: string) => value.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim()
 
-export function ManabiAidIndex({ expanded = false }: { expanded?: boolean }) {
+export function ManabiAidIndex({ expanded = false, distanceOrder = 'nearest' }: { expanded?: boolean; distanceOrder?: DistanceOrder }) {
+  const { position } = useDeviceLocation()
   const [search, setSearch] = useState('')
   const [params, setParams] = useSearchParams()
   const requestedKind = params.get('tipo')
@@ -136,13 +142,13 @@ export function ManabiAidIndex({ expanded = false }: { expanded?: boolean }) {
   const provinceFilter = params.get('zona') ?? params.get('provincia') ?? ''
   const terms = normalizeSearch(search).split(/\s+/).filter(Boolean)
     .map(term => term === 'viveres' ? 'alimentos' : term)
-  const points = manabiAidPoints.filter(point => {
+  const points = rankByDistance(manabiAidPoints.filter(point => {
     if (kind && point.kind !== kind) return false
     const province = point.province ?? 'Manabí'
     if (provinceFilter && provinceFilter !== province) return false
     const searchable = normalizeSearch([point.name, point.location, province, ...(point.acceptedItems ?? [])].join(' '))
     return terms.every(term => searchable.includes(term))
-  })
+  }), position, point => point, distanceOrder).map(({ entry }) => entry)
   const references = kind === 'donation' ? [] : nationalShelterReferences.filter(([province, canton, name]) =>
     (!provinceFilter || provinceFilter === province) && terms.every(term => normalizeSearch(`${province} ${canton} ${name}`).includes(term)))
   const count = points.length + references.length
@@ -186,6 +192,7 @@ export function ManabiAidIndex({ expanded = false }: { expanded?: boolean }) {
       <p className="aid-directory__results field__hint" role="status">
         {count ? `${count} ${count === 1 ? 'punto encontrado' : 'puntos encontrados'}` : 'No encontramos puntos documentados para esta búsqueda.'}
       </p>
+      {position && references.length > 0 && <p className="field__hint">Los alojamientos sin ubicación confirmada aparecen después de los puntos con distancia.</p>}
       {expanded && <p className="field__hint"><a href={nationalShelterSources.contacts} target="_blank" rel="noreferrer">Consultar a Gestión de Riesgos por zona</a>{' · '}<a href="https://www.trabajo.gob.ec/derechos-con-dignidad-2026/" target="_blank" rel="noreferrer">Directorio nacional de centros de acopio</a></p>}
       <ul>
         {points.map(point => <li key={point.id}><AidPointDetails point={point} inlineMedia={expanded} showMapLink /></li>)}

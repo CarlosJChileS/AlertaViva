@@ -166,7 +166,7 @@ export function NewsPage() {
       </section>
       <section className="panel news-location" aria-labelledby="news-location-title">
         <h2 className="panel__title" id="news-location-title"><Crosshair size={20} aria-hidden="true" /> Noticias cerca de ti</h2>
-        {!position && <p className="field__hint">Usa tu ubicación para ver primero las noticias más cercanas. La ubicación se usa en esta vista.</p>}
+        {!position && <p className="field__hint">Usa tu ubicación para ver primero las noticias más cercanas.</p>}
         <div className="button-row">
           <button type="button" className="button button--primary" disabled={locating} onClick={() => locate()}>
             <Crosshair size={17} aria-hidden="true" /> {locating ? 'Buscando tu ubicación…' : position ? 'Actualizar ubicación' : 'Usar mi ubicación'}

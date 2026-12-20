@@ -36,6 +36,7 @@ import { usePublishedNews } from '@/integrations/news/usePublishedNews'
 import { aidSupplyLabels, findAidConnections } from '@/integrations/official/aidConnections'
 import { provinces, searchText } from '@/integrations/ecuador'
 import { useDeviceLocation } from '@/integrations/useDeviceLocation'
+import { distanceLabel, rankByDistance } from '@/integrations/aidDistance'
 import '@/styles/map-panel.css'
 
 const zoneMessages: Record<ZoneStatus, string> = {
@@ -134,8 +135,11 @@ export function MapPage() {
     (item.id === params.get('incidente') ||
       (matchesProvince(item.province ?? 'Manabí') && matchesSearch(`${item.canton} ${item.title} ${item.summary}`))))
   const needsToConnect = mapItems.filter(item => item.requestedSupplies?.length || item.needs?.length || item.aidReceived?.length)
-  const focusedNeed = needsToConnect.find(item => item.id === params.get('red'))
+  const selectedNeed = params.get('red')
+  const focusedNeed = needsToConnect.find(item => item.id === selectedNeed)
+    ?? mapItems.find(item => item.origin === 'request' && item.id === selectedNeed)
   const connections = useMemo(() => focusedNeed ? findAidConnections(focusedNeed) : [], [focusedNeed])
+  const rankedConnections = rankByDistance(connections, position, connection => connection.point)
   const view = showHeat ? undefined
     : showManabi && showMonitoring && showZones && showRainfall && showAid && showRequests ? 'all'
     : showManabi && showMonitoring && !showZones && !showRainfall && !showAid && !showRequests ? 'incidents'
@@ -281,7 +285,7 @@ export function MapPage() {
               ? showAid && report.status === 'verified'
               : view !== 'aid' && view !== 'rain')}>
               <ProvinceMapFocus province={provinceFocus} />
-              {position && <DeviceLocationMarker position={position} center />}
+              {position && <DeviceLocationMarker position={position} center={!regionFilter && !params.has('incidente') && !params.has('ayuda') && !params.has('red')} />}
               {!roadsOnly && showZones && <FloodZonesLayer onStatus={setZoneStatus} />}
               {!roadsOnly && showRainfall && rainfall.snapshot && <RainfallLayer data={rainfall.snapshot.data} province={province?.name} />}
               {!roadsOnly && showHeat && <IncidentHeatLayer items={mapItems} reports={filtered} />}
@@ -309,10 +313,11 @@ export function MapPage() {
                   <p className="field__hint">Las líneas punteadas muestran coincidencias de insumos. Confirma la recepción con el centro antes de coordinar una entrega.</p>
                   {params.has('ayuda') && <Link onClick={scrollToMap} to={`/mapa?red=${encodeURIComponent(focusedNeed.id)}`}>Ver todas las coincidencias en el mapa</Link>}
                   <ul>
-                    {connections.map(({ point, supplies }) => (
+                    {rankedConnections.map(({ entry: { point, supplies }, distance }) => (
                       <li key={point.id}>
                         <Link onClick={scrollToMap} to={`/mapa?red=${encodeURIComponent(focusedNeed.id)}&ayuda=${encodeURIComponent(point.id)}`}>{point.name}</Link>
                         <p>{supplies.map(supply => aidSupplyLabels[supply]).join(', ')}</p>
+                        {distance !== undefined && <p className="field__hint">{distanceLabel(distance)}</p>}
                       </li>
                     ))}
                   </ul>

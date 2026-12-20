@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
-import { HandHeart, MapPin, Newspaper, PackageOpen, Search, TentTree } from 'lucide-react'
+import { Crosshair, HandHeart, MapPin, Newspaper, PackageOpen, Search, TentTree } from 'lucide-react'
 import {
   createNeed,
   getProfile,
@@ -25,6 +25,8 @@ import { manabiCatalog } from '@/integrations/manabiCatalog'
 import { isAidNews } from '@/integrations/news/aidNews'
 import { usePublishedNews } from '@/integrations/news/usePublishedNews'
 import { provinces, searchText } from '@/integrations/ecuador'
+import { useDeviceLocation } from '@/integrations/useDeviceLocation'
+import { distanceLabel, rankByDistance, type DistanceOrder } from '@/integrations/aidDistance'
 import './help-panel.css'
 
 const documentedNeeds = manabiCatalog.filter(isAidNews)
@@ -64,9 +66,16 @@ function AmountForm({ action, unit, maximum, disabled, onSubmit }: {
 export function HelpPage() {
   const { hash } = useLocation()
   const [params] = useSearchParams()
+  const { position, locating: findingPosition, locationError, locate, removeLocation } = useDeviceLocation()
+  const [distanceOrder, setDistanceOrder] = useState<DistanceOrder>('nearest')
+  const zone = provinces.find(({ name }) => name === params.get('zona'))?.name ?? ''
   const publishedNews = usePublishedNews()
-  const updates = [...documentedNeeds, ...publishedNews.filter(isAidNews)]
-    .sort((left, right) => publishedDate(right.publishedAt).getTime() - publishedDate(left.publishedAt).getTime()).slice(0, 3)
+  const updates = rankByDistance(
+    [...documentedNeeds, ...publishedNews.filter(isAidNews)]
+      .filter(item => !zone || (item.province ?? 'Manabí') === zone)
+      .sort((left, right) => publishedDate(right.publishedAt).getTime() - publishedDate(left.publishedAt).getTime()),
+    position, item => item, distanceOrder,
+  ).slice(0, 3)
   useEffect(() => {
     if (['#puntos-de-ayuda', '#ayuda-distribucion', '#apoyo-comunitario', '#solicitudes-de-ayuda', '#noticias-de-ayuda'].includes(hash)) {
       document.getElementById(hash.slice(1))?.scrollIntoView()
@@ -98,8 +107,9 @@ export function HelpPage() {
   const [needsProvince, setNeedsProvince] = useState<string>(() => provinces.find(({ name }) => name === params.get('zona'))?.name ?? '')
   const [needsSearch, setNeedsSearch] = useState('')
   const terms = searchText(needsSearch).split(/\s+/).filter(Boolean)
-  const visibleNeeds = needs.filter(need => (!needsProvince || searchText(need.region ?? '') === searchText(needsProvince)) &&
-    terms.every(term => searchText([categoryLabel(need.category, 'need'), need.description, need.city, need.region].join(' ')).includes(term)))
+  const visibleNeeds = rankByDistance(needs.filter(need => (!needsProvince || searchText(need.region ?? '') === searchText(needsProvince)) &&
+    terms.every(term => searchText([categoryLabel(need.category, 'need'), need.description, need.city, need.region].join(' ')).includes(term))),
+  position, need => need, distanceOrder)
 
   useEffect(() => {
     const syncOnline = () => setOffline(!navigator.onLine)
@@ -242,6 +252,28 @@ export function HelpPage() {
         </div>
       </section>
 
+      <section className="section help-page__distribution" aria-labelledby="help-location-title">
+        <h2 className="section__title" id="help-location-title">Ayuda cerca de ti o en otra provincia</h2>
+        <p className="field__hint">{position
+          ? 'Las distancias son en línea recta. Antes de viajar o enviar insumos, confirma la recepción con el centro.'
+          : 'Usa tu ubicación para ordenar los centros y solicitudes. También puedes elegir una provincia para ayudar a distancia.'}</p>
+        <div className="button-row">
+          <button className="button button--primary" type="button" disabled={findingPosition} onClick={() => locate()}>
+            <Crosshair size={17} aria-hidden="true" /> {findingPosition ? 'Buscando ubicación…' : position ? 'Actualizar ubicación' : 'Usar mi ubicación para encontrar ayuda'}
+          </button>
+          {position && <button className="button button--secondary" type="button" onClick={removeLocation}>Quitar mi ubicación</button>}
+          <Link className="button button--secondary" to="/mapa?provincia=ecuador">Explorar el mapa de Ecuador</Link>
+        </div>
+        {locationError && <p role="status" className="field__hint">{locationError}</p>}
+        {position && <label className="field">
+          <span className="field__label">Ordenar ayuda por distancia</span>
+          <select className="select" value={distanceOrder} onChange={event => setDistanceOrder(event.target.value as DistanceOrder)}>
+            <option value="nearest">Primero lo más cercano</option>
+            <option value="farthest">Primero lo más lejano</option>
+          </select>
+        </label>}
+      </section>
+
       <section className="section help-page__distribution" aria-labelledby="ayuda-distribucion">
         <div className="help-page__section-heading">
           <h2 className="section__title" id="ayuda-distribucion">Dónde donar o encontrar refugio</h2>
@@ -249,10 +281,10 @@ export function HelpPage() {
         </div>
         <div className="help-page__directory">
           <div className="help-page__resource-card help-page__resource-card--centers">
-            <ManabiAidIndex expanded />
+            <ManabiAidIndex expanded distanceOrder={distanceOrder} />
           </div>
           <div className="help-page__resource-card help-page__resource-card--needs">
-            <ManabiNewsIndex items={documentedNeeds} heading="Necesidades y accesos afectados documentados" />
+            <ManabiNewsIndex items={rankByDistance(documentedNeeds.filter(item => !zone || (item.province ?? 'Manabí') === zone), position, item => item, distanceOrder).map(({ entry }) => entry)} heading="Necesidades y accesos afectados documentados" />
           </div>
         </div>
       </section>
@@ -260,11 +292,12 @@ export function HelpPage() {
       <section className="section help-page__distribution" id="noticias-de-ayuda" aria-labelledby="help-news-title">
         <header className="help-page__news-heading">
           <h2 className="section__title" id="help-news-title">Noticias de ayuda</h2>
-          <Link className="button button--secondary" to="/noticias?tema=ayuda">Ver todas las noticias de ayuda</Link>
+          <Link className="button button--secondary" to={`/noticias?${new URLSearchParams({ tema: 'ayuda', ...(zone ? { provincia: zone } : {}) })}`}>Ver todas las noticias de ayuda</Link>
         </header>
         <div className="help-page__updates">
-          {updates.map(item => <article className="help-page__resource-card stack" key={item.id}>
+          {updates.map(({ entry: item, distance }) => <article className="help-page__resource-card stack" key={item.id}>
             <p className="field__hint">{item.canton} · <time dateTime={item.publishedAt}>{aidNewsDate.format(publishedDate(item.publishedAt))}</time></p>
+            {distance !== undefined && <p className="field__hint">{distanceLabel(distance)}</p>}
             <h3 className="panel__title">{item.title}</h3>
             <p>{item.aidReceived?.[0]?.detail ?? item.needs?.[0] ?? item.summary}</p>
             <div className="button-row">
@@ -518,7 +551,7 @@ export function HelpPage() {
         </div>
         {(needsProvince || needsSearch) && <p role="status">{visibleNeeds.length} solicitudes coinciden con la búsqueda.</p>}
         <div className="stack" role="list">
-          {visibleNeeds.map((need) => {
+          {visibleNeeds.map(({ entry: need, distance }) => {
             const remaining = Math.max(0, Number((need.quantity - need.committed_quantity).toFixed(2)))
             const ownRequest = need.user_id === userId
             const requestOffers = offers.filter((offer) => offer.request_id === need.id)
@@ -537,6 +570,9 @@ export function HelpPage() {
                   </span>
                   <span>{[need.city, need.region].filter(Boolean).join(', ') || 'Ecuador'}</span>
                 </div>
+                {distance !== undefined && <p className="field__hint">{distanceLabel(distance)}</p>}
+                {need.status === 'open' && need.delivered_quantity < need.quantity && Number.isFinite(need.latitude) && Number.isFinite(need.longitude) &&
+                  <Link to={`/mapa?red=${encodeURIComponent(`ayuda-${need.id}`)}&incidente=${encodeURIComponent(`ayuda-${need.id}`)}`}>Ver solicitud y puntos de ayuda en el mapa</Link>}
                 <div className="help-progress">
                   <label>Comprometidos <strong>{need.committed_quantity} de {need.quantity}</strong>
                     <progress max={need.quantity} value={need.committed_quantity} aria-label="Cantidad comprometida" />
@@ -552,6 +588,8 @@ export function HelpPage() {
                       onSubmit={(amount) => applyAidAction(() => offerResources(need.id, amount), 'Oferta registrada. Gracias por apoyar.')} />
                   </details>
                 )}
+                {!userId && need.status === 'open' && remaining > 0 &&
+                  <Link to="/perfil" state={{ returnTo: '/ayuda' }}>Inicia sesión para ofrecer ayuda</Link>}
                 {requestOffers.length > 0 && (
                   <details>
                     <summary>{ownRequest || canModerate ? 'Ver ofertas y entregas' : 'Ver mi oferta'}</summary>
