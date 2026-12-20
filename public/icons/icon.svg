@@ -1,27 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="AlertaViva">
-  <rect width="512" height="512" rx="96" fill="#0b3d4a"/>
-  <!-- Safe zone for maskable: content within ~80% -->
-  <g transform="translate(256 248)">
-    <!-- Water drop -->
-    <path
-      fill="#7ec8d8"
-      d="M0-128c-52 72-96 124-96 176a96 96 0 0 0 192 0c0-52-44-104-96-176z"
-    />
-    <!-- Alert triangle overlaid -->
-    <path
-      fill="#f3efe6"
-      d="M0-28 L68 92 H-68 Z"
-    />
-    <rect x="-10" y="8" width="20" height="52" rx="6" fill="#0b3d4a"/>
-    <circle cx="0" cy="78" r="12" fill="#0b3d4a"/>
-  </g>
-  <!-- Soft wave accent -->
-  <path
-    fill="none"
-    stroke="#f3efe6"
-    stroke-opacity="0.35"
-    stroke-width="10"
-    stroke-linecap="round"
-    d="M96 400c40-28 80-28 120 0s80 28 120 0 80-28 120 0"
-  />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="AlertaViva">
+  <rect id="icon-background" width="64" height="64" rx="14" fill="#103642"/>
+  <path fill="#6ee7c5" d="M32 10c-10 0-18 7.7-18 17.5 0 9.2 7.5 17 15.5 25.5a3.4 3.4 0 0 0 5 0C42.5 44.5 50 36.7 50 27.5 50 17.7 42 10 32 10Z"/>
+  <path fill="#103642" d="M32 38.5c-2.8-2-10-6.5-10-12.2a5.7 5.7 0 0 1 10-3.7 5.7 5.7 0 0 1 10 3.7c0 5.7-7.2 10.2-10 12.2Z"/>
 </svg>

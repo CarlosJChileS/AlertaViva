@@ -1,7 +1,7 @@
 {
   "name": "AlertaViva",
   "short_name": "AlertaViva",
-  "description": "Prevención, monitoreo y respuesta comunitaria ante inundaciones en Ecuador. Alertas locales, mapa de riesgo y canales de ayuda ciudadana.",
+  "description": "Alertas, prevención y ayuda comunitaria ante emergencias en Ecuador. Consulta el mapa, las vías, los refugios y las formas de ayudar.",
   "lang": "es-EC",
   "dir": "ltr",
   "start_url": "/",

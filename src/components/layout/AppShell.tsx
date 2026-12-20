@@ -8,7 +8,6 @@ import {
   Newspaper,
   ShieldAlert,
   UserRound,
-  Waves,
 } from 'lucide-react'
 import { StatePanel } from '@/components/ui/StatePanel'
 import { InstallButton } from './InstallButton'
@@ -65,7 +64,7 @@ export function AppShell({ online, canModerate, demoSession }: AppShellProps) {
       <a className="skip-link" href="#contenido-principal">Ir al contenido</a>
       <header className="app-header">
         <NavLink className="app-brand" to="/" aria-label="AlertaViva, inicio">
-          <Waves size={24} className="app-brand__icon" aria-hidden="true" />
+          <img src="/icons/icon.svg" width="32" height="32" className="app-brand__icon" alt="" />
           <span className="app-brand__mark">AlertaViva</span>
           <span className="app-brand__tag">Ecuador</span>
         </NavLink>

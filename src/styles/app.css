@@ -51,7 +51,7 @@
 }
 
 .app-brand__icon {
-  color: #7dd3fc;
+  flex: none;
 }
 
 .app-header__status {
