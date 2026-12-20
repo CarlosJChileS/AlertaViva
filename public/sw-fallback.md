@@ -8,7 +8,7 @@
 - `manifest: false` → se usa `public/manifest.webmanifest`
 - `navigateFallback: '/index.html'` (SPA offline)
 - Caché runtime: Open-Meteo + Google Fonts
-- `includeAssets`: `icons/icon.svg`, `icons/apple-touch-icon.png`
+- `includeAssets`: `icons/alertaviva.svg`, `icons/apple-touch-icon.png`
 
 ## Registro en la app
 

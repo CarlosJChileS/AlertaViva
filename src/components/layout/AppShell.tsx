@@ -64,7 +64,7 @@ export function AppShell({ online, canModerate, demoSession }: AppShellProps) {
       <a className="skip-link" href="#contenido-principal">Ir al contenido</a>
       <header className="app-header">
         <NavLink className="app-brand" to="/" aria-label="AlertaViva, inicio">
-          <img src="/icons/icon.svg" width="32" height="32" className="app-brand__icon" alt="" />
+          <img src="/icons/alertaviva.svg" width="32" height="32" className="app-brand__icon" alt="" />
           <span className="app-brand__mark">AlertaViva</span>
           <span className="app-brand__tag">Ecuador</span>
         </NavLink>

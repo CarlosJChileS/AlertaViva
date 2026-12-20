@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright'
 
 const icons = new URL('../public/icons/', import.meta.url)
-const source = await readFile(new URL('icon.svg', icons), 'utf8')
+const source = await readFile(new URL('alertaviva.svg', icons), 'utf8')
 const targets = [
   ['icon-192.png', 192, false],
   ['icon-512.png', 512, false],
