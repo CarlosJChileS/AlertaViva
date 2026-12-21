@@ -1,7 +1,9 @@
-import { provinces, searchText } from '../ecuador.ts'
+import boundaries from './provinceBoundaries.json' with { type: 'json' }
+
+const searchText = value => value.normalize('NFD').replace(/\p{Diacritic}/gu, '').trim().toLowerCase()
 
 const coastline = ['Esmeraldas', 'Manabí', 'Santa Elena', 'Guayas', 'El Oro']
-const provincesInText = new Map(provinces.map(({ name }) => [searchText(name), name]))
+const provincesInText = new Map(boundaries.features.map(({ properties: { name } }) => [searchText(name), name]))
 const knownPlaces = new Map([
   ['manta', 'Manabí'], ['montecristi', 'Manabí'], ['san vicente', 'Manabí'],
   ['guayaquil', 'Guayas'], ['duran', 'Guayas'], ['quito', 'Pichincha'],
