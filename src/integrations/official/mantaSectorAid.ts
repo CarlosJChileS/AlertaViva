@@ -25,6 +25,7 @@ type Sector = {
   needs: readonly Supply[]
   received?: readonly Supply[]
   access?: string
+  extraNeeds?: readonly string[]
 }
 
 // Public street and neighborhood names only. Points represent sectors, not homes.
@@ -32,7 +33,8 @@ const sectors: readonly Sector[] = [
   {
     id: '4-noviembre', place: '4 de Noviembre · zona baja', latitude: -0.957, longitude: -80.725,
     hour: '12:03', needs: ['agua', 'colchones', 'ropa', 'limpieza', 'medicinas'],
-    access: 'Un testimonio vecinal compartido para revisión describe agua y lodo en la zona baja, con dificultad para entrar o salir. Solicita maquinaria y volquetas para retirar el lodo. La transitabilidad y el alcance exacto de la afectación siguen por confirmar.',
+    access: 'Un testimonio vecinal describe agua, lodo y dificultades de acceso en la zona baja. Otro pedido compartido por el canal Noticias Manta el 20 de diciembre reporta pérdidas en un hogar con una persona mayor y solicita artículos de aseo, medicamentos y colchonetas. La vigencia de esa solicitud y las entregas al hogar están por confirmar. El marcador ubica el barrio de forma aproximada.',
+    extraNeeds: ['Artículos de aseo personal, medicamentos y colchonetas para un hogar afectado', 'Maquinaria y volquetas para retirar lodo, según el testimonio vecinal'],
   },
   { id: 'mirador', place: 'El Mirador · calle 1', latitude: -0.956, longitude: -80.723, hour: '12:15',
     needs: ['agua', 'colchones', 'limpieza'], received: ['comida'] },
@@ -77,7 +79,7 @@ export const mantaSectorAid: readonly ManabiNewsItem[] = sectors.map(sector => (
   eventDate,
   publishedAt: `${eventDate}T${sector.hour}:00-05:00`,
   relevanceThrough: eventDate,
-  needs: [...sector.needs.map(item => labels[item]), ...(sector.access ? ['Maquinaria y volquetas para retirar lodo, según el testimonio vecinal'] : [])],
+  needs: [...sector.needs.map(item => labels[item]), ...(sector.extraNeeds ?? [])],
   requestedSupplies: sector.needs.flatMap(item => acopioSupply[item] ? [acopioSupply[item]] : []),
   aidReceived: sector.received?.length ? [{
     date: eventDate,
@@ -86,6 +88,7 @@ export const mantaSectorAid: readonly ManabiNewsItem[] = sectors.map(sector => (
   }] : undefined,
   sources: sector.access ? [
     source,
+    { label: 'El Universo · afectación documentada en el barrio', url: 'https://www.eluniverso.com/comunidad/ecuador/manta-despues-de-las-inundaciones-casas-destruidas-y-barrios-afectados-nota/' },
     { label: 'Primicias · afectaciones en 4 de Noviembre y Manta', url: 'https://www.primicias.ec/sociedad/lluvia-manta-desbordamiento-rio-burro-inundaciones-manabi-fenomeno-elnino-139773/' },
     { label: 'Gestión de Riesgos · inundaciones reportadas el 18 de diciembre en el sector', url: 'https://www.gestionderiesgos.gob.ec/wp-content/uploads/2026/12/SitRep_No_153_Lluvias_29082026_al_18122026_16h00.pdf#page=14' },
   ] : [source],
