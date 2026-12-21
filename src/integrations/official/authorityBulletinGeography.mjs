@@ -22,7 +22,7 @@ function coverage(title, description, coastal) {
   }
   // Use explicit coverage lists and skip datelines, incidental places and author locations.
   const text = searchText(description)
-  for (const match of text.matchAll(/\b(?:provincias? de|intervencion se desarrolla en|especial atencion en)\s+([^.;:]+)/g)) {
+  for (const match of text.matchAll(/\b(?:provincias? afectadas (?:son|de)|(?:inundaciones|lluvias|alerta|deslizamientos) en las provincias de|intervencion se desarrolla en|especial atencion en)\s+([^.;:]+)/g)) {
     for (const fragment of match[1].split(/\s*[,;]\s*|\s+(?:y|e)\s+/)) {
       const start = [...provincesInText].find(([name]) => fragment === name || fragment.startsWith(`${name} `))
       if (!start) break
