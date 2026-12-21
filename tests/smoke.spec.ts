@@ -51,7 +51,7 @@ test('the official report directory refreshes automatically after one hour', asy
 test('Manta sector map marks community needs and reported deliveries separately', async ({ page }) => {
   await page.goto('/ayuda')
   await page.getByRole('link', { name: 'Mapa de ayuda por sector en Manta' }).click()
-  await expect(page.getByText('8 sectores en esta vista.')).toBeVisible()
+  await expect(page.getByText('11 sectores en esta vista.')).toBeVisible()
   const marker = page.getByTitle(/4 de Noviembre · zona baja · necesidades reportadas/)
   await openMapRecord(page, /4 de Noviembre · zona baja · necesidades reportadas/)
   const detail = page.locator('.leaflet-popup, .map-record-sheet[open]')
@@ -61,13 +61,15 @@ test('Manta sector map marks community needs and reported deliveries separately'
   const closeSheet = detail.getByRole('button', { name: 'Cerrar fichas' })
   if (await closeSheet.isVisible()) await closeSheet.click()
   await page.getByRole('button', { name: 'Dónde llegó ayuda' }).click()
-  await expect(page.getByText('4 sectores en esta vista.')).toBeVisible()
+  await expect(page.getByText('5 sectores en esta vista.')).toBeVisible()
   await expect(marker).toHaveCount(0)
   await openMapRecord(page, /Riveras del Río · calle 3 · ayuda reportada/)
   await expect(detail.getByText(/Riveras del Río · calle 3 · ayuda reportada/).last()).toBeVisible()
   if (await closeSheet.isVisible()) await closeSheet.click()
   await page.getByRole('button', { name: 'Dónde falta ayuda' }).click()
-  await expect(page.getByText('7 sectores en esta vista.')).toBeVisible()
+  await expect(page.getByText('10 sectores en esta vista.')).toBeVisible()
+  await openMapRecord(page, /Tarqui · calle 114 · necesidades reportadas/)
+  await expect(detail.getByText('Colchones', { exact: true }).first()).toBeVisible()
 })
 
 test('the volunteer directory filters community groups and links to local aid', async ({ page }) => {
@@ -711,6 +713,30 @@ test('Manabí map opens with the sourced bridge layer and supports zoom', async 
   await expect(region.getByTitle(/Prensa: Puente destruido/)).toHaveCount(0)
   await page.getByRole('checkbox', { name: /Zonas susceptibles a inundaciones/ }).check()
   await expect(page.getByRole('link', { name: 'Fuente MAG' })).toBeVisible()
+})
+
+test('scheduled CAP alerts beyond the first eight include timing and official areas', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-21T02:00:00Z'))
+  const source = 'https://cap-sources.s3.amazonaws.com/ec-inamhi-es'
+  const documents = Array.from({ length: 9 }, (_, index) => `${source}/2026-12-20-22-00-${10 + index}.xml`)
+  await page.route(`${source}/rss.xml`, route => route.fulfill({ contentType: 'application/rss+xml',
+    body: `<rss><channel>${documents.map(url => `<item><link>${url}</link></item>`).join('')}</channel></rss>`,
+  }))
+  await page.route(/cap-sources\.s3\.amazonaws\.com\/ec-inamhi-es\/[0-9-]+\.xml$/, async route => {
+    const scheduled = route.request().url() === documents.at(-1)
+    await route.fulfill({ contentType: 'application/xml', body: `<alert xmlns="urn:oasis:names:tc:emergency:cap:1.2">
+      <identifier>${route.request().url()}</identifier><sender>INAMHI</sender>
+      <sent>2026-12-20T16:00:00-05:00</sent><status>Actual</status><msgType>Alert</msgType><scope>Public</scope>
+      <info><language>es</language><headline>Prueba de advertencia para Amazonía</headline><severity>Severe</severity>
+      <onset>2026-12-21T16:00:00-05:00</onset><expires>${scheduled ? '2026-12-25T16:00:00-05:00' : '2026-12-20T17:00:00-05:00'}</expires>
+      <area><areaDesc>Amazonía</areaDesc><polygon>-1,-77 -2,-77 -1,-78 -1,-77</polygon></area></info></alert>` })
+  })
+  await page.goto('/mapa?provincia=ecuador')
+  await page.getByText('Advertencias del INAMHI (1)', { exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Prueba de advertencia para Amazonía' })).toBeVisible()
+  await expect(page.getByText('Programada · Severa', { exact: true })).toBeVisible()
+  await page.getByRole('checkbox', { name: 'Zonas de advertencia del INAMHI' }).check()
+  await expect(page.locator('path.official-alert-area')).toHaveCount(1)
 })
 
 test('national map shows official flood susceptibility and refreshes the rainfall observations', async ({ page }) => {

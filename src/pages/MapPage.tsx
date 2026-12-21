@@ -33,6 +33,7 @@ import { FocusedAidIndex, ManabiAidIndex, ManabiAidLayer } from '@/components/re
 import { ManabiCategoryLegend, ManabiNewsIndex, ManabiNewsLayer, newsCategoryLabels } from '@/components/reports/ManabiNewsLayer'
 import { categoryLabel } from '@/components/ui/CategoryLabel'
 import { reportStatusLabels } from '@/components/ui/ReportStatus'
+import { OfficialAlerts, OfficialAlertAreas, useOfficialAlerts } from '@/integrations/official/OfficialAlerts'
 import { FloodZonesLayer, type ZoneStatus } from '@/integrations/official/FloodZonesLayer'
 import { floodZonesUrl } from '@/integrations/official/risk'
 import { RainfallLayer, RainfallSummary, useRegionalRainfall } from '@/integrations/official/RainfallStatus'
@@ -65,6 +66,8 @@ function MapZoomObserver({ onZoom }: { onZoom: (zoom: number) => void }) {
 
 export function MapPage() {
   const published = usePublishedNews()
+  const officialAlerts = useOfficialAlerts()
+  const [showAlertAreas, setShowAlertAreas] = useState(false)
   const { position, locating, locationError, locate, removeLocation } = useDeviceLocation()
   const [params, setParams] = useSearchParams()
   const roadsOnly = params.get('capa') === 'vias'
@@ -434,8 +437,18 @@ export function MapPage() {
               }
               setOverviewTopic(topic)
             }} />}
+            {!specialView && <div className="map-alert-options">
+              {officialAlerts.alerts.some(alert => alert.polygons?.length) && <label>
+                <input type="checkbox" checked={showAlertAreas} onChange={event => setShowAlertAreas(event.target.checked)} /> Zonas de advertencia del INAMHI
+              </label>}
+              <details className="map-layer-options">
+                <summary>Advertencias del INAMHI{officialAlerts.alerts.length ? ` (${officialAlerts.alerts.length})` : ''}</summary>
+                <OfficialAlerts data={officialAlerts} />
+              </details>
+            </div>}
             <ReportMap reports={mapReports}>
               <MapZoomObserver onZoom={setMapZoom} />
+              {!specialView && showAlertAreas && <OfficialAlertAreas alerts={officialAlerts.alerts} now={officialAlerts.now} />}
               {cantonArea ? <MapBoundsFocus bounds={cantonArea.bounds} /> : <ProvinceMapFocus key={provinceFocusRequest} province={provinceFocus} bounds={provinceFocus && typeof provinceFocus !== 'string' ? getProvinceBounds(provinceFocus.name) : undefined} />}
               {nationalOverview && <ProvinceImpactLayer snapshot={impactSnapshot} onSelect={openProvince} showImpact={showImpactColors} />}
               {!specialView && province && !canton && <ProvinceOutline name={province.name} />}
@@ -536,7 +549,8 @@ export function MapPage() {
           <Link to="/fuentes-oficiales">Cartografía y geovisores oficiales</Link>
         </aside> : mantaSectorsOnly ? <aside className="map-panel__tools" aria-label="Sectores de Manta">
           <p>Ubicaciones aproximadas de avisos comunitarios del 20 de diciembre. Confirma qué sigue haciendo falta antes de entregar.</p>
-          <a href="https://ayuda-manta.vercel.app/" target="_blank" rel="noreferrer">Consultar avisos recientes en Ayuda Manta</a>
+          <a href="https://ayuda-manta.vercel.app/" target="_blank" rel="noreferrer">Ver publicaciones nuevas en Ayuda Manta</a>
+          <p className="field__hint">Esta capa recoge un corte revisado. Ayuda Manta publica sus avisos directamente en su sitio.</p>
           <ManabiNewsIndex items={sectorItems} heading="Ver avisos por sector" />
         </aside> : roadsOnly ? <aside className="map-panel__tools" aria-label="Fuentes viales">
           <p className="field__hint">Consulta la fecha del aviso y confirma el paso vigente antes de viajar.</p>

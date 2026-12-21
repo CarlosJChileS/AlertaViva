@@ -46,6 +46,18 @@ const sectors: readonly Sector[] = [
     needs: ['comida', 'agua', 'colchones', 'ropa', 'limpieza', 'medicinas'] },
   { id: 'nueva-comunidad-rio-manta', place: 'Nueva Comunidad Río Manta · vía San Juan', latitude: -0.967, longitude: -80.734, hour: '11:43',
     needs: ['limpieza', 'medicinas'], received: ['comida', 'agua', 'colchones', 'ropa'] },
+  {
+    id: 'tarqui-calle-114', place: 'Tarqui · calle 114', latitude: -0.959, longitude: -80.709,
+    hour: '14:54', needs: ['agua', 'colchones', 'ropa', 'comida', 'limpieza', 'medicinas'],
+  },
+  {
+    id: 'interbarrial-riveras-rio', place: 'Vía Interbarrial · Riveras del Río', latitude: -0.962, longitude: -80.727,
+    hour: '13:57', needs: ['limpieza', 'medicinas', 'agua'], received: ['comida', 'ropa'],
+  },
+  {
+    id: 'nueva-comunidad-avenida-cultura', place: 'Av. de la Cultura · Nueva Comunidad Río Manta', latitude: -0.964, longitude: -80.735,
+    hour: '15:29', needs: ['comida', 'agua', 'colchones', 'medicinas', 'limpieza', 'ropa'],
+  },
   { id: 'riveras-rio', place: 'Riveras del Río · calle 3', latitude: -0.961, longitude: -80.728, hour: '11:40',
     needs: [], received: ['ropa', 'limpieza', 'medicinas'] },
 ]
@@ -74,6 +86,7 @@ export const mantaSectorAid: readonly ManabiNewsItem[] = sectors.map(sector => (
   }] : undefined,
   sources: sector.access ? [
     source,
+    { label: 'Primicias · afectaciones en 4 de Noviembre y Manta', url: 'https://www.primicias.ec/sociedad/lluvia-manta-desbordamiento-rio-burro-inundaciones-manabi-fenomeno-elnino-139773/' },
     { label: 'Gestión de Riesgos · inundaciones reportadas el 18 de diciembre en el sector', url: 'https://www.gestionderiesgos.gob.ec/wp-content/uploads/2026/12/SitRep_No_153_Lluvias_29082026_al_18122026_16h00.pdf#page=14' },
   ] : [source],
 }))

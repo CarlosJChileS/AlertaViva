@@ -7,6 +7,20 @@ export const ecuadorAidServices: Campaign[] = [
     source: { label: 'Gestión de Riesgos · Directorio oficial de contactos', url: 'https://www.gestionderiesgos.gob.ec/contactos/' },
   },
   {
+    category: 'services', province: 'Manabí', name: 'Brigadas de salud para familias afectadas en Manta y Montecristi',
+    location: 'Manta y Montecristi · atención en territorio',
+    details: 'El Ministerio de Salud reportó atención médica y psicológica a familias afectadas por las inundaciones. El despliegue fue documentado en ambos cantones. Consulta al MSP para conocer el punto, horario y disponibilidad del día.',
+    reportedOn: '2026-12-20',
+    source: { label: 'El Universo · atenciones reportadas por el Ministerio de Salud', url: 'https://www.eluniverso.com/comunidad/guayaquil/ministerio-de-salud-realizo-mas-de-200-atenciones-medicas-y-psicologicas-entre-afectados-por-lluvias-de-manta-y-montecristi-nota/' },
+  },
+  {
+    category: 'services', province: 'Manabí', name: 'Continuidad de la atención de salud tras las lluvias',
+    location: 'Manta, Montecristi, Sucre y San Vicente',
+    details: 'Gestión de Riesgos documentó los planes de continuidad de los establecimientos de salud en Manta, Montecristi y Sucre, y la activación de una unidad móvil en San Vicente. Confirma la atención actual con el MSP.',
+    reportedOn: '2026-12-18',
+    source: { label: 'Gestión de Riesgos · respuesta interinstitucional en Manabí', url: 'https://www.gestionderiesgos.gob.ec/el-gobierno-nacional-coordina-las-operaciones-de-busqueda-rescate-y-atencion-a-la-poblacion-afectada-en-manabi/' },
+  },
+  {
     category: 'services', province: 'Ecuador', name: 'Citas en centros de salud del MSP',
     details: 'Para atención programada en centros de salud del Ministerio, llama al 171 y elige la opción 1.',
     publicPhone: '171',

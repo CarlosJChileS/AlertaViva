@@ -1,3 +1,4 @@
+import type { LatLngTuple } from 'leaflet'
 import { requestWithTimeout } from '../request'
 
 export const alertFeed = 'https://cap-sources.s3.amazonaws.com/ec-inamhi-es/rss.xml'
@@ -10,6 +11,8 @@ export type OfficialAlert = {
   instruction: string
   severity: string
   area: string
+  starts?: string
+  polygons?: LatLngTuple[][]
   issued: string
   expires: string
   source: string
@@ -45,7 +48,7 @@ export async function loadAlerts(signal: AbortSignal) {
   if (feed.documentElement.localName !== 'rss') throw new Error('Formato de alertas inesperado.')
   const sources = [...new Set(Array.from(feed.querySelectorAll('item link'), link => documentLink(link.textContent?.trim() ?? '')).filter(
     (link): link is string => Boolean(link),
-  ))].slice(0, 8)
+  ))].slice(0, 32)
   const results = await Promise.allSettled(sources.map(async source => ({ source, xml: await loadXml(source, signal) })))
   const parsed = results.flatMap(result => result.status === 'fulfilled' ? [result.value] : [])
   const incomplete = parsed.length < sources.length
@@ -64,7 +67,16 @@ export async function loadAlerts(signal: AbortSignal) {
     if (!info) return []
     const expires = field(info, 'expires')
     const issued = field(xml, 'sent')
+    const starts = ['onset', 'effective'].map(name => field(info, name))
+      .find(time => Number.isFinite(Date.parse(time))) ?? issued
     if (!(Date.parse(expires) > now && Date.parse(issued) <= now)) return []
+    const polygons = Array.from(info.getElementsByTagNameNS(namespace, 'polygon')).flatMap(node => {
+      const points = (node.textContent ?? '').trim().split(/\s+/).map(pair => pair.split(',').map(Number))
+      if (points.length < 4 || !points.every(point => point.length === 2 &&
+        Number.isFinite(point[0]) && Math.abs(point[0]) <= 90 &&
+        Number.isFinite(point[1]) && Math.abs(point[1]) <= 180)) return []
+      return [points as LatLngTuple[]]
+    })
     const area = Array.from(info.getElementsByTagNameNS(namespace, 'areaDesc'))
       .map(element => element.textContent?.trim())
       .filter(Boolean).join(', ')
@@ -75,6 +87,8 @@ export async function loadAlerts(signal: AbortSignal) {
       instruction: field(info, 'instruction'),
       severity: field(info, 'severity'),
       area,
+      starts,
+      polygons,
       issued,
       expires,
       source,

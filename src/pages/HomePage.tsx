@@ -8,7 +8,7 @@ import {
   type Report,
 } from '@/lib/alertaviva'
 import { WeatherPanel } from '@/integrations/weather/WeatherPanel'
-import { OfficialAlerts } from '@/integrations/official/OfficialAlerts'
+import { OfficialAlerts, useOfficialAlerts } from '@/integrations/official/OfficialAlerts'
 import { RainfallStatus } from '@/integrations/official/RainfallStatus'
 import { ReportList } from '@/components/reports/ReportList'
 import { RoadReferenceLayer } from '@/components/reports/RoadReferenceLayer'
@@ -46,6 +46,7 @@ const helpLinks = [
 
 export function HomePage() {
   const published = usePublishedNews()
+  const officialAlerts = useOfficialAlerts()
   const [selectedProvince, setSelectedProvince] = useState('')
   const provinceQuery = encodeURIComponent(selectedProvince)
   const { position, locating, locationError, locate, removeLocation } = useDeviceLocation()
@@ -352,7 +353,7 @@ export function HomePage() {
       <section className="section" aria-labelledby="home-weather-title">
         <h2 id="home-weather-title" className="section__title">Alertas y pronóstico</h2>
         <div className="home-monitoring__sources">
-          <OfficialAlerts />
+          <OfficialAlerts data={officialAlerts} />
           <WeatherPanel />
           <RainfallStatus />
         </div>
