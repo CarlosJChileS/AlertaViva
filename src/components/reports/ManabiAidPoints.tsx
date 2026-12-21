@@ -135,6 +135,8 @@ function AidMarker({ point, selected }: { point: AidPoint; selected: boolean }) 
     <GroupedMapPoint
       autoOpen={selected}
       priority={selected ? 300 : undefined}
+      status={point.closed ? 'Cierre documentado' : point.evacuated ? 'Evacuación reportada' : 'Disponibilidad por confirmar'}
+      date={point.reportedOn}
       topic={point.kind === 'donation' ? 'supplies' : 'shelters'}
       color={point.kind === 'donation' ? '#047857' : '#1e40af'}
       position={[latitude, longitude]}
@@ -178,11 +180,13 @@ function inAidArea(point: AidPoint, { province, near, radiusKm }: AidArea) {
     (!near || (distanceFrom(near, point) ?? Infinity) <= (radiusKm ?? 15))
 }
 
-export function FocusedAidIndex({ summaryOnly = false, kind, ...area }: AidArea & {
-  summaryOnly?: boolean; kind?: 'shelter' | 'donation'
+export function FocusedAidIndex({ summaryOnly = false, kind, city, ...area }: AidArea & {
+  summaryOnly?: boolean; kind?: 'shelter' | 'donation'; city?: MapCity
 }) {
   const { points } = useNationalShelters()
-  const nearby = rankByDistance(points.filter(point => (!kind || kind === point.kind) && inAidArea(point, area)), area.near ?? null, point => point)
+  const matches = points.filter(point => (!kind || kind === point.kind) && inAidArea(point, area) &&
+    (!city || belongsToMapCity(city, point.location, point.province ?? 'Manabí')))
+  const nearby = rankByDistance(matches, area.near ?? null, point => point)
   if (!nearby.length) return null
   const shelters = nearby.filter(({ entry }) => entry.kind === 'shelter').length
   const donations = nearby.length - shelters

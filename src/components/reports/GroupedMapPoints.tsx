@@ -1,17 +1,25 @@
 import { createContext, useContext, useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { Construction, Droplet, House, Package } from 'lucide-react'
+import { Construction, Droplet, House, Package, MapPin, X, type LucideIcon } from 'lucide-react'
 import L, { type DivIcon, type LatLngTuple, type Marker as LeafletMarker, type Point } from 'leaflet'
-import { Marker, Popup, useMapEvents } from 'react-leaflet'
+import { Marker, Popup, useMap, useMapEvents } from 'react-leaflet'
+
+import { useDeviceLocation } from '@/integrations/useDeviceLocation'
+import { rankByDistance } from '@/integrations/aidDistance'
+import '@/styles/map-topics.css'
 
 type Topic = 'roads' | 'floods' | 'shelters' | 'supplies'
 const symbols = { roads: Construction, floods: Droplet, shelters: House, supplies: Package }
+const topicLabels = { roads: 'Vías', floods: 'Inundaciones', shelters: 'Refugios', supplies: 'Acopios' }
 
 type MapPointProps = {
   position: LatLngTuple
   icon: DivIcon
   title: string
   topic?: Topic
+  symbol?: LucideIcon
+  status?: string
+  date?: string
   color?: string
   priority?: number
   autoOpen?: boolean
@@ -29,11 +37,15 @@ export function GroupedMapPoint(props: MapPointProps) {
 }
 
 function groupTopics(points: RegisteredPoint[]) {
-  return [...new Set(points.flatMap(point => point.topic ?? []))]
+  const counts = new Map<Topic, number>()
+  for (const { topic } of points) {
+    if (topic) counts.set(topic, (counts.get(topic) ?? 0) + 1)
+  }
+  return [...counts].sort(([, a], [, b]) => b - a).map(([topic]) => topic)
 }
 
 function groupSize(points: RegisteredPoint[]) {
-  return Math.max(36, groupTopics(points).length * 16 + 12)
+  return Math.max(36, Math.min(2, groupTopics(points).length) * 16 + 12)
 }
 
 function overlaps(left: Group, right: Group) {
@@ -51,7 +63,7 @@ function overlaps(left: Group, right: Group) {
 
 function groupIcon(points: RegisteredPoint[]) {
   const size = groupSize(points)
-  const glyphs = groupTopics(points).map(topic => {
+  const glyphs = groupTopics(points).slice(0, 2).map(topic => {
     const Icon = symbols[topic]
     return renderToStaticMarkup(<Icon size={12} aria-hidden="true" />)
   }).join('')
@@ -71,31 +83,96 @@ function groupIcon(points: RegisteredPoint[]) {
   })
 }
 
-function DisplayPoint({ points }: { points: RegisteredPoint[] }) {
+const shortDate = new Intl.DateTimeFormat('es-EC', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
+
+function PointRecords({ points }: { points: RegisteredPoint[] }) {
+  const { position } = useDeviceLocation()
+  const ordered = rankByDistance(points, position, point => ({ latitude: point.position[0], longitude: point.position[1] }))
+  return <div className="news-details news-group">
+    {ordered.map(({ entry: point }) => {
+      const Icon = point.symbol ?? (point.topic ? symbols[point.topic] : MapPin)
+      const date = point.date?.slice(0, 10)
+      const showDate = date && Number.isFinite(Date.parse(date))
+      return <details key={point.id} open={point.autoOpen || undefined}>
+        <summary>
+          <Icon aria-hidden="true" size={19} />
+          <span>
+            <strong>{point.title}</strong>
+            {(point.status || showDate) && <small>
+              {point.status}{point.status && showDate ? ' · ' : ''}
+              {showDate && <time dateTime={date}>{shortDate.format(new Date(date))}</time>}
+            </small>}
+          </span>
+        </summary>
+        <div className="map-record__detail">{point.children}</div>
+      </details>
+    })}
+  </div>
+}
+
+function DisplayPoint({ points, mobile }: { points: RegisteredPoint[]; mobile: boolean }) {
+  const map = useMap()
   const [anchor] = points
   const multiple = points.length > 1
+  const sheet = multiple && mobile
   const title = multiple ? `${points.length} avisos en esta zona` : anchor.title
+  const categories = multiple ? groupTopics(points).map(topic => topicLabels[topic]) : []
+  const markerTitle = categories.length ? `${title} · ${categories.join(', ')}` : title
   const marker = useRef<LeafletMarker>(null)
+  const dialog = useRef<HTMLDialogElement>(null)
+  const heading = useId()
+  const [sheetOpen, setSheetOpen] = useState(false)
   const autoOpen = points.some(point => point.autoOpen)
   useEffect(() => {
-    if (autoOpen) marker.current?.openPopup()
-  }, [autoOpen])
+    if (!autoOpen) return
+    if (sheet && dialog.current && !dialog.current.open) {
+      dialog.current.showModal()
+      setSheetOpen(true)
+    } else if (!sheet) marker.current?.openPopup()
+  }, [autoOpen, sheet])
+  useEffect(() => {
+    if (!sheetOpen) return
+    const close = () => dialog.current?.close()
+    map.on('movestart', close)
+    return () => { map.off('movestart', close) }
+  }, [map, sheetOpen])
 
-  return <Marker ref={marker} position={anchor.position} icon={multiple ? groupIcon(points) : anchor.icon}
-    zIndexOffset={anchor.priority} title={title} alt={title}>
-    <Popup maxHeight={245} maxWidth={250} minWidth={150}>
-      {multiple ? <div className="news-details news-group">
-        <p><strong>{title}</strong></p>
-        {points.map(point => <details key={point.id} open={point.autoOpen || undefined}>
-          <summary>{point.title}</summary>
-          {point.children}
-        </details>)}
-      </div> : anchor.children}
-    </Popup>
-  </Marker>
+  return <>
+    <Marker ref={marker} position={anchor.position} icon={multiple ? groupIcon(points) : anchor.icon}
+      zIndexOffset={anchor.priority} title={markerTitle} alt={markerTitle}
+      eventHandlers={{ click: () => {
+        if (sheet && dialog.current && !dialog.current.open) {
+          dialog.current.showModal()
+          setSheetOpen(true)
+        }
+      } }}>
+      {!sheet && <Popup maxHeight={245} maxWidth={250} minWidth={150}>
+        {multiple ? <><p><strong>{title}</strong></p><PointRecords points={points} /></> : anchor.children}
+      </Popup>}
+    </Marker>
+    {sheet && <dialog ref={dialog} className="map-record-sheet" aria-labelledby={heading}
+      onClose={() => {
+        setSheetOpen(false)
+        marker.current?.getElement()?.focus({ preventScroll: true })
+      }}>
+      <header>
+        <h2 id={heading}>{title}</h2>
+        <button type="button" className="button button--secondary" aria-label="Cerrar fichas" autoFocus
+          onClick={() => dialog.current?.close()}><X size={20} aria-hidden="true" /></button>
+      </header>
+      {sheetOpen && <div className="map-record-sheet__list"><PointRecords points={points} /></div>}
+    </dialog>}
+  </>
 }
 
 export function GroupedMapPoints({ children }: { children: ReactNode }) {
+  const [mobile, setMobile] = useState(() => window.matchMedia('(max-width: 760px)').matches)
+  useEffect(() => {
+    const query = window.matchMedia('(max-width: 760px)')
+    const update = () => setMobile(query.matches)
+    query.addEventListener('change', update)
+    return () => query.removeEventListener('change', update)
+  }, [])
   const [points, setPoints] = useState<RegisteredPoint[]>([])
   const [register] = useState(() => (point: RegisteredPoint) => {
     setPoints(current => [...current, point])
@@ -125,6 +202,6 @@ export function GroupedMapPoints({ children }: { children: ReactNode }) {
 
   return <PointRegistry.Provider value={register}>
     {children}
-    {groups.map(({ points: entries }) => <DisplayPoint key={entries.map(entry => entry.id).join(',')} points={entries} />)}
+    {groups.map(({ points: entries }) => <DisplayPoint key={entries.map(entry => entry.id).join(',')} points={entries} mobile={mobile} />)}
   </PointRegistry.Provider>
 }

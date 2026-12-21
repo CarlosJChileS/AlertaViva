@@ -2,6 +2,7 @@
 
 - **Voluntariado:** directorio nacional, publicación y edición de grupos, control de cupos, inscripción y salida. Los grupos de demostración están aislados del directorio público.
 
+- **Filtros y fichas del mapa:** Afectaciones, Vías y Ayuda. En móvil, los grupos abren un panel inferior con iconos por tipo, estado y fecha documentados.
 - **Mapa de Ecuador:** vista general de las 24 provincias con iconos de avisos, vías y ayuda, límites seleccionables y sombreado de impacto opcional. Al cambiar de provincia se restablecen los filtros y se muestran también las referencias viales de esa provincia.
 - **Cobertura nacional:** selector de 24 provincias para mapas, refugios, acopios, servicios, solicitudes, noticias, vías y reportes. El directorio de alojamientos completa el corte SNGR 153 con referencias provinciales cuando falta una ubicación confirmada.
 - **Mapa vial:** vista de vías y puentes, con acceso a avisos agrupados por provincia y a fichas de cada tramo.
@@ -20,6 +21,7 @@
 - **Inundaciones del 18–19 de diciembre:** noticias y marcadores con fuentes, actualización de alojamientos de Manta, San Vicente, Sucre y Montecristi, y acopio documentado en Los Esteros.
 - **Inicio de emergencias:** mapa de Manabí, accesos directos a refugios, necesidades y acopios, y últimas actualizaciones. El directorio distingue refugios documentados de los avisos comunitarios por confirmar.
 - **Iglesias de Manta:** revisión pública del 19 de diciembre. Recepción e insumos de las tres iglesias pendientes de confirmar. El directorio enlaza los albergues documentados de Urbirríos y Réplica Manta.
+- **Filtros y fichas del mapa:** Afectaciones, Vías y Ayuda. En móvil, los grupos abren un panel inferior con iconos por tipo, estado y fecha documentados.
 - **Mapa de Ecuador:** vista general de las 24 provincias con iconos de avisos, vías y ayuda, límites seleccionables y sombreado de impacto opcional. Al cambiar de provincia se restablecen los filtros y se muestran también las referencias viales de esa provincia.
 - **Cobertura nacional:** selector de 24 provincias, pronósticos por ciudad de referencia, filtros de noticias y reportes, y candidatos de todo Ecuador para revisión editorial. El directorio incluye alojamientos documentados de Manabí, Los Ríos y Loja.
 - **Actualización y PWA:** reconexión y consulta horaria de fuentes y datos cuando la app está abierta, alertas INAMHI cada cinco minutos y escaneo RSS cada 30 minutos. La app indica la fecha de la última consulta disponible sin conexión.

@@ -212,11 +212,15 @@ export function ManabiNewsLayer({ items, focusRequest, selectedId, sectorAid = f
         )
       })}
       {items.map(item => {
+        const road = nationalRoads.find(entry => entry[6] === item.id)
+        const Symbol = road?.[2] === 'reopened' || (sectorAid && !item.needs?.length) ? CircleCheck
+          : sectorAid ? HandHeart : newsCategoryIcons[item.category]
         const prefix = item.origin ? newsCategoryLabels[item.category] : 'Prensa'
         const topic = item.category === 'road' || item.category === 'bridge' ? 'roads'
           : ['flood', 'overflow', 'river'].includes(item.category) ? 'floods' : undefined
         return <GroupedMapPoint key={item.id} position={[item.latitude, item.longitude]} icon={markerIcon(item)}
           title={`${prefix}: ${item.title}`} topic={topic} color={sectorAid ? item.needs?.length ? '#7e22ce' : '#047857' : newsCategoryColors[item.category]}
+          symbol={Symbol} status={road ? roadStatuses[road[2]] : undefined} date={item.eventDate || item.publishedAt}
           priority={item.id === selectedId ? 200 : 100}>
           <NewsDetails item={item} onShowGeometry={showGeometry(item)} />
         </GroupedMapPoint>

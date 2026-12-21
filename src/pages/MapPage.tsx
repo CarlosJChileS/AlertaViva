@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useMapEvents, WMSTileLayer } from 'react-leaflet'
-import { CloudRain, Construction, Crosshair, Droplets, HandHeart, Layers3, MapPin, Search, TriangleAlert } from 'lucide-react'
+import { CloudRain, Crosshair, HandHeart, Layers3, MapPin, Search, TriangleAlert } from 'lucide-react'
 import {
   confirmReport,
   getSession,
@@ -16,6 +16,7 @@ import {
   type ReportStatus,
 } from '@/lib/alertaviva'
 import { ReportList } from '@/components/reports/ReportList'
+import { isAidTopic, MapTopicFilters, matchesMapTopic, type MapTopic } from '@/components/reports/MapTopicFilters'
 import { MapBoundsFocus, ProvinceMapFocus, ReportMap } from '@/components/reports/ReportMap'
 import { DeviceLocationMarker } from '@/components/reports/DeviceLocationMarker'
 import { MapIncidentFocus } from '@/components/reports/MapIncidentFocus'
@@ -56,21 +57,6 @@ const zoneMessages: Record<ZoneStatus, string> = {
 }
 
 const nearbyRadius = 15
-const overviewTopics = {
-  all: { label: 'Todos', Icon: Layers3 },
-  water: { label: 'Inundaciones y ríos', Icon: Droplets },
-  roads: { label: 'Vías y puentes', Icon: Construction },
-  needs: { label: 'Necesidades de ayuda', Icon: HandHeart },
-  other: { label: 'Otros avisos', Icon: TriangleAlert },
-} as const
-type OverviewTopic = keyof typeof overviewTopics
-
-function topicFor(category: string): Exclude<OverviewTopic, 'all'> {
-  if (['flood', 'overflow', 'river', 'flooded_street', 'river_overflow'].includes(category)) return 'water'
-  if (['road', 'bridge', 'blocked_road'].includes(category)) return 'roads'
-  return category === 'aidGap' ? 'needs' : 'other'
-}
-
 function MapZoomObserver({ onZoom }: { onZoom: (zoom: number) => void }) {
   const map = useMapEvents({ zoomend: () => onZoom(map.getZoom()) })
   useEffect(() => { onZoom(map.getZoom()) }, [map, onZoom])
@@ -99,8 +85,8 @@ export function MapPage() {
   const nearPosition = !specialView && params.get('vista') === 'cerca' ? position : null
   const overviewTitle = !specialView && !params.has('incidente') && !params.has('ayuda') && !params.has('red')
     ? nearPosition ? 'A 15 km de tu ubicación' : province?.name : undefined
-  const [overviewTopic, setOverviewTopic] = useState<OverviewTopic>('all')
-  const activeTopic = overviewTitle ? overviewTopic : 'all'
+  const [overviewTopic, setOverviewTopic] = useState<MapTopic>('all')
+  const activeTopic = specialView ? 'all' : overviewTopic
   const isNearby = (item: { latitude: number; longitude: number }) =>
     !nearPosition || (distanceFrom(nearPosition, item) ?? Infinity) <= nearbyRadius
   const [mapSearch, setMapSearch] = useState('')
@@ -190,7 +176,7 @@ export function MapPage() {
     (item.id === params.get('incidente') ||
       ((!canton || matchesManabiCanton(canton, item.canton, item.province ?? 'Manabí')) &&
         isNearby(item) && matchesProvince(item.province ?? 'Manabí') && matchesSearch(`${item.canton} ${item.title} ${item.summary}`))))
-  const matchesTopic = ({ category: itemCategory }: { category: string }) => activeTopic === 'all' || topicFor(itemCategory) === activeTopic
+  const matchesTopic = (item: Parameters<typeof matchesMapTopic>[1]) => matchesMapTopic(activeTopic, item)
   const mapItems = scopedItems.filter(matchesTopic)
   const filtered = scopedReports.filter(matchesTopic)
   const needsToConnect = mapItems.filter(item => item.requestedSupplies?.length || item.needs?.length || item.aidReceived?.length)
@@ -210,9 +196,8 @@ export function MapPage() {
     : view !== 'aid' && view !== 'rain')
   const overviewSort = nearPosition ? rankByDistance(mapItems, nearPosition, item => item).map(({ entry }) => entry)
     : [...mapItems].sort((left, right) => Date.parse(right.publishedAt) - Date.parse(left.publishedAt))
-  const overviewCounts = [...scopedItems, ...scopedReports.filter(report => !isAidPoint(report.category) &&
-    view !== 'aid' && view !== 'rain')]
-  const aidVisible = showAid && (activeTopic === 'all' || activeTopic === 'needs')
+  const aidVisible = showAid && (activeTopic === 'all' || (isAidTopic(activeTopic) && activeTopic !== 'needs'))
+  const aidKind = activeTopic === 'shelter' || activeTopic === 'donation' ? activeTopic : undefined
   const roadReferencesVisible = !mantaSectorsOnly && (roadsOnly ||
     (!canton && showManabi && (!manabiCategory || manabiCategory === 'road' || manabiCategory === 'bridge') &&
       (activeTopic === 'all' || activeTopic === 'roads')))
@@ -266,6 +251,7 @@ export function MapPage() {
   }
 
   function selectManabiCanton(name?: ManabiCantonName) {
+    setOverviewTopic('all')
     setParams({ provincia: 'Manabí', ...(name ? { canton: name } : {}) })
   }
 
@@ -360,6 +346,8 @@ export function MapPage() {
           </li>)}
         </ul>}
       </div>
+      <details className="map-layer-options" open={specialView || undefined}>
+        <summary>Más capas y vistas</summary>
       <div className="map-panel__quick" role="group" aria-label="Vistas rápidas del mapa">
         <button type="button" className="button button--secondary" aria-pressed={!specialView && view === 'all'} onClick={() => chooseView('all')}><Layers3 size={17} aria-hidden="true" /> Todo</button>
         <button type="button" className="button button--secondary" aria-pressed={!specialView && view === 'incidents'} onClick={() => chooseView('incidents')}><TriangleAlert size={17} aria-hidden="true" /> Incidentes</button>
@@ -374,6 +362,7 @@ export function MapPage() {
           setParams({ capa: 'sectores-manta' })
         }}>Ayuda por sector en Manta</button>
       </div>
+      </details>
       {mantaSectorsOnly && <div className="button-row" role="group" aria-label="Estado de ayuda por sector">
         {[['', 'Todos los sectores'], ['falta', 'Dónde falta ayuda'], ['llego', 'Dónde llegó ayuda']].map(([value, label]) =>
           <button key={label} type="button" className="button button--secondary" aria-pressed={(sectorStatus ?? '') === value} onClick={() =>
@@ -423,20 +412,28 @@ export function MapPage() {
                   {formatPopulation(impactSnapshot.rows[province.name].people)} personas impactadas por lluvias · <a href={impactSnapshot.source} target="_blank" rel="noreferrer">{impactSnapshot.cut}</a>
                 </p>}
               </>}
-              <div className="map-focus__topics" role="group" aria-label="Filtrar avisos de esta zona">
-                {Object.entries(overviewTopics).map(([topic, { label, Icon }]) => {
-                  const count = topic === 'all' ? overviewCounts.length : overviewCounts.filter(item => topicFor(item.category) === topic).length
-                  return <button type="button" className="button button--secondary" data-topic={topic} aria-pressed={activeTopic === topic}
-                    key={topic} onClick={() => setOverviewTopic(topic as OverviewTopic)}>
-                    <Icon size={17} aria-hidden="true" /><span>{label}</span><strong>{count}</strong>
-                  </button>
-                })}
-              </div>
-              {aidVisible && <FocusedAidIndex province={province?.name} near={nearPosition} radiusKm={nearbyRadius} summaryOnly />}
+              {aidVisible && <FocusedAidIndex city={cantonArea} kind={aidKind} province={province?.name} near={nearPosition} radiusKm={nearbyRadius} summaryOnly />}
               {province && !mapItems.length && !mapReports.length && <p className="field__hint">
                 Sin avisos con ubicación en este filtro. Las vías y los refugios con ubicación pendiente aparecen con un icono de referencia provincial cuando hay registros.
               </p>}
             </section>}
+            {!specialView && <MapTopicFilters label="Filtrar avisos de esta zona" value={activeTopic} onChange={topic => {
+              if (isAidTopic(topic)) {
+                setShowAid(true)
+                setShowRequests(true)
+                if (topic === 'help' || topic === 'needs') {
+                  setShowManabi(true)
+                  setShowMonitoring(true)
+                  setManabiCategory('')
+                }
+              }
+              if (topic === 'roads' || topic === 'affects') {
+                setShowManabi(true)
+                setShowMonitoring(true)
+                setManabiCategory('')
+              }
+              setOverviewTopic(topic)
+            }} />}
             <ReportMap reports={mapReports}>
               <MapZoomObserver onZoom={setMapZoom} />
               {cantonArea ? <MapBoundsFocus bounds={cantonArea.bounds} /> : <ProvinceMapFocus key={provinceFocusRequest} province={provinceFocus} bounds={provinceFocus && typeof provinceFocus !== 'string' ? getProvinceBounds(provinceFocus.name) : undefined} />}
@@ -453,7 +450,7 @@ export function MapPage() {
                 selectedId={params.get('incidente')} sectorAid={mantaSectorsOnly} showRoutes={!nationalOverview} />
               <MapIncidentFocus items={mapItems} />
               {roadReferencesVisible && <RoadReferenceLayer province={province?.name} matches={matchesSearch} />}
-              {!specialView && aidVisible && <ManabiAidLayer followLink={!canton} city={cantonArea}
+              {!specialView && aidVisible && <ManabiAidLayer kind={aidKind} followLink={!canton} city={cantonArea}
                 province={province?.name} near={nearPosition} radiusKm={nearbyRadius} />}
               {showAid && focusedNeed && <AidConnectionsLayer need={focusedNeed} connections={connections} focus={!params.has('ayuda')} />}
             </ReportMap>
@@ -464,7 +461,7 @@ export function MapPage() {
             {overviewSort.length > 0 ? <ManabiNewsIndex items={overviewSort} individual />
               : <p className="field__hint">No hay noticias o avisos documentados para este filtro.</p>}
             {mapReports.length > 0 && <a href="#map-list-title">Ver reportes ciudadanos de esta zona</a>}
-            {aidVisible && <FocusedAidIndex province={province?.name} near={nearPosition} radiusKm={nearbyRadius} />}
+            {aidVisible && <FocusedAidIndex city={cantonArea} kind={aidKind} province={province?.name} near={nearPosition} radiusKm={nearbyRadius} />}
           </section>}
           {!roadsOnly && focusedNeed && showAid && (
             <section className="map-panel__aid-results" aria-labelledby="aid-community-title">

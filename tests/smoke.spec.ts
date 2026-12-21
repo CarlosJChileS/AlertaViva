@@ -9,7 +9,7 @@ async function openMapRecord(page: Page, title: RegExp) {
     await marker.click()
     return
   }
-  const popup = map.locator('.leaflet-popup')
+  const popup = map.locator('.leaflet-popup, .map-record-sheet[open]')
   for (const group of await groups.all()) {
     await group.click()
     const record = popup.locator('summary').filter({ hasText: title })
@@ -17,7 +17,7 @@ async function openMapRecord(page: Page, title: RegExp) {
       await record.click()
       return
     }
-    await popup.getByRole('button', { name: 'Close popup' }).click()
+    await popup.getByRole('button', { name: /Close popup|Cerrar fichas/ }).click()
   }
   throw new Error(`No se encontró la ficha ${title}`)
 }
@@ -54,15 +54,18 @@ test('Manta sector map marks community needs and reported deliveries separately'
   await expect(page.getByText('8 sectores en esta vista.')).toBeVisible()
   const marker = page.getByTitle(/4 de Noviembre · zona baja · necesidades reportadas/)
   await openMapRecord(page, /4 de Noviembre · zona baja · necesidades reportadas/)
-  const detail = page.locator('.leaflet-popup')
+  const detail = page.locator('.leaflet-popup, .map-record-sheet[open]')
   await expect(detail.getByText(/dificultad para entrar o salir/)).toBeVisible()
   await expect(detail.getByText(/Maquinaria y volquetas para retirar lodo/)).toBeVisible()
   await expect(detail.getByRole('link', { name: /Ayuda Manta/ })).toHaveAttribute('href', 'https://ayuda-manta.vercel.app/')
+  const closeSheet = detail.getByRole('button', { name: 'Cerrar fichas' })
+  if (await closeSheet.isVisible()) await closeSheet.click()
   await page.getByRole('button', { name: 'Dónde llegó ayuda' }).click()
   await expect(page.getByText('4 sectores en esta vista.')).toBeVisible()
   await expect(marker).toHaveCount(0)
   await openMapRecord(page, /Riveras del Río · calle 3 · ayuda reportada/)
   await expect(detail.getByText(/Riveras del Río · calle 3 · ayuda reportada/).last()).toBeVisible()
+  if (await closeSheet.isVisible()) await closeSheet.click()
   await page.getByRole('button', { name: 'Dónde falta ayuda' }).click()
   await expect(page.getByText('7 sectores en esta vista.')).toBeVisible()
 })
@@ -125,14 +128,14 @@ test('province entry links connect national sections and show dated shelter refe
   await expect(page.getByText('3 puntos encontrados', { exact: true })).toBeVisible()
   await page.getByRole('link', { name: 'Ver referencia provincial' }).first().click()
   await page.getByTitle('Galápagos · 3 alojamientos documentados').click()
-  await expect(page.locator('.leaflet-popup').getByText(/Confirma la apertura y el cupo/)).toBeVisible()
+  await expect(page.locator('.leaflet-popup, .map-record-sheet[open]').getByText(/Confirma la apertura y el cupo/)).toBeVisible()
 })
 
 test('roads map shows located incidents and provincial notices with sources', async ({ page }) => {
   await page.goto('/mapa?capa=vias&provincia=Bol%C3%ADvar')
   await expect(page.getByRole('button', { name: 'Vías y puentes' })).toHaveAttribute('aria-pressed', 'true')
   await page.getByTitle('Bolívar · 4 avisos viales por ubicar').click()
-  const popup = page.locator('.leaflet-popup')
+  const popup = page.locator('.leaflet-popup, .map-record-sheet[open]')
   await expect(popup.getByText('Guaranda es una referencia geográfica', { exact: false })).toBeVisible()
   await popup.getByText('Balsapamba – Chimbo por El Torneado', { exact: false }).click()
   await expect(popup.getByText(/E491 Chimbo/)).toBeVisible()
@@ -143,16 +146,25 @@ test('roads map shows located incidents and provincial notices with sources', as
 
 test('overlapping icons open their individual records without more zoom', async ({ page }) => {
   await page.goto('/mapa?provincia=Manab%C3%AD&canton=Manta')
-  const group = page.locator('.news-marker--group').filter({ has: page.locator('.lucide-house') }).first()
+  const group = page.locator('.news-marker--group[title*="Refugios"]').first()
   await expect(group).toBeVisible()
   await group.click()
-  const popup = page.locator('.leaflet-popup')
+  const popup = page.locator('.leaflet-popup, .map-record-sheet[open]')
   await expect(popup.getByText(/avisos en esta zona/)).toBeVisible()
   await expect(popup.locator('details summary').filter({ hasText: 'Punto de ayuda:' }).first()).toBeVisible()
   const report = popup.locator('details summary').first()
   await report.click()
   await expect(popup.locator('details[open]').first()).toBeVisible()
   await expect(popup.getByRole('button', { name: 'Acercar al grupo' })).toHaveCount(0)
+  if (await page.evaluate(() => matchMedia('(max-width: 760px)').matches)) {
+    const sheet = page.getByRole('dialog', { name: /avisos en esta zona/ })
+    await expect(sheet).toBeVisible()
+    await expect(sheet.locator('summary time').first()).toBeVisible()
+    const box = (await sheet.boundingBox())!
+    expect(Math.abs(box.y + box.height - page.viewportSize()!.height)).toBeLessThan(2)
+    await sheet.getByRole('button', { name: 'Cerrar fichas' }).click()
+    await expect(sheet).toHaveCount(0)
+  }
 })
 
 test('road guidance distinguishes dated findings and links to the mapped incident', async ({ page }) => {
@@ -200,8 +212,8 @@ test('national map highlights Manabí and opens provincial incident detail', asy
   await expect(overview.getByRole('button', { name: /Manabí.*64.936/ })).toBeVisible()
   await expect(page.locator('.province-impact-boundary')).toHaveCount(24)
   await expect(page.locator('.news-marker').first()).toBeVisible()
-  await expect(page.locator('.aid-map-marker, .news-marker__topics .lucide-house').first()).toBeVisible()
-  await expect(page.locator('.road-reference-marker, .news-marker__topics .lucide-construction').first()).toBeVisible()
+  await expect(page.locator('.aid-map-marker, .news-marker--group[title*="Refugios"]').first()).toBeVisible()
+  await expect(page.locator('.road-reference-marker, .news-marker--group[title*="Vías"]').first()).toBeVisible()
   const impactColors = page.getByRole('checkbox', { name: 'Colorear provincias por impacto de lluvias' })
   await expect(impactColors).not.toBeChecked()
   await impactColors.check()
@@ -214,14 +226,14 @@ test('national map highlights Manabí and opens provincial incident detail', asy
 test('switching provinces restores local markers and road references', async ({ page }) => {
   await page.goto('/mapa?provincia=Manab%C3%AD')
   const map = page.locator('.leaflet-container')
-  await expect(map.locator('.aid-map-marker, .news-marker__topics .lucide-house').first()).toBeAttached()
+  await expect(map.locator('.aid-map-marker, .news-marker--group[title*="Refugios"]').first()).toBeAttached()
   await page.getByRole('searchbox', { name: 'Buscar en el mapa' }).fill('Rocafuerte')
   await page.getByRole('search', { name: 'Buscar en el mapa' }).getByRole('combobox').selectOption('Azuay')
   await expect(page.getByRole('searchbox', { name: 'Buscar en el mapa' })).toHaveValue('')
   await expect(map.getByTitle(/^Azuay · .*avisos viales por ubicar$/)).toBeVisible()
   await expect(map.getByTitle('Punto de ayuda: Casa de la Mujer')).toHaveCount(0)
   const topics = page.getByRole('group', { name: 'Filtrar avisos de esta zona' })
-  await topics.getByRole('button', { name: /Inundaciones y ríos/ }).click()
+  await topics.getByRole('button', { name: 'Afectaciones', exact: true }).click()
   await expect(map.getByTitle(/^Azuay · .*avisos viales por ubicar$/)).toHaveCount(0)
   await page.getByRole('search', { name: 'Buscar en el mapa' }).getByRole('combobox').selectOption('El Oro')
   await expect(map.getByTitle(/^El Oro · .*avisos viales por ubicar$/)).toBeVisible()
@@ -246,12 +258,12 @@ test('home map shows news and help points without community reports', async ({ p
   await expect(section.locator('path.manabi-canton-boundary')).toHaveCount(22)
   await expect(section.locator('.news-marker__topics .lucide-construction').first()).toBeVisible()
   await expect(section.locator('.news-marker__topics .lucide-droplet').first()).toBeVisible()
-  await expect(section.locator('.aid-map-marker, .news-marker__topics .lucide-house').first()).toBeVisible()
+  await expect(section.locator('.aid-map-marker, .news-marker--group[title*="Refugios"]').first()).toBeVisible()
   await expect(section.getByRole('link', { name: 'Ver fichas sin acercar' })).toHaveAttribute('href', '#home-city-points')
   await section.getByRole('button', { name: 'Todos los puntos' }).click()
   await expect(section.locator('.news-marker').first()).toBeVisible()
   await expect(section.locator('.news-marker--group').first()).toBeVisible()
-  await expect(section.locator('.aid-map-marker, .news-marker__topics .lucide-house').first()).toBeVisible()
+  await expect(section.locator('.aid-map-marker, .news-marker--group[title*="Refugios"]').first()).toBeVisible()
   await expect(section.getByRole('link', { name: 'Ver todas las capas del mapa' })).toBeVisible()
   const heat = section.getByRole('checkbox', { name: 'Mapa de calor de reportes' })
   await expect(heat).not.toBeChecked()
@@ -314,12 +326,14 @@ test('home map lets visitors see city details without zoom and filter types', as
   const miraflores = section.locator('#home-city-points summary').getByText('Miraflores · inundación reportada')
   await miraflores.click()
   await expect(section.locator('#home-city-points').getByRole('link', { name: /SitRep 155/ }).first()).toBeVisible()
+  await expect(topics.getByRole('button', { name: 'Refugios', exact: true })).toHaveCount(0)
+  await topics.getByRole('button', { name: 'Ayuda', exact: true }).click()
   await topics.getByRole('button', { name: 'Refugios', exact: true }).click()
   await expect(topics.getByRole('button', { name: 'Refugios', exact: true })).toHaveAttribute('aria-pressed', 'true')
-  await expect(section.locator('.aid-map-marker, .news-marker__topics .lucide-house').first()).toBeAttached()
+  await expect(section.locator('.aid-map-marker, .news-marker--group[title*="Refugios"]').first()).toBeAttached()
   await expect(section.getByTitle(/Punto de ayuda:.*Stella Maris/)).toHaveCount(0)
   await topics.getByRole('button', { name: 'Acopios', exact: true }).click()
-  await expect(section.locator('.aid-map-marker--donation, .news-marker__topics .lucide-package').first()).toBeAttached()
+  await expect(section.locator('.aid-map-marker--donation, .news-marker--group[title*="Acopios"]').first()).toBeAttached()
   await expect(section.getByTitle(/Punto de ayuda:.*Centro Geriátrico/)).toHaveCount(0)
   await topics.getByRole('button', { name: 'Todos los puntos', exact: true }).click()
   await city.selectOption('manabi/chone')
@@ -374,10 +388,10 @@ test('December flood coverage opens the affected area and flags the evacuated sh
   await article.getByRole('link', { name: /Ver en el mapa/ }).click()
   await expect(page).toHaveURL(/\/mapa\?incidente=san-vicente-aluvion-2026-12-18$/)
   await openMapRecord(page, /Nuevo aluvión y evacuaciones en San Vicente/)
-  await expect(page.locator('.leaflet-popup strong').filter({ hasText: /Nuevo aluvión y evacuaciones en San Vicente/ })).toBeVisible()
+  await expect(page.locator('.leaflet-popup strong, .map-record-sheet[open] strong').filter({ hasText: /Nuevo aluvión y evacuaciones en San Vicente/ })).toBeVisible()
 
   await page.goto('/mapa?ayuda=san-vicente-market')
-  const popup = page.locator('.leaflet-popup-content')
+  const popup = page.locator('.leaflet-popup-content, .map-record-sheet[open]')
   await expect(popup.getByText('Cierre documentado · reapertura sin confirmar')).toBeVisible()
 
   await page.goto('/ayuda')
@@ -401,7 +415,7 @@ test('published editorial news is visible in Noticias and links to the mapped in
   await article.getByRole('link', { name: /Ver en el mapa/ }).click()
   await expect(page).toHaveURL(/\/mapa\?incidente=publicada-/)
   await openMapRecord(page, /Aviso editorial para prueba local/)
-  await expect(page.locator('.leaflet-popup strong').filter({ hasText: /Aviso editorial para prueba local/ })).toBeVisible()
+  await expect(page.locator('.leaflet-popup strong, .map-record-sheet[open] strong').filter({ hasText: /Aviso editorial para prueba local/ })).toBeVisible()
 })
 
 test('news separates a reported overflow from river-level monitoring at the same location', async ({ page }) => {
@@ -518,7 +532,7 @@ test('map connects needs only to centers that announced the supplies and serve t
   await expect(page.locator('path.aid-connection').first()).toBeVisible()
   await expect(region.getByText('Unidad Educativa Eloy Alfaro')).toHaveCount(0)
   await region.getByRole('link', { name: 'The Social Project · Frigo Romero' }).click()
-  await expect(page.locator('.leaflet-popup-content').getByText('Colchones', { exact: true })).toBeVisible()
+  await expect(page.locator('.leaflet-popup-content, .map-record-sheet[open]').getByText('Colchones', { exact: true })).toBeVisible()
 
   await select.selectOption('tosagua-comunidades-necesidades-09-dic')
   await expect(region.getByRole('link', { name: /Casa de la Cultura/ })).toBeVisible()
@@ -581,7 +595,7 @@ test('aid directory finds documented supplies and opens the selected point on th
   await expect(page.getByText('Centro de acopio de la Prefectura de Manabí', { exact: true })).toHaveCount(0)
   await page.getByRole('link', { name: 'Ver en el mapa: The Social Project · Frigo Romero' }).click()
   await expect(page).toHaveURL(/\/mapa\?ayuda=social-project-frigo-romero$/)
-  const popup = page.locator('.leaflet-popup-content')
+  const popup = page.locator('.leaflet-popup-content, .map-record-sheet[open]')
   await expect(popup.getByText('The Social Project · Frigo Romero', { exact: true })).toBeVisible()
   await expect(popup.getByText('Colchones', { exact: true })).toBeVisible()
 })
@@ -611,7 +625,7 @@ test('aid locations open the same destination in Google Maps and Apple Maps', as
   await expect(directions.getByRole('link', { name: 'Apple Maps' })).toHaveAttribute('href', 'https://maps.apple.com/?daddr=-0.98137%2C-80.7195')
   await expect(page.getByRole('group', { name: 'Cómo llegar a Mercado Municipal de San Vicente' })).toHaveCount(0)
   await page.getByRole('link', { name: `Ver en el mapa: ${name}` }).click()
-  await expect(page.locator('.leaflet-popup').getByRole('link', { name: 'Apple Maps' })).toBeVisible()
+  await expect(page.locator('.leaflet-popup, .map-record-sheet[open]').getByRole('link', { name: 'Apple Maps' })).toBeVisible()
 })
 
 test('map and report routes render usable page content', async ({ page }) => {
@@ -731,6 +745,7 @@ test('national map shows official flood susceptibility and refreshes the rainfal
 
 test('map quick views expose the layers relevant to each task', async ({ page }) => {
   await page.goto('/mapa')
+  await page.getByText('Más capas y vistas', { exact: true }).click()
   const views = page.getByRole('group', { name: 'Vistas rápidas del mapa' })
   const help = page.getByRole('checkbox', { name: 'Refugios y centros de acopio' })
   const rain = page.getByRole('checkbox', { name: 'Monitoreo de lluvias CZ4 e INAMHI' })
@@ -781,7 +796,7 @@ test('Quito lists the Maneki drive as coordination pending', async ({ page }) =>
 
 test('the documented airport donation point opens the public terminal in both map apps', async ({ page }) => {
   await page.goto('/mapa?ayuda=san-vicente-los-perales-acopio')
-  const popup = page.locator('.leaflet-popup')
+  const popup = page.locator('.leaflet-popup, .map-record-sheet[open]')
   await expect(popup.getByText('Acopio reportado · Los Perales')).toBeVisible()
   await expect(popup.getByRole('link', { name: 'Google Maps' })).toHaveAttribute('href', /destination=-0.60136%2C-80.4074/)
   await expect(popup.getByRole('link', { name: 'Apple Maps' })).toHaveAttribute('href', /daddr=-0.60136%2C-80.4074/)
@@ -874,11 +889,12 @@ test('Manabí focus shows a topic summary and incident details without zoom', as
   await expect(overview.getByRole('link', { name: 'Ver fichas sin acercar' })).toHaveAttribute('href', '#map-focus-list')
   await expect(page.getByRole('checkbox', { name: 'Monitoreo de lluvias CZ4 e INAMHI' })).not.toBeChecked()
   const notices = page.getByRole('region', { name: 'Avisos de esta zona' })
-  await overview.getByRole('button', { name: /Inundaciones y ríos/ }).click()
+  const tabs = page.getByRole('group', { name: 'Filtrar avisos de esta zona' })
+  await tabs.getByRole('button', { name: 'Afectaciones', exact: true }).click()
   const miraflores = notices.locator('details').filter({ has: page.locator('summary').getByText('Miraflores · inundación reportada', { exact: true }) })
   await miraflores.locator('summary').click()
   await expect(miraflores.getByText('Solución parcial reportada', { exact: true })).toBeVisible()
-  await overview.getByRole('button', { name: /Vías y puentes/ }).click()
+  await tabs.getByRole('button', { name: 'Vías', exact: true }).click()
   await expect(notices.locator('summary').getByText(/Puente destruido/)).toBeVisible()
   await expect(notices.locator('summary').getByText(/Miraflores · inundación/)).toHaveCount(0)
 })

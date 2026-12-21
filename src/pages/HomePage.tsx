@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowDownRight, ArrowRight, Construction, Crosshair, Droplet, HandHeart, House, Layers, List, MapPin, Newspaper, PackageOpen, Phone, Route, ShieldCheck } from 'lucide-react'
+import { ArrowDownRight, ArrowRight, Crosshair, HandHeart, House, MapPin, Newspaper, PackageOpen, Phone, Route, ShieldCheck } from 'lucide-react'
 import { latLng } from 'leaflet'
 import {
   listReports,
@@ -12,6 +12,7 @@ import { OfficialAlerts } from '@/integrations/official/OfficialAlerts'
 import { RainfallStatus } from '@/integrations/official/RainfallStatus'
 import { ReportList } from '@/components/reports/ReportList'
 import { RoadReferenceLayer } from '@/components/reports/RoadReferenceLayer'
+import { isAidTopic, MapTopicFilters, matchesMapTopic, type MapTopic } from '@/components/reports/MapTopicFilters'
 import { MapBoundsFocus, ReportMap } from '@/components/reports/ReportMap'
 import { DeviceLocationMarker } from '@/components/reports/DeviceLocationMarker'
 import { IncidentHeatLayer, IncidentHeatLegend } from '@/components/reports/IncidentHeatLayer'
@@ -35,17 +36,6 @@ import { distanceFrom } from '@/integrations/aidDistance'
 
 const dateLabel = new Intl.DateTimeFormat('es-EC', { day: 'numeric', month: 'short', timeZone: 'America/Guayaquil' })
 const priorityShelters = manabiAidPoints.filter(point => point.kind === 'shelter' && !point.evacuated && !point.closed).slice(0, 3)
-const mapTopics = {
-  summary: { label: 'Vista por cantones', Icon: List },
-  all: { label: 'Todos los puntos', Icon: Layers },
-  flood: { label: 'Inundaciones', Icon: Droplet },
-  road: { label: 'Vías y puentes', Icon: Construction },
-  shelter: { label: 'Refugios', Icon: House },
-  donation: { label: 'Acopios', Icon: PackageOpen },
-  needs: { label: 'Falta ayuda', Icon: HandHeart },
-} as const
-type MapTopic = keyof typeof mapTopics
-
 const helpLinks = [
   { title: 'Encontrar refugio', description: 'Ubicación y estado reportado', to: '/ayuda?tipo=shelter#puntos-de-ayuda', Icon: House },
   { title: 'Qué hace falta', description: 'Pedidos abiertos para ofrecer ayuda', to: '/ayuda#solicitudes-de-ayuda', Icon: HandHeart },
@@ -75,7 +65,7 @@ export function HomePage() {
   const [reports, setReports] = useState<Report[]>([])
   const [loading, setLoading] = useState(true)
   const [showHeat, setShowHeat] = useState(false)
-  const [mapTopic, setMapTopic] = useState<MapTopic>('summary')
+  const [mapTopic, setMapTopic] = useState<MapTopic | 'summary'>('summary')
   const [cityKey, setCityKey] = useState('')
   const [canton, setCanton] = useState<ManabiCantonName>()
   const [focusOnDevice, setFocusOnDevice] = useState(false)
@@ -89,8 +79,8 @@ export function HomePage() {
   const showProvince = !city && !nearPosition
   const cantonArea = showProvince && canton ? manabiCantonArea(canton) : undefined
   const summaryOnly = mapTopic === 'summary'
-  const aidVisible = mapTopic === 'all' || mapTopic === 'summary' || mapTopic === 'shelter' || mapTopic === 'donation'
-  const showHeatLayer = showHeat && !city && (mapTopic === 'all' || mapTopic === 'flood')
+  const aidVisible = mapTopic === 'all' || summaryOnly || (isAidTopic(mapTopic) && mapTopic !== 'needs')
+  const showHeatLayer = showHeat && !city && (mapTopic === 'all' || mapTopic === 'affects')
   const aidKind = mapTopic === 'shelter' || mapTopic === 'donation' ? mapTopic : undefined
   const notices = useMemo(() => [...mapItems, ...pendingAid.items], [mapItems, pendingAid.items])
   const cantonCounts = useMemo(() => cantonNoticeCounts(notices), [notices])
@@ -101,9 +91,7 @@ export function HomePage() {
     if (showProvince && canton && !matchesManabiCanton(canton, item.canton, item.province ?? 'Manabí')) return false
     if (mapTopic === 'all' || (summaryOnly && canton)) return true
     if (summaryOnly) return ['road', 'bridge', 'flood', 'overflow', 'river'].includes(item.category)
-    if (mapTopic === 'flood') return ['flood', 'overflow', 'river'].includes(item.category)
-    if (mapTopic === 'road') return ['road', 'bridge'].includes(item.category)
-    return mapTopic === 'needs' && (item.origin === 'request' || item.category === 'aidGap' || Boolean(item.needs?.length))
+    return matchesMapTopic(mapTopic, item)
   })
   const mapReports = reports.filter(report => {
     if (city && !belongsToMapCity(city, report.city ?? '', report.region ?? '')) return false
@@ -112,10 +100,7 @@ export function HomePage() {
     if (showProvince && canton && !matchesManabiCanton(canton, report.city ?? '', report.region ?? '')) return false
     if (mapTopic === 'all' || (summaryOnly && canton)) return true
     if (summaryOnly) return ['blocked_road', 'flood', 'flooded_street', 'river_overflow', 'community_shelter'].includes(report.category)
-    if (mapTopic === 'flood') return ['flood', 'flooded_street', 'river_overflow'].includes(report.category)
-    if (mapTopic === 'road') return report.category === 'blocked_road'
-    return (mapTopic === 'shelter' && report.category === 'community_shelter') ||
-      (mapTopic === 'donation' && report.category === 'donation_center')
+    return matchesMapTopic(mapTopic, report)
   })
   const orderedNotices = [...mapNotices].sort((left, right) => Date.parse(right.publishedAt) - Date.parse(left.publishedAt))
   const displayedNotices = showProvince && summaryOnly ? orderedNotices.slice(0, 4) : orderedNotices
@@ -244,7 +229,7 @@ export function HomePage() {
               {cities.map(option => <option key={option.key} value={option.key}>{option.name} · {option.province}</option>)}
             </select>
           </label>
-          {showProvince && summaryOnly && <CantonSelector selected={canton} onSelect={setCanton} />}
+          {showProvince && <CantonSelector selected={canton} onSelect={name => { setMapTopic('summary'); setCanton(name) }} />}
           <div className="button-row" role="group" aria-label="Ubicación en el mapa de Inicio">
             <button type="button" className="button button--secondary" disabled={locating}
               onClick={() => locate(() => { setCityKey(''); setCanton(undefined); setFocusOnDevice(true); setMapTopic('all') })}>
@@ -254,14 +239,8 @@ export function HomePage() {
           </div>
           {locationError && <p className="field__hint" role="status">{locationError}</p>}
           {position && <p className="field__hint" role="status">El punto azul indica tu ubicación en esta vista.</p>}
-          <div className="home-map__topics" role="group" aria-label="Qué mostrar en el mapa">
-            {Object.entries(mapTopics).map(([topic, { label, Icon }]) => <button key={topic} type="button"
-              className="button button--secondary" data-topic={topic} aria-pressed={mapTopic === topic}
-              onClick={() => { setCanton(undefined); setMapTopic(topic as MapTopic) }}>
-              <Icon size={17} aria-hidden="true" /> {label}
-            </button>)}
-          </div>
-          {!city && (mapTopic === 'all' || mapTopic === 'flood') && <div className="home-heat-controls">
+          <MapTopicFilters label="Qué mostrar en el mapa" value={summaryOnly ? 'all' : mapTopic} showAll={summaryOnly} onChange={setMapTopic} />
+          {!city && (mapTopic === 'all' || mapTopic === 'affects') && <div className="home-heat-controls">
             <label>
               <input type="checkbox" checked={showHeat} onChange={(event) => setShowHeat(event.target.checked)}
                 aria-describedby={showHeat ? 'home-heat-description' : undefined} />
@@ -273,7 +252,7 @@ export function HomePage() {
             {summaryOnly && showProvince ? 'Toca un cantón para acercarte o un icono para ver su ficha.'
               : city ? `Vista de ${city.name} con iconos y fichas. Toca un grupo para consultar sus avisos.`
               : mapTopic === 'all' ? 'Toca un icono para ver su ficha. Un círculo con número reúne varios avisos cercanos.'
-              : `Mostrando ${mapTopics[mapTopic].label.toLowerCase()}. Toca un punto para ver el lugar, la fecha y los detalles disponibles.`}
+              : 'Toca un icono para consultar el lugar, la fecha y los detalles.'}
           </p>
           <a className="home-map__list-link" href={canton && summaryOnly ? '#canton-brief' : '#home-city-points'}>Ver fichas sin acercar</a>
           <ReportMap key={city ? 'city' : nearPosition ? 'nearby' : 'region'} reports={mapReports} preciseBounds>
@@ -284,7 +263,7 @@ export function HomePage() {
               showLabels={summaryOnly && !cantonArea} onSelect={name => { setMapTopic('summary'); setCanton(name) }} />}
             {showHeatLayer && <IncidentHeatLayer items={mapNotices} reports={mapReports} />}
             <ManabiNewsLayer items={mapNotices} focusRequest={0} />
-            {showProvince && !canton && ['summary', 'all', 'road'].includes(mapTopic) &&
+            {showProvince && !canton && ['summary', 'all', 'roads'].includes(mapTopic) &&
               <RoadReferenceLayer province="Manabí" matches={() => true} />}
             {aidVisible && <ManabiAidLayer kind={summaryOnly && !canton ? 'shelter' : aidKind}
               city={cantonArea ?? city} province={showProvince ? 'Manabí' : undefined} near={nearPosition} />}
@@ -299,9 +278,9 @@ export function HomePage() {
             <h3 id="home-city-points-title">{city ? `Puntos de ${city.name}` : nearPosition ? 'Puntos cerca de ti' : 'Avisos recientes de Manabí'}</h3>
             {displayedNotices.length > 0 && <ManabiNewsIndex items={displayedNotices} individual />}
             {city && aidVisible && <CityAidList city={city} kind={aidKind} />}
-            {!city && !summaryOnly && aidVisible && <FocusedAidIndex province={showProvince ? 'Manabí' : undefined} near={nearPosition} kind={aidKind} />}
+            {!city && !summaryOnly && aidVisible && <FocusedAidIndex city={cantonArea} province={showProvince ? 'Manabí' : undefined} near={nearPosition} kind={aidKind} />}
             {!summaryOnly && mapReports.length > 0 && <ReportList reports={mapReports} />}
-            {!mapNotices.length && !mapReports.length && !aidKind && <p>No hay avisos en el filtro actual.</p>}
+            {!mapNotices.length && !mapReports.length && !aidVisible && <p>No hay avisos en el filtro actual.</p>}
             {showProvince && summaryOnly && <Link to="/mapa?provincia=Manab%C3%AD">Ver todos los avisos y puntos de ayuda de Manabí</Link>}
           </section>}
           <Link className="button button--secondary home-map__news" to="/noticias">Leer noticias y ver fotos publicadas</Link>

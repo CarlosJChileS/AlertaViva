@@ -49,13 +49,6 @@
 .map-focus__title { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .35rem .65rem; }
 .map-focus__title h2 { font-size: 1.1rem; margin: 0; }
 .map-focus__title a { font-size: .875rem; font-weight: 650; }
-.map-focus__topics { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: .35rem; }
-.map-focus__topics .button { min-height: 2.75rem; display: grid; grid-template-columns: auto 1fr auto; gap: .35rem; text-align: start; font-size: .8rem; }
-.map-focus__topics svg { color: var(--topic-color, #155a50); }
-.map-focus__topics [data-topic='water'] { --topic-color: #0369a1; }
-.map-focus__topics [data-topic='roads'] { --topic-color: #b91c1c; }
-.map-focus__topics [data-topic='needs'] { --topic-color: #7e22ce; }
-.map-focus__topics .button[aria-pressed='true'] { border-color: var(--topic-color, #155a50); background: var(--color-page); }
 .map-focus p { margin: 0; }
 .province-overview__areas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: .45rem; }
 .province-overview__areas .button { justify-content: space-between; gap: .35rem; text-align: start; min-height: 3rem; }
