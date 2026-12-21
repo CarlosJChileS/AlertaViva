@@ -35,7 +35,7 @@
 - **Publicación de noticias:** los cambios editoriales en noticias públicas invalidan la consulta mediante Supabase Realtime.
 - **Advertencias INAMHI:** lectura de hasta 32 documentos CAP, inicio y vencimiento oficiales, avisos programados y capa opcional para los polígonos publicados.
 - **Ayuda Manta:** consulta automática cada hora de avisos recientes. Se publican categorías y sectores aproximados de 220 m, con un corte revisado de respaldo.
-- **Boletines:** consulta horaria de MSP, ARCSA, SNGR, ECU 911, MIT, Desarrollo Humano, CNEL EP e INOCAR.
+- **Boletines:** consulta horaria de MSP, ARCSA, SNGR, ECU 911, MIT, Desarrollo Humano, CNEL EP e INOCAR. El mapa muestra los boletines con área identificable y distingue vigencia publicada, avisos programados y publicaciones sin plazo.
 - **Tema:** Sistema, Claro y Oscuro con preferencia local en la web y PWA.
 - **Fuentes oficiales:** el directorio en `/fuentes-oficiales` reúne portales nacionales y municipales. El escáner RSS incorpora ECU 911, MIT, Salud, Desarrollo Humano, CNEL, INAMHI y los municipios de Manta y Guayaquil.
 - **Lectura de noticias:** las publicaciones filtradas se muestran en bloques de 12. Los balances provinciales enlazan a su fuente y al mapa de la provincia.

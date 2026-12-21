@@ -75,6 +75,42 @@ test('authority bulletins link to the institution and report partial availabilit
   await expect(section.getByRole('link', { name: 'Alerta de productos' })).toHaveCount(0)
 })
 
+test('official markers follow provincial coverage and refresh with source dates', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-12-22T15:00:00Z') })
+  let reads = 0
+  await page.route('**/api/authority-bulletins', route => route.fulfill({ json: {
+    checkedAt: Date.now(), unavailable: [],
+    items: [
+      { source: 'MSP', title: 'Brigadas de prueba en Napo', url: 'https://www.salud.gob.ec/brigadas-napo/',
+        publishedAt: '2026-12-21T16:00:00Z', provinces: ['Napo'] },
+      { source: 'MIT', title: 'Advertencia de prueba en Orellana', url: 'https://www.mit.gob.ec/aviso-orellana/',
+        publishedAt: '2026-12-21T16:00:00Z', provinces: ['Orellana'], startsOn: '2026-12-21', endsOn: '2026-12-25' },
+      { source: 'MIT', title: 'Boletín anterior de prueba', url: 'https://www.mit.gob.ec/boletin-anterior/',
+        publishedAt: '2026-12-19T16:00:00Z', provinces: ['Napo'], startsOn: '2026-12-19', endsOn: '2026-12-20' },
+      ...(++reads > 1 ? [{
+        source: 'MSP', title: 'Nueva brigada de prueba en Napo', url: 'https://www.salud.gob.ec/brigada-nueva/',
+        publishedAt: '2026-12-22T15:30:00Z', provinces: ['Napo'], startsOn: '2026-12-24', endsOn: '2026-12-25',
+      }] : []),
+    ],
+  } }))
+  await page.goto('/mapa?provincia=Napo')
+  await openMapRecord(page, /Brigadas de prueba en Napo/)
+  const records = page.locator('.leaflet-popup, .map-record-sheet[open]')
+  await expect(records.getByText('Vigencia no informada')).toBeVisible()
+  await expect(records.locator('time')).toHaveAttribute('datetime', '2026-12-21T16:00:00Z')
+  await expect(records.getByRole('link', { name: 'Ver publicación oficial de MSP' })).toHaveAttribute('href', 'https://www.salud.gob.ec/brigadas-napo/')
+  await expect(page.getByTitle(/Boletín anterior de prueba|Advertencia de prueba en Orellana/)).toHaveCount(0)
+  await records.getByRole('button', { name: /Close popup|Cerrar fichas/ }).click()
+  await page.clock.fastForward(60 * 60_000)
+  await openMapRecord(page, /Nueva brigada de prueba en Napo/)
+  await expect(records.getByText('Programado', { exact: true }).last()).toBeVisible()
+  await records.getByRole('button', { name: /Close popup|Cerrar fichas/ }).click()
+  await page.getByRole('search', { name: 'Buscar en el mapa' }).getByRole('combobox').selectOption('Orellana')
+  await openMapRecord(page, /Advertencia de prueba en Orellana/)
+  await expect(records.getByText('Vigente según las fechas publicadas', { exact: true }).last()).toBeVisible()
+  await expect(records.getByText(/Brigadas de prueba en Napo/)).toHaveCount(0)
+})
+
 test('official reports can be searched by province and retain a source link', async ({ page }) => {
   await page.route('**/api/risk-reports', route => route.fulfill({ status: 502, json: {} }))
   await page.goto('/noticias')
@@ -280,6 +316,7 @@ test('national map highlights Manabí and opens provincial incident detail', asy
 })
 
 test('switching provinces restores local markers and road references', async ({ page }) => {
+  await page.route('**/api/authority-bulletins', route => route.fulfill({ json: { checkedAt: Date.now(), unavailable: [], items: [] } }))
   await page.goto('/mapa?provincia=Manab%C3%AD')
   const map = page.locator('.leaflet-container')
   await expect(map.locator('.aid-map-marker, .news-marker--group[title*="Refugios"]').first()).toBeAttached()

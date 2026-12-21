@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { Construction, Droplet, House, Package, MapPin, X, type LucideIcon } from 'lucide-react'
+import { Construction, Droplet, House, Package, ShieldAlert, MapPin, X, type LucideIcon } from 'lucide-react'
 import L, { type DivIcon, type LatLngTuple, type Marker as LeafletMarker, type Point } from 'leaflet'
 import { Marker, Popup, useMap, useMapEvents } from 'react-leaflet'
 
@@ -8,9 +8,9 @@ import { useDeviceLocation } from '@/integrations/useDeviceLocation'
 import { rankByDistance } from '@/integrations/aidDistance'
 import '@/styles/map-topics.css'
 
-type Topic = 'roads' | 'floods' | 'shelters' | 'supplies'
-const symbols = { roads: Construction, floods: Droplet, shelters: House, supplies: Package }
-const topicLabels = { roads: 'Vías', floods: 'Inundaciones', shelters: 'Refugios', supplies: 'Acopios' }
+type Topic = 'roads' | 'floods' | 'shelters' | 'supplies' | 'official'
+const symbols = { roads: Construction, floods: Droplet, shelters: House, supplies: Package, official: ShieldAlert }
+const topicLabels = { roads: 'Vías', floods: 'Inundaciones', shelters: 'Refugios', supplies: 'Acopios', official: 'Avisos oficiales' }
 
 type MapPointProps = {
   position: LatLngTuple
@@ -41,7 +41,7 @@ function groupTopics(points: RegisteredPoint[]) {
   for (const { topic } of points) {
     if (topic) counts.set(topic, (counts.get(topic) ?? 0) + 1)
   }
-  return [...counts].sort(([, a], [, b]) => b - a).map(([topic]) => topic)
+  return [...counts].sort(([left, a], [right, b]) => Number(right === 'official') - Number(left === 'official') || b - a).map(([topic]) => topic)
 }
 
 function groupSize(points: RegisteredPoint[]) {

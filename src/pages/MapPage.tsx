@@ -33,7 +33,7 @@ import { FocusedAidIndex, ManabiAidIndex, ManabiAidLayer } from '@/components/re
 import { ManabiCategoryLegend, ManabiNewsIndex, ManabiNewsLayer, newsCategoryLabels } from '@/components/reports/ManabiNewsLayer'
 import { categoryLabel } from '@/components/ui/CategoryLabel'
 import { reportStatusLabels } from '@/components/ui/ReportStatus'
-import { AuthorityBulletins } from '@/integrations/official/AuthorityBulletins'
+import { AuthorityBulletinLayer, AuthorityBulletinList, useAuthorityBulletins } from '@/integrations/official/AuthorityBulletins'
 import { OfficialAlerts, OfficialAlertAreas, useOfficialAlerts } from '@/integrations/official/OfficialAlerts'
 import { FloodZonesLayer, type ZoneStatus } from '@/integrations/official/FloodZonesLayer'
 import { floodZonesUrl } from '@/integrations/official/risk'
@@ -72,6 +72,8 @@ export function MapPage() {
   const mantaUpdates = useAyudaManta()
   const communityContext = useMemo(() => [...manabiContext, ...mantaUpdates.items], [mantaUpdates.items])
   const officialAlerts = useOfficialAlerts()
+  const authorityFeed = useAuthorityBulletins()
+  const [showAuthorityMarkers, setShowAuthorityMarkers] = useState(true)
   const [showAlertAreas, setShowAlertAreas] = useState(false)
   const { position, locating, locationError, locate, removeLocation } = useDeviceLocation()
   const [params, setParams] = useSearchParams()
@@ -225,6 +227,7 @@ export function MapPage() {
     setShowZones(next === 'all' || next === 'rain')
     setShowRainfall(next === 'all' || next === 'rain')
     setShowHeat(false)
+    if (next === 'all') setShowAuthorityMarkers(true)
   }
 
   async function handleConfirm(reportId: string) {
@@ -460,12 +463,18 @@ export function MapPage() {
               </details>
               <details className="map-layer-options">
                 <summary>Comunicados del MSP y otras autoridades</summary>
-                <AuthorityBulletins />
+                <label className="field__hint">
+                  <input type="checkbox" checked={showAuthorityMarkers} onChange={event => setShowAuthorityMarkers(event.target.checked)} /> Mostrar boletines en el mapa
+                </label>
+                <AuthorityBulletinList feed={authorityFeed} province={province?.name} />
               </details>
             </div>}
             {specialView && <button type="button" className="button button--secondary" onClick={() => chooseView('all')}>Ver todo</button>}
             <ReportMap reports={mapReports}>
               <MapZoomObserver onZoom={setMapZoom} />
+              {!specialView && !canton && !nearPosition && showAuthorityMarkers &&
+                (activeTopic === 'all' || activeTopic === 'affects') && <AuthorityBulletinLayer
+                  items={authorityFeed.snapshot?.data.items ?? []} province={province?.name} />}
               {!specialView && showAlertAreas && <OfficialAlertAreas alerts={officialAlerts.alerts} now={officialAlerts.now} />}
               {cantonArea ? <MapBoundsFocus bounds={cantonArea.bounds} /> : <ProvinceMapFocus key={provinceFocusRequest} province={provinceFocus} bounds={provinceFocus && typeof provinceFocus !== 'string' ? getProvinceBounds(provinceFocus.name) : undefined} />}
               {nationalOverview && <ProvinceImpactLayer snapshot={impactSnapshot} onSelect={openProvince} showImpact={showImpactColors} />}

@@ -1,5 +1,6 @@
 import { DOMParser } from 'linkedom'
 import { readOfficialHtml } from '../src/integrations/official/riskArchive.mjs'
+import { bulletinGeography } from '../src/integrations/official/authorityBulletinGeography.mjs'
 import { readFeed } from './sngr-feed.js'
 
 const feeds = [
@@ -18,13 +19,14 @@ function clean(text) {
   return text?.replace(/\s+/g, ' ').trim() ?? ''
 }
 
-function bulletin(source, index, title, address, published) {
+function bulletin(source, index, title, address, published, description = '') {
   const url = URL.parse(address, index)
   const host = value => value.replace(/^www\./, '')
-  if (!title || !url || url.protocol !== 'https:' || host(url.hostname) !== host(new URL(index).hostname)) return []
+  if (!title || !url || url.username || url.password || url.protocol !== 'https:' || host(url.hostname) !== host(new URL(index).hostname)) return []
   const time = Date.parse(published)
   return [{ source, title: title.slice(0, 240), url: url.href,
-    publishedAt: Number.isFinite(time) ? new Date(time).toISOString() : null }]
+    publishedAt: Number.isFinite(time) ? new Date(time).toISOString() : null,
+    ...bulletinGeography(source, title, description) }]
 }
 
 async function ministryBulletins(source, url) {
@@ -34,8 +36,14 @@ async function ministryBulletins(source, url) {
     const title = clean(item.querySelector('title')?.textContent)
     const labels = [...item.querySelectorAll('category')].map(category => clean(category.textContent))
     if (source !== 'ARCSA' && !relevant.test([title, ...labels].join(' ').normalize('NFD').replace(/\p{Diacritic}/gu, ''))) return []
+    if (/corrupcion|no autorizadas|jornada electoral/i.test(title.normalize('NFD').replace(/\p{Diacritic}/gu, ''))) return []
     const address = clean(item.querySelector('link')?.textContent)
-    return bulletin(source, url, title, address, clean(item.querySelector('pubDate')?.textContent))
+    const content = item.getElementsByTagName('content:encoded')[0]?.textContent ??
+      item.querySelector('description')?.textContent ?? ''
+    const description = clean(new DOMParser().parseFromString(
+      `<html><body>${content.slice(0, 16000)}</body></html>`, 'text/html',
+    ).body.textContent).slice(0, 8000)
+    return bulletin(source, url, title, address, clean(item.querySelector('pubDate')?.textContent), description)
   }).slice(0, 5)
 }
 
