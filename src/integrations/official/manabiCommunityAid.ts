@@ -17,6 +17,24 @@ const isolatedSanVicente = [
 
 export const manabiCommunityAid: readonly ManabiNewsItem[] = [
   {
+    id: 'miraflores-insumos-primeros-auxilios-2026-12-20',
+    category: 'aidGap',
+    origin: 'community',
+    title: 'Miraflores · pedido de insumos de primeros auxilios',
+    summary: 'Un afiche comunitario compartido para revisión solicita insumos para familias de Miraflores afectadas por las lluvias del 18 de diciembre. El marcador ubica el barrio de forma aproximada. El punto de entrega, el horario y la vigencia del pedido están por confirmar. Para entregar medicamentos, consulta primero al MSP o al punto receptor.',
+    canton: 'Manta · Miraflores',
+    province: 'Manabí',
+    latitude: -0.95665,
+    longitude: -80.71925,
+    eventDate: '2026-12-18',
+    publishedAt: '2026-12-20T22:24:00-05:00',
+    relevanceThrough: '2026-12-20',
+    needs: ['Repelentes', 'Paracetamol', 'Alcohol al 70 %', 'Botiquines de primeros auxilios', 'Artículos de primera necesidad'],
+    sources: [
+      { label: 'Gestión de Riesgos · afectación documentada en Miraflores', url: 'https://www.gestionderiesgos.gob.ec/wp-content/uploads/2026/12/SitRep_No_153_Lluvias_29082026_al_18122026_16h00.pdf#page=14' },
+    ],
+  },
+  {
     id: 'el-verdum-tosagua-09-dic',
     category: 'aidGap',
     origin: 'community',

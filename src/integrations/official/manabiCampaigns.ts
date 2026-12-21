@@ -23,6 +23,7 @@ export type Campaign = {
   reportedOn?: string
   publicPhone?: string
   directionsAddress?: string
+  mapIncidentId?: string
   province?: Province['name'] | 'Ecuador'
 }
 
@@ -45,6 +46,25 @@ export const manabiCampaigns: Campaign[] = [
   { category: 'donations', name: 'Club Rotario de Manta', location: 'Calle 15 y avenida 18', details: 'Solicitan ropa, alimentos, sábanas, colchones, kits de limpieza y medicinas para albergues.' },
   { category: 'donations', name: 'Unidad Educativa Israel', details: 'Solicitan clasificar los aportes por edades. Dirección por confirmar.', schedule: '19 de diciembre, 12:00 a 16:00. 20 de diciembre, 08:00 a 14:00.', endsAt: '2026-12-20T14:00:00-05:00' },
 
+  {
+    category: 'coordination', name: 'Jóvenes de Manabí · voluntariado para limpiar viviendas',
+    location: 'Manta, Manabí · punto de encuentro por confirmar',
+    details: 'El afiche solicita voluntarios para retirar lodo y limpiar viviendas afectadas. Pide botas, guantes, palas y escobas. También enumera agua, pañales, medicamentos de primera necesidad, alimentos no perecibles y artículos de higiene y limpieza.',
+    schedule: 'Convocatoria comunitaria. Lugar, horario y disponibilidad de la brigada pendientes de confirmación.',
+  },
+  {
+    category: 'coordination', name: 'Donación de juguetes para niñas y niños de Manta',
+    location: 'Manta, Manabí · entrega por coordinar',
+    details: 'El afiche pide juguetes para niñas y niños afectados por las inundaciones de Manta.',
+    schedule: 'Convocatoria comunitaria. Punto de recepción y horario pendientes de confirmación.',
+  },
+  {
+    category: 'coordination', name: 'Miraflores · pedido de insumos de primeros auxilios',
+    location: 'Barrio Miraflores, Manta · zona beneficiaria',
+    details: 'Un afiche comunitario solicita repelentes, paracetamol, alcohol, botiquines y otros artículos de primera necesidad para familias afectadas por las lluvias del 18 de diciembre.',
+    schedule: 'Vigencia y recepción pendientes de confirmación. Para entregar medicamentos, consulta primero al MSP o al punto receptor.',
+    mapIncidentId: 'miraflores-insumos-primeros-auxilios-2026-12-20',
+  },
   { category: 'coordination', name: 'Colecta de ropa y fondos de San Pedro', location: 'San Pedro', details: 'Solicitan ropa infantil y de adultos, y aportes para preparar comida.' },
   { category: 'coordination', name: 'San Eloy Existe y MGTL Manabí', location: 'San Eloy, Montecristi', details: 'Solicitan agua, no perecibles, ropa limpia, artículos de aseo, pañales, medicinas básicas y alimento para mascotas.' },
   { category: 'coordination', name: 'Todos por Manta', details: 'Solicitan víveres y artículos de aseo.', schedule: 'Recogida y distribución anunciada para el 20 de diciembre.', endsAt: '2026-12-21T00:00:00-05:00' },

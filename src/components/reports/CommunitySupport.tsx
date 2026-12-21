@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { HandHeart, MapPin, Phone, Search } from 'lucide-react'
 import { provinces, searchText } from '@/integrations/ecuador'
 import { campaignCategories, manabiCampaigns, type CampaignCategory } from '@/integrations/official/manabiCampaigns'
@@ -68,6 +68,9 @@ export function CommunitySupport() {
           <p>{campaign.details}</p>
           {campaign.location && <p className="field__hint"><MapPin size={14} aria-hidden="true" /> {campaign.location}</p>}
           {campaign.schedule && <p className="field__hint">{campaign.schedule}</p>}
+          {campaign.mapIncidentId && <Link to={`/mapa?${new URLSearchParams({ provincia: 'Manabí', incidente: campaign.mapIncidentId })}`}>
+            Ver el barrio en el mapa
+          </Link>}
           {campaign.directionsAddress && !expired && <AidDirections name={campaign.name} address={campaign.directionsAddress} />}
           {campaign.reportedOn && <p className="field__hint">Reportado el <time dateTime={campaign.reportedOn}>{reportDate.format(new Date(campaign.reportedOn))}</time></p>}
           {campaign.publicPhone && <div><a className="button button--secondary" href={`tel:${campaign.publicPhone}`}><Phone size={16} aria-hidden="true" /> Llamar al {campaign.publicPhone}</a></div>}

@@ -1,5 +1,6 @@
 # AlertaViva
 
+- **Convocatorias en Manta:** fichas por coordinar para limpieza de viviendas y colecta de juguetes. Solicitud de primeros auxilios de Miraflores ubicada como barrio beneficiario.
 - **Voluntariado:** directorio nacional, publicación y edición de grupos, control de cupos, inscripción y salida. Los grupos de demostración están aislados del directorio público.
 
 - **Filtros y fichas del mapa:** Afectaciones, Vías y Ayuda. En móvil, los grupos abren un panel inferior con iconos por tipo, estado y fecha documentados.

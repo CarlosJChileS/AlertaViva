@@ -888,6 +888,22 @@ test('visitors can find community donation campaigns by supplies and category', 
   await expect(directory.getByRole('heading', { name: 'Octopus Multiservices S.A.S.' })).toHaveCount(0)
 })
 
+test('Manta campaign posters show unconfirmed coordination and map the beneficiary neighborhood', async ({ page }) => {
+  await page.route('**/api/ayuda-manta', route => route.fulfill({ status: 502, json: {} }))
+  await page.goto('/ayuda?apoyo=coordination&zona=Manab%C3%AD#apoyo-comunitario')
+  const support = page.getByRole('region', { name: 'Servicios y apoyo en Ecuador' })
+  await expect(support.getByRole('heading', { name: /Jóvenes de Manabí/ })).toBeVisible()
+  await expect(support.getByRole('heading', { name: /Donación de juguetes/ })).toBeVisible()
+  const miraflores = support.getByRole('heading', { name: /Miraflores · pedido de insumos/ }).locator('..')
+  await expect(miraflores.getByText('Vigencia por confirmar')).toBeVisible()
+  await expect(miraflores.getByRole('link', { name: /Google Maps|Apple Maps/ })).toHaveCount(0)
+  await miraflores.getByRole('link', { name: 'Ver el barrio en el mapa' }).click()
+  await openMapRecord(page, /Miraflores · pedido de insumos de primeros auxilios/)
+  const popup = page.locator('.leaflet-popup, .map-record-sheet[open]')
+  await expect(popup.getByText('Botiquines de primeros auxilios', { exact: true })).toBeVisible()
+  await expect(popup.getByRole('link', { name: /afectación documentada en Miraflores/ })).toBeVisible()
+})
+
 test('Guayaquil shows the Manta fundraiser separately from documented donation centers', async ({ page }) => {
   await page.goto('/ayuda?zona=Guayas#apoyo-comunitario')
   const directory = page.getByRole('region', { name: 'Servicios y apoyo en Ecuador' })
