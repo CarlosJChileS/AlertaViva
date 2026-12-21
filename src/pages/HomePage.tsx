@@ -8,6 +8,7 @@ import {
   type Report,
 } from '@/lib/alertaviva'
 import { WeatherPanel } from '@/integrations/weather/WeatherPanel'
+import { AuthorityBulletins } from '@/integrations/official/AuthorityBulletins'
 import { OfficialAlerts, useOfficialAlerts } from '@/integrations/official/OfficialAlerts'
 import { RainfallStatus } from '@/integrations/official/RainfallStatus'
 import { ReportList } from '@/components/reports/ReportList'
@@ -23,6 +24,7 @@ import { CantonSelector, cantonNoticeCounts, ManabiCantonPanel } from '@/compone
 import { CityAidList, FocusedAidIndex, ManabiAidLayer } from '@/components/reports/ManabiAidPoints'
 import { StatePanel } from '@/components/ui/StatePanel'
 import '@/styles/home.css'
+import { useAyudaManta } from '@/integrations/official/useAyudaManta'
 import { manabiCatalog } from '@/integrations/manabiCatalog'
 import { usePublishedNews } from '@/integrations/news/usePublishedNews'
 import { manabiAidPoints } from '@/integrations/official/manabiAid'
@@ -46,12 +48,13 @@ const helpLinks = [
 
 export function HomePage() {
   const published = usePublishedNews()
+  const { items: communityUpdates } = useAyudaManta()
   const officialAlerts = useOfficialAlerts()
   const [selectedProvince, setSelectedProvince] = useState('')
   const provinceQuery = encodeURIComponent(selectedProvince)
   const { position, locating, locationError, locate, removeLocation } = useDeviceLocation()
   const pendingAid = usePendingAid()
-  const mapItems = useMemo(() => [...manabiCatalog, ...published], [published])
+  const mapItems = useMemo(() => [...manabiCatalog, ...published, ...communityUpdates], [published, communityUpdates])
   const recentUpdates = mapItems
     .filter(item => ['flood', 'overflow', 'road', 'landslide'].includes(item.category) || item.aidReceived?.length)
     .sort((left, right) => Date.parse(right.publishedAt) - Date.parse(left.publishedAt))
@@ -240,7 +243,7 @@ export function HomePage() {
           </div>
           {locationError && <p className="field__hint" role="status">{locationError}</p>}
           {position && <p className="field__hint" role="status">El punto azul indica tu ubicación en esta vista.</p>}
-          <MapTopicFilters label="Qué mostrar en el mapa" value={summaryOnly ? 'all' : mapTopic} showAll={summaryOnly} onChange={setMapTopic} />
+          <MapTopicFilters label="Qué mostrar en el mapa" value={summaryOnly ? 'all' : mapTopic} onChange={setMapTopic} />
           {!city && (mapTopic === 'all' || mapTopic === 'affects') && <div className="home-heat-controls">
             <label>
               <input type="checkbox" checked={showHeat} onChange={(event) => setShowHeat(event.target.checked)}
@@ -357,6 +360,7 @@ export function HomePage() {
           <WeatherPanel />
           <RainfallStatus />
         </div>
+        <AuthorityBulletins />
       </section>
 
       <section className="section" aria-labelledby="home-reports-title">

@@ -111,7 +111,7 @@
 }
 
 .home-map__title a {
-  color: var(--color-water-soft);
+  color: var(--color-link);
   font-size: 0.875rem;
   font-weight: 600;
 }

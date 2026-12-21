@@ -21,6 +21,7 @@ import { LocationPicker } from '@/components/reports/ReportMap'
 import { CommunitySupport } from '@/components/reports/CommunitySupport'
 import { ManabiAidIndex } from '@/components/reports/ManabiAidPoints'
 import { ManabiNewsIndex } from '@/components/reports/ManabiNewsLayer'
+import { useAyudaManta } from '@/integrations/official/useAyudaManta'
 import { manabiCatalog } from '@/integrations/manabiCatalog'
 import { isAidNews } from '@/integrations/news/aidNews'
 import { usePublishedNews } from '@/integrations/news/usePublishedNews'
@@ -29,7 +30,7 @@ import { useDeviceLocation } from '@/integrations/useDeviceLocation'
 import { distanceLabel, rankByDistance, type DistanceOrder } from '@/integrations/aidDistance'
 import './help-panel.css'
 
-const documentedNeeds = manabiCatalog.filter(isAidNews)
+const documentedNeedsBase = manabiCatalog.filter(isAidNews)
 const aidNewsDate = new Intl.DateTimeFormat('es-EC', { dateStyle: 'medium', timeZone: 'America/Guayaquil' })
 const publishedDate = (value: string) => new Date(value.length === 10 ? `${value}T00:00:00-05:00` : value)
 
@@ -64,6 +65,8 @@ function AmountForm({ action, unit, maximum, disabled, onSubmit }: {
 }
 
 export function HelpPage() {
+  const { items: mantaUpdates } = useAyudaManta()
+  const documentedNeeds = [...documentedNeedsBase, ...mantaUpdates.filter(isAidNews)]
   const { hash } = useLocation()
   const [params] = useSearchParams()
   const { position, locating: findingPosition, locationError, locate, removeLocation } = useDeviceLocation()

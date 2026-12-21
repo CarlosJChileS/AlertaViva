@@ -7,6 +7,16 @@
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
     <meta name="theme-color" content="#102c37" />
+    <script>
+      (() => {
+        let theme;
+        try { theme = localStorage.getItem('alertaviva-theme'); } catch {}
+        if (theme !== 'light' && theme !== 'dark') {
+          theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script>
     <meta
       name="description"
       content="AlertaViva · Alertas y ayuda comunitaria en Ecuador. Consulta el mapa, las vías, los refugios y las formas de ayudar."

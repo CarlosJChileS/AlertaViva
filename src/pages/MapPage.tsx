@@ -33,12 +33,15 @@ import { FocusedAidIndex, ManabiAidIndex, ManabiAidLayer } from '@/components/re
 import { ManabiCategoryLegend, ManabiNewsIndex, ManabiNewsLayer, newsCategoryLabels } from '@/components/reports/ManabiNewsLayer'
 import { categoryLabel } from '@/components/ui/CategoryLabel'
 import { reportStatusLabels } from '@/components/ui/ReportStatus'
+import { AuthorityBulletins } from '@/integrations/official/AuthorityBulletins'
 import { OfficialAlerts, OfficialAlertAreas, useOfficialAlerts } from '@/integrations/official/OfficialAlerts'
 import { FloodZonesLayer, type ZoneStatus } from '@/integrations/official/FloodZonesLayer'
 import { floodZonesUrl } from '@/integrations/official/risk'
 import { RainfallLayer, RainfallSummary, useRegionalRainfall } from '@/integrations/official/RainfallStatus'
 import type { ManabiNewsCategory } from '@/integrations/news/manabi'
 import { manabiContext, manabiPress } from '@/integrations/manabiCatalog'
+import { useAyudaManta } from '@/integrations/official/useAyudaManta'
+import { formatSourceTime } from '@/integrations/usePublicSnapshot'
 import { mantaSectorAid } from '@/integrations/official/mantaSectorAid'
 import { usePublishedNews } from '@/integrations/news/usePublishedNews'
 import { aidSupplyLabels, findAidConnections } from '@/integrations/official/aidConnections'
@@ -66,6 +69,8 @@ function MapZoomObserver({ onZoom }: { onZoom: (zoom: number) => void }) {
 
 export function MapPage() {
   const published = usePublishedNews()
+  const mantaUpdates = useAyudaManta()
+  const communityContext = useMemo(() => [...manabiContext, ...mantaUpdates.items], [mantaUpdates.items])
   const officialAlerts = useOfficialAlerts()
   const [showAlertAreas, setShowAlertAreas] = useState(false)
   const { position, locating, locationError, locate, removeLocation } = useDeviceLocation()
@@ -165,15 +170,15 @@ export function MapPage() {
   )
   const news = useMemo(() => [...manabiPress, ...published], [published])
   const cantonArea = canton ? manabiCantonArea(canton) : undefined
-  const cantonItems = useMemo(() => [...news, ...manabiContext, ...pendingAid], [news, pendingAid])
+  const cantonItems = useMemo(() => [...news, ...communityContext, ...pendingAid], [news, communityContext, pendingAid])
   const cantonCounts = useMemo(() => cantonNoticeCounts(cantonItems), [cantonItems])
   const filteredNews = news.filter(item => !manabiCategory || item.category === manabiCategory)
-  const sectorItems = mantaSectorAid.filter(item =>
+  const sectorItems = [...mantaSectorAid, ...mantaUpdates.items].filter(item =>
     (sectorStatus === 'falta' ? Boolean(item.needs?.length) : sectorStatus === 'llego' ? Boolean(item.aidReceived?.length) : true) &&
     matchesSearch(`${item.title} ${item.canton} ${item.needs?.join(' ')}`))
   const scopedItems = mantaSectorsOnly ? sectorItems : [
     ...(roadsOnly ? news : showManabi ? filteredNews : []),
-    ...(showMonitoring ? manabiContext : []),
+    ...(showMonitoring ? communityContext : []),
     ...(showRequests ? pendingAid : []),
   ].filter(item => (!roadsOnly || item.category === 'road' || item.category === 'bridge') &&
     (item.id === params.get('incidente') ||
@@ -421,6 +426,14 @@ export function MapPage() {
               </p>}
             </section>}
             {!specialView && <MapTopicFilters label="Filtrar avisos de esta zona" value={activeTopic} onChange={topic => {
+              if (topic === 'all') {
+                chooseView('all')
+                setMapSearch('')
+                setCategory('')
+                setStatus('')
+                setManabiCategory('')
+                return
+              }
               if (isAidTopic(topic)) {
                 setShowAid(true)
                 setShowRequests(true)
@@ -445,7 +458,12 @@ export function MapPage() {
                 <summary>Advertencias del INAMHI{officialAlerts.alerts.length ? ` (${officialAlerts.alerts.length})` : ''}</summary>
                 <OfficialAlerts data={officialAlerts} />
               </details>
+              <details className="map-layer-options">
+                <summary>Comunicados del MSP y otras autoridades</summary>
+                <AuthorityBulletins />
+              </details>
             </div>}
+            {specialView && <button type="button" className="button button--secondary" onClick={() => chooseView('all')}>Ver todo</button>}
             <ReportMap reports={mapReports}>
               <MapZoomObserver onZoom={setMapZoom} />
               {!specialView && showAlertAreas && <OfficialAlertAreas alerts={officialAlerts.alerts} now={officialAlerts.now} />}
@@ -550,7 +568,11 @@ export function MapPage() {
         </aside> : mantaSectorsOnly ? <aside className="map-panel__tools" aria-label="Sectores de Manta">
           <p>Ubicaciones aproximadas de avisos comunitarios del 20 de diciembre. Confirma qué sigue haciendo falta antes de entregar.</p>
           <a href="https://ayuda-manta.vercel.app/" target="_blank" rel="noreferrer">Ver publicaciones nuevas en Ayuda Manta</a>
-          <p className="field__hint">Esta capa recoge un corte revisado. Ayuda Manta publica sus avisos directamente en su sitio.</p>
+          {mantaUpdates.snapshot ? <p className="field__hint">
+            {mantaUpdates.status === 'error' || mantaUpdates.status === 'offline' ? 'Última copia guardada' : 'Última consulta a Ayuda Manta'} · {formatSourceTime(mantaUpdates.snapshot.data.checkedAt)}. Incluye avisos de las 48 horas anteriores a esa consulta y el corte revisado.
+            {mantaUpdates.snapshot.data.limited && ' La cantidad de avisos supera el límite de esta consulta.'}
+          </p> : <p className="field__hint">{mantaUpdates.status === 'loading'
+            ? 'Consultando Ayuda Manta…' : 'Ayuda Manta no está disponible en este momento. Se muestra el corte revisado.'}</p>}
           <ManabiNewsIndex items={sectorItems} heading="Ver avisos por sector" />
         </aside> : roadsOnly ? <aside className="map-panel__tools" aria-label="Fuentes viales">
           <p className="field__hint">Consulta la fecha del aviso y confirma el paso vigente antes de viajar.</p>
@@ -647,7 +669,7 @@ export function MapPage() {
       {!specialView && !nationalOverview && !overviewTitle && showMonitoring && (
         <div className="stack">
           <p className="field__hint">Consulta el corte de cada ficha. La cobertura de ayuda y el nivel actual de los ríos requieren confirmación.</p>
-          <ManabiNewsIndex items={manabiContext} heading="Consultar seguimiento y solicitudes de ayuda" />
+          <ManabiNewsIndex items={communityContext} heading="Consultar seguimiento y solicitudes de ayuda" />
           <Link to="/ayuda">Publicar una necesidad de ayuda</Link>
         </div>
       )}

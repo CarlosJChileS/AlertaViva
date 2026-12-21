@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { latLng } from 'leaflet'
 import { ArrowDown, CalendarDays, Crosshair, Droplets, ExternalLink, Filter, MapPin, Newspaper, Search, X } from 'lucide-react'
 import type { ManabiNewsCategory, ManabiNewsItem } from '@/integrations/news/manabi'
+import { AuthorityBulletins } from '@/integrations/official/AuthorityBulletins'
 import { manabiCatalog } from '@/integrations/manabiCatalog'
 import { SourceMedia } from '@/components/media/SourceMedia'
 import { AidSituation } from '@/components/reports/AidSituation'
@@ -173,6 +174,10 @@ export function NewsPage() {
           <a className="button button--secondary" href="https://www.gestionderiesgos.gob.ec/sitrep-eventos-de-lluvias-por-alerta-roja/" target="_blank" rel="noreferrer"><ExternalLink aria-hidden="true" size={16} /> Informes de Gestión de Riesgos</a>
         </div>
       </section>
+      <details className="map-layer-options">
+        <summary>Comunicados del MSP y otras autoridades</summary>
+        <AuthorityBulletins />
+      </details>
       <section className="panel news-location" aria-labelledby="news-location-title">
         <h2 className="panel__title" id="news-location-title"><Crosshair size={20} aria-hidden="true" /> Noticias cerca de ti</h2>
         {!position && <p className="field__hint">Usa tu ubicación para ver primero las noticias más cercanas.</p>}

@@ -3,6 +3,9 @@
   --color-water-deep: #102c37;
   --color-water-soft: #11514f;
   --color-sand: #f3f7f7;
+  --color-page: var(--color-sand);
+  --color-heading: var(--color-water-deep);
+  --color-link: var(--color-water-soft);
   --color-sand-dark: #e1eaea;
   --color-ink: #132f3a;
   --color-ink-muted: #48626a;
@@ -43,6 +46,25 @@
   color-scheme: light;
 }
 
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-page: #101b22;
+  --color-sand-dark: #23353e;
+  --color-surface: #182831;
+  --color-border: #3e5660;
+  --color-heading: #eaf7f9;
+  --color-link: #a1ded6;
+  --color-ink: #e6f2f4;
+  --color-ink-muted: #b3c8d0;
+  --color-water: #126762;
+  --color-water-deep: #0b171d;
+  --color-water-soft: #104a49;
+  --color-alert-soft: #4a341b;
+  --color-critical-soft: #442523;
+  --color-success-soft: #15392e;
+  --focus-ring: 0 0 0 3px #68c8bf;
+}
+
 *,
 *::before,
 *::after {
@@ -62,7 +84,7 @@ body {
   font-size: 1rem;
   line-height: 1.5;
   color: var(--color-ink);
-  background: var(--color-sand);
+  background: var(--color-page);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }

@@ -1,0 +1,60 @@
+.theme-control { position: relative; flex: none; }
+.theme-control summary {
+  display: grid;
+  place-items: center;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  border: 1px solid #ffffff50;
+  border-radius: .55rem;
+  list-style: none;
+  cursor: pointer;
+}
+.theme-control summary::-webkit-details-marker { display: none; }
+.theme-control > div {
+  position: absolute;
+  inset: calc(100% + .4rem) 0 auto auto;
+  display: grid;
+  min-inline-size: 8.5rem;
+  padding: .25rem;
+  border: 1px solid var(--color-border);
+  border-radius: .6rem;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  box-shadow: 0 .45rem 1.3rem #0004;
+}
+.theme-control button { display: flex; gap: .5rem; align-items: center; min-block-size: 2.75rem; border: 0; border-radius: .4rem; background: transparent; padding: .45rem .55rem; text-align: start; }
+.theme-control button[aria-pressed='true'] { color: var(--color-link); background: var(--color-sand-dark); font-weight: 700; }
+
+:root[data-theme='dark'] .app-bottom-nav,
+:root[data-theme='dark'] .field__hint,
+:root[data-theme='dark'] .news-group small { color: var(--color-ink-muted); }
+:root[data-theme='dark'] .app-bottom-nav,
+:root[data-theme='dark'] .state-panel,
+:root[data-theme='dark'] .input,
+:root[data-theme='dark'] .select,
+:root[data-theme='dark'] .leaflet-popup-content-wrapper,
+:root[data-theme='dark'] .leaflet-popup-tip { background: var(--color-surface); color: var(--color-ink); }
+:root[data-theme='dark'] .official-alert-card,
+:root[data-theme='dark'] .province-overview__areas .button[data-priority='true'] { background: var(--color-alert-soft); color: #ffe4b3; }
+:root[data-theme='dark'] .button--secondary:hover,
+:root[data-theme='dark'] .home-quick-links > a:hover { background: var(--color-sand-dark); }
+:root[data-theme='dark'] .official-alert-card__area,
+:root[data-theme='dark'] .badge--medium { color: #ffd596; }
+:root[data-theme='dark'] .badge--low { background: #1d364b; color: #cde5fb; }
+:root[data-theme='dark'] .badge--critical { color: #ffb8b3; }
+:root[data-theme='dark'] .aid-situation__needs { background: var(--color-alert-soft); color: #ffe1b6; }
+:root[data-theme='dark'] .aid-situation__received { background: var(--color-success-soft); color: #b7efd8; }
+:root[data-theme='dark'] .news-details .news-source-tag,
+:root[data-theme='dark'] .weather-board__chance { color: var(--color-link); }
+:root[data-theme='dark'] .leaflet-popup a { color: var(--color-link); }
+:root[data-theme='dark'] .map-topic-filters [aria-pressed='false'] svg { color: var(--color-link); }
+.authority-bulletin { padding: .45rem 0; border-block-end: 1px solid var(--color-border); }
+.authority-bulletin p { margin: 0 0 .2rem; }
+
+@media (max-width: 520px) {
+  .header-actions .header-news-link { display: none; }
+  .app-header .app-brand__tag { display: none; }
+}
+@media (max-width: 360px) {
+  .header-actions .app-header__status { font-size: 0; gap: 0; }
+}

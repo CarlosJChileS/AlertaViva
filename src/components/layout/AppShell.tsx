@@ -10,6 +10,7 @@ import {
   UserRound,
 } from 'lucide-react'
 import { StatePanel } from '@/components/ui/StatePanel'
+import { ThemeControl } from './ThemeControl'
 import { InstallButton } from './InstallButton'
 import '@/styles/news.css'
 
@@ -70,6 +71,7 @@ export function AppShell({ online, canModerate, demoSession }: AppShellProps) {
         </NavLink>
         <div className="header-actions">
           <InstallButton compact />
+          <ThemeControl />
           <NavLink className="header-news-link" to="/noticias">
             <Newspaper size={16} aria-hidden="true" />
             Noticias

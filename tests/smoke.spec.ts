@@ -22,6 +22,59 @@ async function openMapRecord(page: Page, title: RegExp) {
   throw new Error(`No se encontró la ficha ${title}`)
 }
 
+test('theme defaults to the system and remembers a manual selection', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await page.goto('/')
+  const root = page.locator('html')
+  await expect(root).toHaveAttribute('data-theme', 'dark')
+  const menu = page.getByLabel('Tema de la aplicación')
+  await menu.click()
+  await page.getByRole('button', { name: 'Claro' }).click()
+  await expect(root).toHaveAttribute('data-theme', 'light')
+  await page.reload()
+  await expect(root).toHaveAttribute('data-theme', 'light')
+  await menu.click()
+  await page.getByRole('button', { name: 'Sistema' }).click()
+  await expect(root).toHaveAttribute('data-theme', 'dark')
+  await page.emulateMedia({ colorScheme: 'light' })
+  await expect(root).toHaveAttribute('data-theme', 'light')
+})
+
+test('Ayuda Manta refreshes without a reload and keeps its reports attributed', async ({ page }) => {
+  await page.clock.install()
+  let reads = 0
+  await page.route('**/api/ayuda-manta', route => route.fulfill({ json: {
+    checkedAt: Date.now(), limited: false, sectors: Array.from({ length: ++reads }, (_, index) => ({
+      id: String(index), latitude: -0.98 + index * .01, longitude: -80.70, reportedAt: new Date().toISOString(), needs: ['Agua'], received: [],
+    })),
+  } }))
+  await page.goto('/mapa?capa=sectores-manta')
+  await expect(page.getByText('12 sectores en esta vista.')).toBeVisible()
+  await expect(page.getByText(/Última consulta a Ayuda Manta/)).toBeVisible()
+  await page.clock.fastForward(60 * 60_000)
+  await expect(page.getByText('13 sectores en esta vista.')).toBeVisible()
+  await page.getByRole('button', { name: 'Ver todo', exact: true }).click()
+  await expect(page).not.toHaveURL(/capa=sectores-manta/)
+  await expect(page.getByRole('button', { name: 'Afectaciones', exact: true })).toBeVisible()
+})
+
+test('authority bulletins link to the institution and report partial availability', async ({ page }) => {
+  await page.route('**/api/authority-bulletins', route => route.fulfill({ json: {
+    checkedAt: Date.now(), unavailable: ['INOCAR'],
+    items: [
+      { source: 'MSP', title: 'Brigadas de atención sanitaria', url: 'https://www.salud.gob.ec/brigadas/', publishedAt: '2026-12-20T13:00:00Z' },
+      { source: 'ARCSA', title: 'Alerta de productos', url: 'https://www.controlsanitario.gob.ec/notialertas/', publishedAt: null },
+    ],
+  } }))
+  await page.goto('/mapa')
+  await page.getByText('Comunicados del MSP y otras autoridades', { exact: true }).click()
+  const section = page.getByRole('region', { name: 'Boletines de autoridades' })
+  await section.getByRole('combobox', { name: 'Autoridad' }).selectOption('MSP')
+  await expect(section.getByRole('link', { name: 'Brigadas de atención sanitaria' })).toHaveAttribute('href', 'https://www.salud.gob.ec/brigadas/')
+  await expect(section.getByText('Sin respuesta en la última consulta: INOCAR.')).toBeVisible()
+  await expect(section.getByRole('link', { name: 'Alerta de productos' })).toHaveCount(0)
+})
+
 test('official reports can be searched by province and retain a source link', async ({ page }) => {
   await page.route('**/api/risk-reports', route => route.fulfill({ status: 502, json: {} }))
   await page.goto('/noticias')
@@ -49,6 +102,7 @@ test('the official report directory refreshes automatically after one hour', asy
 })
 
 test('Manta sector map marks community needs and reported deliveries separately', async ({ page }) => {
+  await page.route('**/api/ayuda-manta', route => route.fulfill({ status: 502, json: {} }))
   await page.goto('/ayuda')
   await page.getByRole('link', { name: 'Mapa de ayuda por sector en Manta' }).click()
   await expect(page.getByText('11 sectores en esta vista.')).toBeVisible()
@@ -262,7 +316,7 @@ test('home map shows news and help points without community reports', async ({ p
   await expect(section.locator('.news-marker__topics .lucide-droplet').first()).toBeVisible()
   await expect(section.locator('.aid-map-marker, .news-marker--group[title*="Refugios"]').first()).toBeVisible()
   await expect(section.getByRole('link', { name: 'Ver fichas sin acercar' })).toHaveAttribute('href', '#home-city-points')
-  await section.getByRole('button', { name: 'Todos los puntos' }).click()
+  await section.getByRole('button', { name: 'Ver todo' }).click()
   await expect(section.locator('.news-marker').first()).toBeVisible()
   await expect(section.locator('.news-marker--group').first()).toBeVisible()
   await expect(section.locator('.aid-map-marker, .news-marker--group[title*="Refugios"]').first()).toBeVisible()
@@ -337,7 +391,7 @@ test('home map lets visitors see city details without zoom and filter types', as
   await topics.getByRole('button', { name: 'Acopios', exact: true }).click()
   await expect(section.locator('.aid-map-marker--donation, .news-marker--group[title*="Acopios"]').first()).toBeAttached()
   await expect(section.getByTitle(/Punto de ayuda:.*Centro Geriátrico/)).toHaveCount(0)
-  await topics.getByRole('button', { name: 'Todos los puntos', exact: true }).click()
+  await topics.getByRole('button', { name: 'Ver todo', exact: true }).click()
   await city.selectOption('manabi/chone')
   await expect(section.getByRole('heading', { name: 'Puntos de Chone' })).toBeVisible()
   await expect(section.getByTitle(/Punto de ayuda:.*Stella Maris/)).toHaveCount(0)

@@ -35,11 +35,10 @@ export function matchesMapTopic(topic: MapTopic, item: {
   }
 }
 
-export function MapTopicFilters({ value, onChange, label, showAll = false }: {
+export function MapTopicFilters({ value, onChange, label }: {
   value: MapTopic
   onChange: (topic: MapTopic) => void
   label: string
-  showAll?: boolean
 }) {
   const aid = isAidTopic(value)
   return <div className="map-topic-filters" role="group" aria-label={label}>
@@ -58,8 +57,8 @@ export function MapTopicFilters({ value, onChange, label, showAll = false }: {
         <Icon size={16} aria-hidden="true" />{name}
       </button>)}
     </div>}
-    {(showAll || value !== 'all') && <button type="button" className="button button--secondary map-topic-filters__reset" onClick={() => onChange('all')}>
-      <Layers3 size={15} aria-hidden="true" /> Todos los puntos
-    </button>}
+    <button type="button" className="button button--secondary map-topic-filters__reset" onClick={() => onChange('all')}>
+      <Layers3 size={15} aria-hidden="true" /> Ver todo
+    </button>
   </div>
 }

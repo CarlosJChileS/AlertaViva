@@ -9,7 +9,7 @@ const ministryFeeds = new Map([
   ['mdh', 'https://www.desarrollohumano.gob.ec/feed/'],
 ])
 
-async function readFeed(url) {
+export async function readFeed(url) {
   const response = await fetch(url, { redirect: 'error', signal: AbortSignal.timeout(4500) })
   if (!response.ok || !response.body) throw new Error('Feed unavailable')
   const reader = response.body.getReader()
