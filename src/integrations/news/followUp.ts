@@ -49,11 +49,10 @@ const followUps: Readonly<Partial<Record<string, FollowUp>>> = {
     source: { label: 'Prefectura de Manabí · atención en El Tambo', url: 'https://www.manabi.gob.ec/index.php/tosagua-recibe-kits-de-ayuda-humanitaria-y-atencion-medica-ante-la-emergencia-por-las-lluvias/' },
   },
   'san-vicente-alcatraz-bridge-damage-2026-12-05': {
-    status: 'partial',
-    date: '2026-12-18',
-    action: 'El MIT confirmó que se restableció la circulación a la altura de Alcatraz. Continuaban los trabajos de recuperación y protección.',
-    pending: 'Confirmar el fin de las obras y el estado vigente de la E15. El cierre reportado el 19 de diciembre en Briceño corresponde a otro punto del corredor.',
-    source: { label: roadSources.mitAlcatraz.name, url: roadSources.mitAlcatraz.url },
+    status: 'partial', date: '2026-12-30',
+    action: 'El ECU 911 informó paso parcial en el tramo San Vicente–Briceño, a la altura del puente Alcatraz.',
+    pending: 'Confirmar la habilitación sin restricciones.',
+    source: { label: roadSources.ecu911Dec30.name, url: roadSources.ecu911Dec30.url },
   },
   'azuay-e59-giron-km41-2026-12-17': {
     status: 'partial', date: '2026-12-17',

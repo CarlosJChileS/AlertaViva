@@ -23,6 +23,14 @@ export const roadSources = {
     name: 'MIT · Boletín 918, 18 dic.',
     url: 'https://www.mit.gob.ec/gobierno-nacional-despliega-acciones-en-territorio-ante-las-emergencias-por-las-lluvias/',
   },
+  ecu911Dec30: {
+    name: 'ECU 911 Zonal 4 · 30 dic.',
+    url: 'https://x.com/ECU911PVO/status/2138245231585759365',
+  },
+  ecu911Dec29Coast: {
+    name: 'ECU 911 Zonal 5 y 8 · 29 dic., 06:00',
+    url: 'https://x.com/ecu911sambo/status/2137867986853605863',
+  },
   roadMonitor: {
     name: 'EcuadorAPI · reporte del 20 dic., 00:21',
     url: 'https://www.ecuadorapi.com/estado-vias',
@@ -55,15 +63,22 @@ export const nationalRoads: readonly RoadNotice[] = [
   ['Esmeraldas', 'Esmeraldas – Camarones – El Edén – Colope', 'closed', 'Deslizamiento e inundación tras el desborde de un río.', 'vistazo'],
   ['Los Ríos', 'Babahoyo – Jujan (E25)', 'partial', 'Restricción en el km 55.', 'hora'],
   ['Manabí', 'Canoa – San Vicente', 'closed', 'Deslizamiento en el redondel de Briceño.', 'metro', undefined, 'canoa-san-vicente-briceno-cierre-2026-12-19'],
-  ['Manabí', 'E15 · Puente Alcatraz', 'reopened', 'El MIT confirmó la circulación en el punto el 18 de diciembre. Continuaban los trabajos de recuperación. El cierre posterior en Briceño corresponde a otro punto del corredor.', 'mitAlcatraz', undefined, 'san-vicente-alcatraz-bridge-damage-2026-12-05'],
-  ['Manabí', 'Machalilla – Ayampe – límite con Santa Elena', 'closed', 'Socavón en el corredor.', 'metro'],
+  ['Manabí', 'E15 · Puente Alcatraz', 'partial', 'El ECU 911 informó paso parcial entre San Vicente y Briceño, a la altura del puente Alcatraz.', 'ecu911Dec30', undefined, 'san-vicente-alcatraz-bridge-damage-2026-12-05'],
+  ['Manabí', 'Ayampe · La Rinconada', 'partial', 'Circulación controlada para vehículos livianos.', 'ecu911Dec30'],
+  ['Manabí', 'Puerto Cayo – Manta', 'partial', 'Paso parcial por deslizamiento.', 'ecu911Dec30'],
+  ['Manabí', 'San José de Chamanga – Pedernales', 'partial', 'Paso parcial por socavón.', 'ecu911Dec30'],
+  ['Manabí', 'Tosagua – Bahía', 'partial', 'Paso parcial por socavón.', 'ecu911Dec30'],
+  ['Manabí', 'Rocafuerte – Tosagua', 'partial', 'Paso parcial por socavón.', 'ecu911Dec30'],
+  ['Manabí', 'Canuto – Calceta', 'partial', 'Paso parcial por socavón.', 'ecu911Dec30'],
+  ['Manabí', 'Santa Ana – Olmedo', 'partial', 'Paso parcial por socavón.', 'ecu911Dec30'],
   ['Manabí', 'San Vicente – Chone', 'partial', 'El monitor vial registró paso parcial en el corredor el 20 de diciembre. El corte anterior ubicaba un cierre en Barquero. Falta confirmar el paso y la reparación en ese punto exacto.', 'roadMonitor', undefined, 'san-vicente-chone-barquero-2026-12-19'],
   ['Manabí', 'T de Buenos Aires – Manta', 'closed', 'Deslizamiento cerca del puente El Duende.', 'metro'],
   ['Morona Santiago', 'Y de Patuca – Tiwintza', 'partial', 'El listado general señala paso parcial y especifica un cierre en Yuquianza por pérdida de calzada.', 'metro'],
   ['Pastaza', 'Baños – Puyo', 'partial', 'Restricción en el tramo Río Negro – Mera.', 'vistazo'],
   ['Pichincha', 'Rumisitana – Las Antenas', 'closed', 'Deslizamiento en Nanegalito.', 'hora'],
+  ['Santa Elena', 'Ruta del Spondylus', 'partial', 'El parte del 29 de diciembre informó paso parcial en la ruta. El aviso del 23 ubicaba un cierre en Colonche. El nuevo parte no precisa el estado de ese punto ni el de la vía Guayaquil–Salinas.', 'ecu911Dec29Coast'],
   ['Santa Elena', 'E15 · Montañita', 'closed', 'La creciente del río Chicharrón afectó el paso.', 'mit', undefined, 'montanita-e15-cierre-2026-12-18'],
-  ['Santo Domingo de los Tsáchilas', 'Alóag – Santo Domingo', 'partial', 'El corredor tiene restricciones y un cierre en el km 83, entre Unión del Toachi y Santo Domingo.', 'metro', 'Santo Domingo – Las Mercedes – Los Bancos'],
+  ['Santo Domingo de los Tsáchilas', 'Alóag – Santo Domingo · km 83', 'partial', 'El corte reportó paso de transporte pesado hasta las 12:00 y de livianos y buses interprovinciales hasta las 18:00.', 'ecu911Dec30'],
 ]
 
 const ecuavisa = 'https://www.ecuavisa.com/ecuador/lluvias-en-manta-desbordan-dos-rios-y-abren-un-socavon-en-barbasquillo-20261218-0020.html'
