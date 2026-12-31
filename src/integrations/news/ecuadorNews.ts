@@ -5,6 +5,18 @@ const nationalReport = 'https://www.gestionderiesgos.gob.ec/wp-content/uploads/2
 
 export const ecuadorNews: readonly ManabiNewsItem[] = [
   {
+    id: 'santa-ana-rio-grande-inundacion-2026-12-29',
+    title: 'Santa Ana · inundaciones tras el desbordamiento del río Grande',
+    summary: 'El desbordamiento del río Grande y de quebradas inundó calles, viviendas y comercios del centro de Santa Ana, según el reporte del 29 de diciembre. El marcador sitúa la cabecera cantonal. El alcance y el estado actual están por confirmar.',
+    category: 'overflow', canton: 'Santa Ana', province: 'Manabí',
+    latitude: -1.20784, longitude: -80.37059,
+    eventDate: '2026-12-29', publishedAt: '2026-12-29T12:44:00-05:00', relevanceThrough: '2026-12-29',
+    sources: [
+      { label: 'Primicias · reporte del desbordamiento', url: 'https://www.primicias.ec/sociedad/santa-ana-manabi-inundacion-lluvias-fenomeno-nino-ecuador-inamhi-140487/' },
+      { label: 'Referencia de la cabecera cantonal', url: 'https://www.geodatos.net/coordenadas/ecuador/santa-ana-manabi' },
+    ],
+  },
+  {
     id: 'azuay-e59-giron-km41-2026-12-17',
     title: 'E59 · paso controlado tras trabajos en Girón',
     summary: 'El MIT informó que recuperó la mesa vial en el km 41 de la E59 Cuenca–Girón–Pasaje. El marcador sitúa El Pongo como referencia del sector señalado por Gestión de Riesgos.',
