@@ -39,6 +39,7 @@
 - **Boletines:** consulta horaria de MSP, ARCSA, SNGR, ECU 911, MIT, Desarrollo Humano, CNEL EP e INOCAR. El mapa muestra los boletines con área identificable y distingue vigencia publicada, avisos programados y publicaciones sin plazo.
 - **Tema:** Sistema, Claro y Oscuro con preferencia local en la web y PWA.
 - **Fuentes oficiales:** el directorio en `/fuentes-oficiales` reúne portales nacionales y municipales. El escáner RSS incorpora ECU 911, MIT, Salud, Desarrollo Humano, CNEL, INAMHI y los municipios de Manta y Guayaquil.
+- **Noticias automáticas:** la lista principal incluye comunicados oficiales fechados del canal horario y deduplica sus enlaces con el catálogo editorial.
 - **Lectura de noticias:** las publicaciones filtradas se muestran en bloques de 12. Los balances provinciales enlazan a su fuente y al mapa de la provincia.
 - **Seguimiento de incidentes:** Noticias y el mapa muestran estado, fecha y fuente cuando existe documentación del desenlace. Los casos sin una actualización registrada quedan pendientes de confirmación.
 - **Actualizaciones de incidentes:** el escáner RSS identifica candidatos sobre recuperación. Gestión puede publicar seguimientos con fecha, fuente, acciones y pendientes. La app consulta los seguimientos cada hora.

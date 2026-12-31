@@ -3,7 +3,8 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { latLng } from 'leaflet'
 import { ArrowDown, CalendarDays, Crosshair, Droplets, ExternalLink, Filter, MapPin, Newspaper, Search, X } from 'lucide-react'
 import type { ManabiNewsCategory, ManabiNewsItem } from '@/integrations/news/manabi'
-import { AuthorityBulletins } from '@/integrations/official/AuthorityBulletins'
+import { useOfficialOperations } from '@/components/reports/OfficialOperationsLinks'
+import { AuthorityBulletinList, useAuthorityBulletins } from '@/integrations/official/AuthorityBulletins'
 import { manabiCatalog } from '@/integrations/manabiCatalog'
 import { SourceMedia } from '@/components/media/SourceMedia'
 import { AidSituation } from '@/components/reports/AidSituation'
@@ -17,7 +18,7 @@ import { NewsFollowUp } from '@/components/reports/NewsFollowUp'
 import { followUpLabels } from '@/integrations/news/followUp'
 import { useNewsFollowUps } from '@/integrations/news/FollowUpProvider'
 
-type NewsEntry = ManabiNewsItem | ProvincialBrief
+type NewsEntry = (ManabiNewsItem | ProvincialBrief) & { bulletinAreas?: readonly string[]; nationwide?: boolean; roadReport?: boolean }
 type NewsResult = { item: NewsEntry; distance?: number }
 const newsBatchSize = 12
 const distanceFormat = new Intl.NumberFormat('es-EC', { maximumFractionDigits: 1 })
@@ -65,7 +66,7 @@ function NewsCard({ item, today, distance }: { item: NewsEntry; today: string; d
     <article className="panel news-feed-card" aria-labelledby={`noticia-${item.id}`}>
       <p className="news-feed-meta" data-category={category}><Droplets size={16} aria-hidden="true" />{categoryLabels[category]} · {originLabel}{item.reviewed && ' · Verificada por AlertaViva'}</p>
       <h2 className="panel__title" id={`noticia-${item.id}`} tabIndex={-1}>{title}</h2>
-      <p className="field__hint news-feed-place"><MapPin size={14} aria-hidden="true" />{canton}{item.province && ` · ${item.province}`} · Publicado el <time dateTime={publishedAt}>{localDate.format(dateTime(publishedAt))}</time></p>
+      <p className="field__hint news-feed-place"><MapPin size={14} aria-hidden="true" />{canton}{item.province && item.province !== canton && ` · ${item.province}`} · Publicado el <time dateTime={publishedAt}>{localDate.format(dateTime(publishedAt))}</time></p>
       {distance !== undefined && <p className="news-feed-distance">{distance < 0.1 ? 'A menos de 100 m' : `A ${distanceFormat.format(distance)} km en línea recta`}</p>}
       <p className="panel__body">{summary}</p>
       <NewsFollowUp id={item.id} />
@@ -75,6 +76,10 @@ function NewsCard({ item, today, distance }: { item: NewsEntry; today: string; d
       <div className="button-row">
         {'latitude' in item ? <Link className="button button--secondary" to={`/mapa?incidente=${encodeURIComponent(item.id)}`}
           aria-label={`Ver en el mapa: ${title}`}>Ver en el mapa</Link>
+          : item.roadReport ? <Link className="button button--secondary" to="/mapa?capa=vias&provincia=ecuador">Ver mapa vial</Link>
+          : item.bulletinAreas && item.bulletinAreas.length > 1 ? item.bulletinAreas.map(area =>
+            <Link key={area} to={`/mapa?provincia=${encodeURIComponent(area)}`}>Mapa de {area}</Link>)
+          : item.province === 'Ecuador' || !item.province ? null
           : <Link className="button button--secondary" to={`/mapa?provincia=${encodeURIComponent(item.province)}`}>Ver mapa de {item.province}</Link>}
         {item.needs?.length || item.aidReceived?.length ? (
           <Link className="button button--secondary" to={`/mapa?red=${encodeURIComponent(item.id)}`}>
@@ -119,9 +124,45 @@ export function NewsPage() {
   const [params, setParams] = useSearchParams()
   const aidOnly = params.get('tema') === 'ayuda'
   const published = usePublishedNews()
-  const items = useMemo(() => [...manabiCatalog, ...published, ...provincialBriefs].sort(
-    (left, right) => dateTime(right.publishedAt).getTime() - dateTime(left.publishedAt).getTime(),
-  ), [published])
+  const authorityFeed = useAuthorityBulletins()
+  const roadReport = useOfficialOperations().snapshot?.data.roads
+  const items = useMemo(() => {
+    const editorial: NewsEntry[] = [...manabiCatalog, ...published, ...provincialBriefs]
+    const urls = new Set(editorial.flatMap(item => item.sources.map(source => source.url.replace(/\/$/, ''))))
+    const bulletins: NewsEntry[] = (authorityFeed.snapshot?.data.items ?? []).flatMap(item => {
+      const publishedAt = item.publishedAt
+      if (!publishedAt || !Number.isFinite(Date.parse(publishedAt)) || urls.has(item.url.replace(/\/$/, ''))) return []
+      const bulletinAreas = item.provinces ?? []
+      return [{
+        id: `comunicado-${item.url}`,
+        title: item.title,
+        summary: `Comunicado de ${item.source}.`,
+        category: item.source === 'INOCAR' ? 'coast' : 'other',
+        canton: bulletinAreas.join(', ') || (item.nationwide ? 'Ecuador' : 'Cobertura sin especificar'),
+        province: bulletinAreas.length === 1 ? bulletinAreas[0] : 'Ecuador',
+        bulletinAreas,
+        nationwide: item.nationwide,
+        origin: 'official',
+        eventDate: '',
+        publishedAt,
+        sources: [{ label: `Leer el comunicado de ${item.source}`, url: item.url }],
+      }]
+    })
+    const roadDate = roadReport?.title.match(/(\d{2})\/(\d{2})\/(\d{4})$/)
+    if (roadReport && roadDate) {
+      const [, day, month, year] = roadDate
+      bulletins.push({
+        id: `parte-vial-${year}-${month}-${day}`,
+        title: roadReport.title, summary: 'Parte oficial del MIT con las novedades de circulación de la Red Vial Estatal al corte publicado.',
+        category: 'road', origin: 'official', canton: 'Ecuador', province: 'Ecuador', roadReport: true,
+        bulletinAreas: [], nationwide: true, eventDate: '', publishedAt: `${year}-${month}-${day}`,
+        sources: [{ label: 'Ver el parte vial del MIT', url: roadReport.url }],
+      })
+    }
+    return [...editorial, ...bulletins].sort(
+      (left, right) => dateTime(right.publishedAt).getTime() - dateTime(left.publishedAt).getTime(),
+    )
+  }, [published, authorityFeed.snapshot, roadReport])
   const scopedItems = aidOnly ? items.filter(isAidNews) : items
   const categories = Array.from(new Set(scopedItems.map(({ category }) => category)))
     .sort((left, right) => categoryLabels[left].localeCompare(categoryLabels[right], 'es'))
@@ -143,7 +184,7 @@ export function NewsPage() {
   const terms = searchText(search).split(/\s+/).filter(Boolean)
   const filtered = scopedItems.filter(item => (!category || item.category === category) &&
     (!followUpStatus || (lookup(item.id)?.status ?? 'unknown') === followUpStatus) &&
-    (!province || (item.province ?? 'Manabí') === province) &&
+    (!province || (item.bulletinAreas ? item.nationwide || item.bulletinAreas.includes(province) : (item.province ?? 'Manabí') === province)) &&
     (!recent || dateTime(item.publishedAt).getTime() >= cutoff) &&
     terms.every(term => searchText(`${item.title} ${item.canton} ${item.province ?? 'Manabí'} ${item.summary}`).includes(term)))
   const results = filtered.map((item): NewsResult => ({
@@ -176,7 +217,7 @@ export function NewsPage() {
       </section>
       <details className="map-layer-options">
         <summary>Comunicados del MSP y otras autoridades</summary>
-        <AuthorityBulletins />
+        <AuthorityBulletinList feed={authorityFeed} />
       </details>
       <section className="panel news-location" aria-labelledby="news-location-title">
         <h2 className="panel__title" id="news-location-title"><Crosshair size={20} aria-hidden="true" /> Noticias cerca de ti</h2>

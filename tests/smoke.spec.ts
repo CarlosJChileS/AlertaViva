@@ -111,6 +111,24 @@ test('official markers follow provincial coverage and refresh with source dates'
   await expect(records.getByText(/Brigadas de prueba en Napo/)).toHaveCount(0)
 })
 
+test('the main news feed picks up new official bulletins without reloading', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-12-24T15:00:00Z') })
+  let reads = 0
+  await page.route('**/api/authority-bulletins', route => route.fulfill({ json: {
+    checkedAt: Date.now(), unavailable: [], items: [{
+      source: 'MSP', title: `Comunicado sanitario ${++reads}`, url: 'https://www.salud.gob.ec/comunicado-sanitario/',
+      publishedAt: new Date().toISOString(), provinces: ['Manabí', 'Guayas'],
+    }],
+  } }))
+  await page.goto('/noticias?provincia=Guayas')
+  const feed = page.getByRole('region', { name: 'Publicaciones de Ecuador' })
+  await expect(feed.getByRole('article', { name: 'Comunicado sanitario 1' })).toBeVisible()
+  await page.clock.fastForward(60 * 60_000)
+  const article = feed.getByRole('article', { name: 'Comunicado sanitario 2' })
+  await expect(article).toBeVisible()
+  await expect(article.getByRole('link', { name: 'Leer el comunicado de MSP' })).toBeVisible()
+})
+
 test('official reports can be searched by province and retain a source link', async ({ page }) => {
   await page.route('**/api/risk-reports', route => route.fulfill({ status: 502, json: {} }))
   await page.goto('/noticias')
@@ -509,7 +527,7 @@ test('published editorial news is visible in Noticias and links to the mapped in
   await article.getByRole('link', { name: /Ver en el mapa/ }).click()
   await expect(page).toHaveURL(/\/mapa\?incidente=publicada-/)
   await openMapRecord(page, /Aviso editorial para prueba local/)
-  await expect(page.locator('.leaflet-popup strong, .map-record-sheet[open] strong').filter({ hasText: /Aviso editorial para prueba local/ })).toBeVisible()
+  await expect(page.locator('.leaflet-popup strong, .map-record-sheet[open] strong').filter({ hasText: /^Aviso editorial para prueba local$/ })).toBeVisible()
 })
 
 test('news separates a reported overflow from river-level monitoring at the same location', async ({ page }) => {

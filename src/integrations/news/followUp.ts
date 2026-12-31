@@ -62,10 +62,10 @@ const followUps: Readonly<Partial<Record<string, FollowUp>>> = {
     source: { label: roadSources.mitRecovery.name, url: roadSources.mitRecovery.url },
   },
   'manta-piedra-larga-deslizamiento-2026-12-18': {
-    status: 'responding', date: '2026-12-18',
-    action: 'El MIT reportó cierre por deslizamiento e identificó Manta–Colisa como ruta alterna en ese corte.',
-    pending: 'Confirmar el retiro del material, la reapertura del tramo y la disponibilidad actual de la alternativa.',
-    source: { label: roadSources.mitAlcatraz.name, url: roadSources.mitAlcatraz.url },
+    status: 'responding', date: '2026-12-29',
+    action: 'El parte del ECU 911 del 29 de diciembre mantuvo el cierre de Manta–San Mateo en Piedra Larga.',
+    pending: 'Confirmar la reapertura del tramo y las alternativas disponibles.',
+    source: { label: 'La Hora · reporte del ECU 911', url: 'https://www.lahora.com.ec/sociedad/quito-hacia-la-costa-estas-son-las-vias-cerradas-y-parcialmente-habilitadas-en-ecuador-este-29-de-diciembre-20261229-0022.html' },
   },
   'san-vicente-chone-barquero-2026-12-19': {
     status: 'partial', date: '2026-12-20',
