@@ -129,23 +129,24 @@ export function NewsPage() {
   const items = useMemo(() => {
     const editorial: NewsEntry[] = [...manabiCatalog, ...published, ...provincialBriefs]
     const urls = new Set(editorial.flatMap(item => item.sources.map(source => source.url.replace(/\/$/, ''))))
-    const bulletins: NewsEntry[] = (authorityFeed.snapshot?.data.items ?? []).flatMap(item => {
+    const snapshot = authorityFeed.snapshot?.data
+    const bulletins: NewsEntry[] = [...snapshot?.items ?? [], ...snapshot?.pressItems ?? []].flatMap(item => {
       const publishedAt = item.publishedAt
       if (!publishedAt || !Number.isFinite(Date.parse(publishedAt)) || urls.has(item.url.replace(/\/$/, ''))) return []
       const bulletinAreas = item.provinces ?? []
       return [{
         id: `comunicado-${item.url}`,
         title: item.title,
-        summary: `Comunicado de ${item.source}.`,
-        category: item.source === 'INOCAR' ? 'coast' : 'other',
+        summary: item.press ? `Publicación de ${item.source}.` : `Comunicado de ${item.source}.`,
+        category: item.category ?? (item.source === 'INOCAR' ? 'coast' : 'other'),
         canton: bulletinAreas.join(', ') || (item.nationwide ? 'Ecuador' : 'Cobertura sin especificar'),
         province: bulletinAreas.length === 1 ? bulletinAreas[0] : 'Ecuador',
         bulletinAreas,
         nationwide: item.nationwide,
-        origin: 'official',
+        origin: item.press ? undefined : 'official',
         eventDate: '',
         publishedAt,
-        sources: [{ label: `Leer el comunicado de ${item.source}`, url: item.url }],
+        sources: [{ label: item.press ? `Leer en ${item.source}` : `Leer el comunicado de ${item.source}`, url: item.url }],
       }]
     })
     const roadDate = roadReport?.title.match(/(\d{2})\/(\d{2})\/(\d{4})$/)

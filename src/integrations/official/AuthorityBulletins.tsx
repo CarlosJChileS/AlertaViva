@@ -9,6 +9,8 @@ import { provinces, type Province } from '../ecuador'
 import { formatSourceTime, usePublicSnapshot } from '../usePublicSnapshot'
 
 type Bulletin = {
+  category?: import('@/integrations/news/manabi').ManabiNewsCategory
+  press?: boolean
   source: string
   title: string
   url: string
@@ -18,7 +20,7 @@ type Bulletin = {
   startsOn?: string
   endsOn?: string
 }
-type BulletinSnapshot = { checkedAt: number; unavailable: string[]; items: Bulletin[] }
+type BulletinSnapshot = { checkedAt: number; unavailable: string[]; items: Bulletin[]; pressItems?: Bulletin[] }
 const shortDate = new Intl.DateTimeFormat('es-EC', { dateStyle: 'medium', timeZone: 'UTC' })
 const continentalDate = new Intl.DateTimeFormat('sv-SE', { dateStyle: 'short', timeZone: 'America/Guayaquil' })
 const galapagosDate = new Intl.DateTimeFormat('sv-SE', { dateStyle: 'short', timeZone: 'Pacific/Galapagos' })

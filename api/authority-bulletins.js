@@ -11,9 +11,24 @@ const feeds = [
   ['Desarrollo Humano', 'https://www.desarrollohumano.gob.ec/feed/'],
   ['ARCSA', 'https://www.controlsanitario.gob.ec/category/notialertas/feed/'],
   ['CNEL EP', 'https://www.cnelep.gob.ec/feed/'],
+  ['Prefectura de Manabí', 'https://www.manabi.gob.ec/index.php/feed/'],
+  ['Municipio de Manta', 'https://manta.gob.ec/feed/'],
+  ['Municipio de Guayaquil', 'https://guayaquil.gob.ec/feed/'],
+]
+const pressFeeds = [
+  ['El Diario', 'https://www.eldiario.ec/rss/global.xml'],
+  ['Manabí Noticias', 'https://manabinoticias.com/feed/'],
 ]
 const oceanIndex = 'https://www.inocar.mil.ec/web/index.php/boletines/oleaje-y-aguaje'
 const relevant = /alerta|advertencia|precaucion|emergencia|inundacion|lluvia|dengue|elnino|el nino|deslizamiento|cierre|oleaje|aguaje|brote|epidemiolog|brigada|recuperacion vial|atencion medica|riesgo sanitario|suspension del servicio|corte electrico|retiro de/i
+const impactTopics = [
+  ['road', /estado vial|paso parcial|paso restringido|vias? (?:cerradas?|habilitadas?|afectadas?)|cierre (?:vial|de vias?)|socavon|socavones|perdida de calzada|reapertura vial/],
+  ['landslide', /deslave|deslizamiento|derrumbe/],
+  ['overflow', /desbordamiento|desborde|rio crecido/],
+  ['flood', /inundaci[oó]n|inundaciones|inundad/],
+  ['rain', /lluvias|lluvia intensa|tormentas electricas/],
+]
+const normalize = value => value.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
 
 function clean(text) {
   return text?.replace(/\s+/g, ' ').trim() ?? ''
@@ -29,21 +44,25 @@ function bulletin(source, index, title, address, published, description = '') {
     ...bulletinGeography(source, title, description) }]
 }
 
-async function ministryBulletins(source, url) {
+async function ministryBulletins(source, url, press = false) {
   const xml = await readFeed(url)
   const document = new DOMParser().parseFromString(xml, 'text/xml')
   return [...document.querySelectorAll('item')].flatMap(item => {
     const title = clean(item.querySelector('title')?.textContent)
     const labels = [...item.querySelectorAll('category')].map(category => clean(category.textContent))
-    if (source !== 'ARCSA' && !relevant.test([title, ...labels].join(' ').normalize('NFD').replace(/\p{Diacritic}/gu, ''))) return []
-    if (/corrupcion|no autorizadas|jornada electoral/i.test(title.normalize('NFD').replace(/\p{Diacritic}/gu, ''))) return []
+    const headline = normalize(title)
+    const category = impactTopics.find(([, pattern]) => pattern.test(headline))?.[0]
+    if (press ? !category : source !== 'ARCSA' && !category && !relevant.test(normalize([title, ...labels].join(' ')))) return []
+    if (/corrupcion|no autorizadas|jornada electoral/.test(headline)) return []
     const address = clean(item.querySelector('link')?.textContent)
     const content = item.getElementsByTagName('content:encoded')[0]?.textContent ??
       item.querySelector('description')?.textContent ?? ''
     const description = clean(new DOMParser().parseFromString(
       `<html><body>${content.slice(0, 16000)}</body></html>`, 'text/html',
     ).body.textContent).slice(0, 8000)
-    return bulletin(source, url, title, address, clean(item.querySelector('pubDate')?.textContent), description)
+    const geographyText = press ? '' : description
+    return bulletin(source, url, title, address, clean(item.querySelector('pubDate')?.textContent), geographyText)
+      .map(item => ({ ...item, category, press }))
   }).slice(0, 5)
 }
 
@@ -59,12 +78,14 @@ async function coastalBulletins() {
 
 export async function GET() {
   const streams = [...feeds.map(([name, url]) => ({ name, fetch: ministryBulletins(name, url) })),
+    ...pressFeeds.map(([name, url]) => ({ name, fetch: ministryBulletins(name, url, true) })),
     { name: 'INOCAR', fetch: coastalBulletins() }]
   const results = await Promise.allSettled(streams.map(stream => stream.fetch))
   const unavailable = results.flatMap((result, index) => result.status === 'rejected' ? [streams[index].name] : [])
   if (unavailable.length === streams.length) return Response.json({ error: 'Fuentes no disponibles.' }, { status: 502 })
   const unique = new Map(results.flatMap(result => result.status === 'fulfilled' ? result.value : []).map(item => [item.url, item]))
-  return Response.json({ checkedAt: Date.now(), unavailable, items: [...unique.values()].sort((a, b) =>
-    (Date.parse(b.publishedAt) || 0) - (Date.parse(a.publishedAt) || 0)) },
+  const sorted = [...unique.values()].sort((a, b) => (Date.parse(b.publishedAt) || 0) - (Date.parse(a.publishedAt) || 0))
+  return Response.json({ checkedAt: Date.now(), unavailable,
+    items: sorted.filter(item => !item.press), pressItems: sorted.filter(item => item.press) },
   { headers: { 'Cache-Control': 'public, max-age=0, s-maxage=900' } })
 }
