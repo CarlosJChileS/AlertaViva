@@ -1,5 +1,6 @@
 import { supabase } from './alertaviva'
 import type { ManabiNewsCategory, ManabiNewsItem } from '@/integrations/news/manabi'
+import { scannedOfficialSources } from '@/integrations/official/sources'
 
 export type NewsCandidate = {
   canonical_url: string
@@ -13,11 +14,13 @@ export type NewsCandidate = {
 type ReviewDetails = { summary: string; category: ManabiNewsCategory; canton: string; latitude: number; longitude: number }
 type PublishedNews = ReviewDetails & Pick<NewsCandidate, 'canonical_url' | 'source' | 'title' | 'published_at'> & { province: string }
 
-const sourceNames: Readonly<Record<string, string>> = {
-  'prefectura-manabi': 'Prefectura de Manabí',
-  sngr: 'Secretaría Nacional de Gestión de Riesgos',
+export const newsSourceNames: Readonly<Record<string, string>> = {
+  ...Object.fromEntries(Object.entries(scannedOfficialSources).map(([id, [name]]) => [id, name])),
   'el-diario': 'El Diario',
   'manabi-noticias': 'Manabí Noticias',
+  'el-universo': 'El Universo',
+  'el-mercurio': 'El Mercurio',
+  'el-norte': 'El Norte',
 }
 
 export async function listNewsReview(): Promise<NewsCandidate[]> {
@@ -61,8 +64,8 @@ export async function listPublishedNews(signal: AbortSignal): Promise<ManabiNews
     longitude: row.longitude,
     eventDate: '',
     publishedAt: row.published_at,
-    origin: row.source === 'sngr' || row.source === 'prefectura-manabi' ? 'official' : undefined,
+    origin: Object.hasOwn(scannedOfficialSources, row.source) ? 'official' : undefined,
     reviewed: true,
-    sources: [{ label: sourceNames[row.source] ?? 'Publicación original', url: row.canonical_url }],
+    sources: [{ label: newsSourceNames[row.source] ?? 'Publicación original', url: row.canonical_url }],
   }))
 }

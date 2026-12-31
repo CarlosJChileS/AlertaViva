@@ -11,6 +11,7 @@ export const scannedOfficialSources = {
   'prefectura-manabi': ['Prefectura de Manabí', 'Vías provinciales y asistencia', 'https://www.manabi.gob.ec/'],
   'gad-manta': ['Municipio de Manta', 'Afectaciones y respuesta municipal en Manta', 'https://manta.gob.ec/'],
   'gad-guayaquil': ['Municipio de Guayaquil', 'Afectaciones y respuesta municipal en Guayaquil', 'https://guayaquil.gob.ec/'],
+  'quito-informa': ['Quito Informa', 'Afectaciones y respuesta municipal en Quito', 'https://www.quitoinforma.gob.ec/'],
 } as const
 
 export const directOfficialSources = [

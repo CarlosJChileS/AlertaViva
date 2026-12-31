@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { isDemoSession } from '@/lib/alertaviva'
-import { listNewsReview, reviewNewsCandidate, type NewsCandidate } from '@/lib/newsReview'
+import { listNewsReview, newsSourceNames, reviewNewsCandidate, type NewsCandidate } from '@/lib/newsReview'
 import type { ManabiNewsCategory } from '@/integrations/news/manabi'
 import { islandBounds, mainlandBounds, provinces } from '@/integrations/ecuador'
 import { subscribeToRefresh } from '@/integrations/refresh'
-import { scannedOfficialSources } from '@/integrations/official/sources'
 import { NewsFollowUpEditor } from './NewsFollowUpEditor'
 import '@/styles/news-review.css'
 
@@ -26,11 +25,6 @@ const categories: Record<ManabiNewsCategory, string> = {
 }
 const statuses: Record<NewsCandidate['status'], string> = {
   pending: 'Pendiente', published: 'Publicada', dismissed: 'Descartada',
-}
-const sourceNames: Readonly<Record<string, string>> = {
-  ...Object.fromEntries(Object.entries(scannedOfficialSources).map(([id, [name]]) => [id, name])),
-  'el-diario': 'El Diario',
-  'manabi-noticias': 'Manabí Noticias',
 }
 const formatter = new Intl.DateTimeFormat('es-EC', {
   dateStyle: 'medium', timeStyle: 'short', timeZone: 'America/Guayaquil',
@@ -118,7 +112,7 @@ function NewsCandidateCard({ candidate, locked, saving, onReview }: {
         <span className="field__hint">{statuses[candidate.status]}</span>
       </div>
       <p className="field__hint">
-        {sourceNames[candidate.source] ?? candidate.source} · Publicación: {formatDate(candidate.published_at)} · Detectada: {formatDate(candidate.discovered_at)}
+        {newsSourceNames[candidate.source] ?? candidate.source} · Publicación: {formatDate(candidate.published_at)} · Detectada: {formatDate(candidate.discovered_at)}
       </p>
       {sourceLink && <a className="news-review__source" href={sourceLink} target="_blank" rel="noreferrer">Ver publicación original</a>}
       {!sourceLink && <p className="field__hint">El enlace de origen no es válido para publicar.</p>}

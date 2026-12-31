@@ -513,21 +513,35 @@ test('December flood coverage opens the affected area and flags the evacuated sh
   await expect(popup.getByText('Unidad Educativa Réplica Manta', { exact: true })).toBeVisible()
 })
 
-test('published editorial news is visible in Noticias and links to the mapped incident', async ({ page }) => {
-  await page.route('**/rest/v1/published_news?**', route => route.fulfill({ json: [{
-    canonical_url: 'https://www.manabi.gob.ec/index.php/prueba-editorial', source: 'prefectura-manabi',
-    title: 'Aviso editorial para prueba local', published_at: '2026-12-10T12:00:00Z',
-    summary: 'Información aprobada para verificar el recorrido de la interfaz.', category: 'service', canton: 'Manta',
-    latitude: -0.962, longitude: -80.713,
-  }] }))
+test('approved roads and floods refresh in Noticias and link to their map incidents', async ({ page }) => {
+  await page.clock.install()
+  let approved = false
+  const incidents = [
+    { title: 'Aviso editorial de cierre vial', category: 'road', source: 'quito-informa', canton: 'Quito',
+      province: 'Pichincha', latitude: -0.212, longitude: -78.49, canonical_url: 'https://www.quitoinforma.gob.ec/prueba-vial' },
+    { title: 'Aviso editorial de inundación', category: 'flood', source: 'el-mercurio', canton: 'Cuenca',
+      province: 'Azuay', latitude: -2.90, longitude: -79.00, canonical_url: 'https://elmercurio.com.ec/prueba-inundacion' },
+  ]
+  await page.route('**/rest/v1/published_news?**', route => route.fulfill({ json: approved ? incidents.map(item => ({
+    ...item, published_at: '2026-12-30T12:00:00Z', summary: 'Información aprobada para verificar el recorrido de la interfaz.',
+  })) : [] }))
+  const initial = page.waitForResponse('**/rest/v1/published_news?**')
   await page.goto('/noticias')
+  await initial
   await page.getByRole('searchbox', { name: 'Buscar noticias' }).fill('Aviso editorial')
-  const article = page.getByRole('article', { name: 'Aviso editorial para prueba local' })
-  await expect(article.getByText(/Verificada por AlertaViva/)).toBeVisible()
-  await article.getByRole('link', { name: /Ver en el mapa/ }).click()
-  await expect(page).toHaveURL(/\/mapa\?incidente=publicada-/)
-  await openMapRecord(page, /Aviso editorial para prueba local/)
-  await expect(page.locator('.leaflet-popup strong, .map-record-sheet[open] strong').filter({ hasText: /^Aviso editorial para prueba local$/ })).toBeVisible()
+  await expect(page.getByRole('article', { name: /Aviso editorial/ })).toHaveCount(0)
+  approved = true
+  await page.clock.fastForward(60 * 60_000)
+  await expect(page.getByRole('article', { name: /Aviso editorial/ })).toHaveCount(2)
+  for (const { title } of incidents) {
+    const article = page.getByRole('article', { name: title })
+    await expect(article.getByText(/Verificada por AlertaViva/)).toBeVisible()
+    await article.getByRole('link', { name: /Ver en el mapa/ }).click()
+    await expect(page).toHaveURL(/\/mapa\?incidente=publicada-/)
+    await openMapRecord(page, new RegExp(title))
+    await expect(page.locator('.leaflet-popup strong, .map-record-sheet[open] strong').filter({ hasText: new RegExp(`^${title}$`) })).toBeVisible()
+    await page.goBack()
+  }
 })
 
 test('news separates a reported overflow from river-level monitoring at the same location', async ({ page }) => {

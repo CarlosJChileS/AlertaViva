@@ -14,15 +14,19 @@ const feeds = [
   ['Prefectura de Manabí', 'https://www.manabi.gob.ec/index.php/feed/'],
   ['Municipio de Manta', 'https://manta.gob.ec/feed/'],
   ['Municipio de Guayaquil', 'https://guayaquil.gob.ec/feed/'],
+  ['Quito Informa', 'https://www.quitoinforma.gob.ec/feed/'],
 ]
 const pressFeeds = [
   ['El Diario', 'https://www.eldiario.ec/rss/global.xml'],
   ['Manabí Noticias', 'https://manabinoticias.com/feed/'],
+  ['El Universo', 'https://www.eluniverso.com/arc/outboundfeeds/rss/?outputType=xml'],
+  ['El Mercurio', 'https://elmercurio.com.ec/feed/'],
+  ['El Norte', 'https://elnorte.ec/feed/'],
 ]
 const oceanIndex = 'https://www.inocar.mil.ec/web/index.php/boletines/oleaje-y-aguaje'
 const relevant = /alerta|advertencia|precaucion|emergencia|inundacion|lluvia|dengue|elnino|el nino|deslizamiento|cierre|oleaje|aguaje|brote|epidemiolog|brigada|recuperacion vial|atencion medica|riesgo sanitario|suspension del servicio|corte electrico|retiro de/i
 const impactTopics = [
-  ['road', /estado vial|paso parcial|paso restringido|vias? (?:cerradas?|habilitadas?|afectadas?)|cierre (?:vial|de vias?)|socavon|socavones|perdida de calzada|reapertura vial/],
+  ['road', /estado vial|paso (?:parcial|restringido|controlado)|vias? (?:cerradas?|habilitadas?|afectadas?|anegadas?|reabiertas?)|cierres? (?:viales?|de (?:vias?|carreteras?))|socavon|perdida de calzada|reapertura vial/],
   ['landslide', /deslave|deslizamiento|derrumbe/],
   ['overflow', /desbordamiento|desborde|rio crecido/],
   ['flood', /inundaci[oó]n|inundaciones|inundad/],
@@ -55,6 +59,7 @@ async function ministryBulletins(source, url, press = false) {
     if (press ? !category : source !== 'ARCSA' && !category && !relevant.test(normalize([title, ...labels].join(' ')))) return []
     if (/corrupcion|no autorizadas|jornada electoral/.test(headline)) return []
     const address = clean(item.querySelector('link')?.textContent)
+    if (source === 'El Universo' && !/^\/(?:comunidad|noticias)\/ecuador\//.test(URL.parse(address)?.pathname ?? '')) return []
     const content = item.getElementsByTagName('content:encoded')[0]?.textContent ??
       item.querySelector('description')?.textContent ?? ''
     const description = clean(new DOMParser().parseFromString(

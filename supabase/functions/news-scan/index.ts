@@ -13,6 +13,10 @@ const feeds = [
   { source: 'inamhi', url: 'https://www.inamhi.gob.ec/feed/', domain: 'inamhi.gob.ec' },
   { source: 'gad-manta', url: 'https://manta.gob.ec/feed/', domain: 'manta.gob.ec' },
   { source: 'gad-guayaquil', url: 'https://guayaquil.gob.ec/feed/', domain: 'guayaquil.gob.ec' },
+  { source: 'quito-informa', url: 'https://www.quitoinforma.gob.ec/feed/', domain: 'quitoinforma.gob.ec' },
+  { source: 'el-universo', url: 'https://www.eluniverso.com/arc/outboundfeeds/rss/?outputType=xml', domain: 'eluniverso.com' },
+  { source: 'el-mercurio', url: 'https://elmercurio.com.ec/feed/', domain: 'elmercurio.com.ec' },
+  { source: 'el-norte', url: 'https://elnorte.ec/feed/', domain: 'elnorte.ec' },
 ] as const
 
 type Feed = typeof feeds[number]
@@ -25,6 +29,7 @@ const localPlace = /\b(manabi|portoviejo|manta|chone|pedernales|santa ana|montec
 const nationalPlace = /\b(ecuador|azuay|cuenca|bolivar|guaranda|canar|azogues|carchi|tulcan|chimborazo|riobamba|cotopaxi|latacunga|el oro|machala|esmeraldas|galapagos|guayas|guayaquil|imbabura|ibarra|loja|los rios|babahoyo|morona santiago|macas|napo|tena|orellana|pastaza|puyo|pichincha|quito|santa elena|santo domingo|sucumbios|nueva loja|tungurahua|ambato|zamora chinchipe)\b/
 const relevantImpact = /\b(lluvia\w*|aguacero\w*|precipitacion\w*|inund\w*|desbord\w*|deslave\w*|deslizamiento\w*|aluvion\w*|socav\w*|invierno|fenomeno de el nino|oleaje|aguaje|tsunamis?|sismos?|terremotos?|temblores?|vendaval\w*|tormenta\w* electric\w*|incendios? forestales?|incendio forestal|erupcion(?:es)? volcanica\w*|caida de ceniza|lahares?|sequia\w*|vias? (cerrada\w*|bloqueada\w*)|cierres? viales?|albergue\w*|acopio|asistencia humanitaria|cortes? (de )?(agua|luz|electricidad))\b/
 const maxFeedBytes = 1024 * 1024
+const roadRestriction = /\b(estado vial|vias? (?:anegadas?|reabiertas?|habilitadas?|afectadas?)|cortes? (?:de (?:vias?|carreteras?))|circulacion (?:cerrada|restringida|controlada)|perdida de calzada|paso (?:restringido|controlado))\b/
 const recoveryUpdate = /\b(reaperturas?|reabri\w*|restableci\w*|rehabilita\w*|paso parcial|retiro de (escombros|palizada)|limpieza de (vias|barrios|viviendas)|entrega de (kits|ayuda humanitaria))\b/
 const encoder = new TextEncoder()
 const parser = new XMLParser({ parseTagValue: false, processEntities: false })
@@ -43,6 +48,7 @@ function canonicalLink(value: unknown, feed: Feed): string | null {
   const url = URL.parse(value.replaceAll('&amp;', '&').trim())
   if (!url || url.protocol !== 'https:' || url.username || url.password || url.port) return null
   if (url.hostname !== feed.domain && url.hostname !== `www.${feed.domain}`) return null
+  if (feed.source === 'el-universo' && !/^\/(?:comunidad|noticias)\/ecuador\//.test(url.pathname)) return null
   url.search = ''
   url.hash = ''
   url.pathname = url.pathname.replace(/\/+$/, '')
@@ -99,7 +105,8 @@ async function scanFeed(feed: Feed, now: number): Promise<Candidate[]> {
     if (!url || !title) continue
     const text = `${title} ${plainText(item.description).slice(0, 1800)} ${plainText(item.category)}`
       .normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
-    if ((localPlace.test(text) || nationalPlace.test(text)) && (relevantImpact.test(text) || recoveryUpdate.test(text))) {
+    if ((localPlace.test(text) || nationalPlace.test(text) || feed.source === 'quito-informa') &&
+        (relevantImpact.test(text) || roadRestriction.test(text) || recoveryUpdate.test(text))) {
       candidates.push({ source: feed.source, title, canonical_url: url, published_at: new Date(date).toISOString() })
     }
   }
